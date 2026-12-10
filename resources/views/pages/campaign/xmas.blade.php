@@ -101,6 +101,7 @@
             @endif
 
             <div class="prose mt-8">
+                @if ($active)
                 <h2>So viel Rabatt gibt es</h2>
                 <ul>
                     @foreach ($tiers as $i => $t)
@@ -127,6 +128,7 @@
                     <li><b>Datenschutz:</b> Für die Aktion verwenden wir deine E-Mail-Adresse{{ $sms ? ' und Handynummer' : '' }}, dein Spielergebnis und deinen Rabattcode – Einzelheiten in der <a href="/datenschutz/">Datenschutzerklärung</a>. Die Teilnahme meldet dich nicht zum Newsletter an; dafür gibt es eine eigene, freiwillige Einwilligung.</li>
                 </ul>
                 <p><x-ui.missing silent>Teilnahmebedingungen und Gültigkeitszeitraum vom Inhaber bestätigen und anwaltlich prüfen</x-ui.missing></p>
+                @endif
                 <p>Noch auf der Suche nach einem Geschenk? Ein <a href="/klappmesser/">Damast-Klappmesser der Edition 100</a>, ein <a href="/geschenke/schmiedekurs-gutschein/">Schmiedekurs-Gutschein</a> oder alle Ideen bei den <a href="/geschenke/weihnachten/">Weihnachtsgeschenken</a>.</p>
             </div>
         </div>

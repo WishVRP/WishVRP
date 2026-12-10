@@ -77,7 +77,7 @@ Eingebaut sind: Impressum, AGB, Kursbedingungen, Gutscheinbedingungen, Versand &
 **Noch auszufüllen (in den Texten markiert):**
 - [x] **Impressum:** kein Handelsregistereintrag (Inhaber, 14.11.2026) – Abschnitt entfernt
 - [x] **Datenschutz:** offene Stellen am 14.11.2026 mit allgemeinen, vorsichtigen Formulierungen gefüllt (Logs „so lange wie erforderlich“, Newsletter-Nachweis max. 3 Jahre, Weihnachtsaktion/Markt „sobald nicht mehr benötigt“, Fotos: Löschung nach Widerruf, Drittland: DPF/Standardvertragsklauseln) – bitte gelegentlich anwaltlich bestätigen
-- [ ] **Weihnachtsaktion:** Beginn der Aktion, Mindestalter und teilnahmeberechtigte Länder (`config/ulbrich.php` → `xmas`). Die Vorlage 10 aus dem Paket wurde nicht unverändert veröffentlicht; die Bedingungen auf `/weihnachtsaktion/` folgen ihrem Aufbau und lesen die Fakten aus der Konfiguration.
+- [x] **Weihnachtsaktion 2026:** ausgeschaltet, weil die neue Seite erst nach Weihnachten online geht (`XMAS_ENABLED=true` in der .env schaltet sie wieder ein). Für 2027: Beginn der Aktion, Mindestalter und teilnahmeberechtigte Länder (`config/ulbrich.php` → `xmas`). Die Vorlage 10 aus dem Paket wurde nicht unverändert veröffentlicht; die Bedingungen auf `/weihnachtsaktion/` folgen ihrem Aufbau und lesen die Fakten aus der Konfiguration.
 
 **Bitte entscheiden bzw. bestätigen:**
 - [ ] **Kursbeginn 09:00 Uhr** angenommen. Davon hängt die 48-Stunden-Umbuchungsfrist ab (`booking.course_start_time`).
@@ -154,7 +154,7 @@ Eingebaut sind: Impressum, AGB, Kursbedingungen, Gutscheinbedingungen, Versand &
   - Sind Teileinlösungen möglich?
 - [x] Kunst- & Handwerkermarkt: Online-Standplan mit Bewerbung (wie auf der alten Seite) – umgesetzt
 - [ ] Markt: **Termin** eintragen (Verwaltung → Markt-Bewerbungen → „Markt-Einstellungen“: Text **und** erster/letzter Markttag – dann erscheint der Markt bei Google als Veranstaltung) sowie **Öffnungszeiten** der Markttage
-- [ ] Markt-PDFs: Die Marktordnung enthält unten den Kasten „Wichtiger Hinweis … vor Veröffentlichung prüfen“, der Standmietvertrag einen Muster-Hinweis – vor dem Go-live rechtlich prüfen lassen und diese Hinweise in der Endfassung entfernen; Vertrag: Feld „Veranstalter“ vorausfüllen
+- [x] Markt-PDFs: Marktordnung und Standmietvertrag neu erzeugt (`php artisan ulbrich:markt-pdf`) ohne Entwurfshinweise, Veranstalter im Vertrag vorausgefüllt (10.12.2026). Rechtliche Prüfung bleibt empfohlen.
 - [ ] Datenschutzerklärung: Abschnitt Markt-Bewerbungen (Kontaktdaten, Fotos, Speicherdauer)
 - [ ] Partner: welche Kooperationen gibt es konkret?
 

@@ -66,6 +66,16 @@ Artisan::command('ulbrich:pflege-pdf', function () {
     $this->info('Erstellt: '.$file);
 })->purpose('Pflegeanleitung (PDF) erzeugen');
 
+// Marktordnung und Standmietvertrag als PDF neu erzeugen (public/downloads/, ohne Entwurfshinweise).
+Artisan::command('ulbrich:markt-pdf', function () {
+    foreach (['market-rules' => 'kunsthandwerkermarkt-marktordnung.pdf', 'market-contract' => 'kunsthandwerkermarkt-standmietvertrag.pdf'] as $view => $name) {
+        $file = public_path('downloads/'.$name);
+        file_put_contents($file, \App\Support\Pdf::render('pdf.'.$view));
+        @chmod($file, 0644);
+        $this->info('Erstellt: '.$file);
+    }
+})->purpose('Marktordnung und Standmietvertrag (PDF) erzeugen');
+
 // Alle Benachrichtigungen einmal mit Beispieldaten an eine Adresse schicken (z. B. nach dem Einrichten des Mailservers).
 Artisan::command('ulbrich:mail-test {email}', function (string $email) {
     $course = \App\Models\Course::query()->first();

@@ -23,8 +23,8 @@
                     <div class="spec__row"><dt>Preis</dt><dd>{{ number_format($e['price'], 0, ',', '.') }} € (reguläre Stücke)</dd></div>
                     <div class="spec__row"><dt>Sonderstücke</dt><dd>{{ $e['special_note'] }} <a href="/klappmesser/sonderedition/">Zu den Sonderstücken</a></dd></div>
                     <div class="spec__row"><dt>Klinge</dt><dd>Damaststahl @if($e['steel'])· {{ $e['steel'] }}@else<x-ui.missing silent>Stahlsorte/Lagen</x-ui.missing>@endif</dd></div>
-                    <div class="spec__row"><dt>Maße</dt><dd>@if($e['dimensions']){{ $e['dimensions'] }}@else<x-ui.missing>Klingen-/Gesamtlänge, Gewicht</x-ui.missing>@endif</dd></div>
-                    <div class="spec__row"><dt>Griff</dt><dd>@if($e['handle']){{ $e['handle'] }}@else<x-ui.missing>Griffmaterial</x-ui.missing>@endif</dd></div>
+                    @if($e['dimensions'])<div class="spec__row"><dt>Maße</dt><dd>{{ $e['dimensions'] }}</dd></div>@else<x-ui.missing silent>Klingen-/Gesamtlänge, Gewicht</x-ui.missing>@endif
+                    @if($e['handle'])<div class="spec__row"><dt>Griff</dt><dd>{{ $e['handle'] }}</dd></div>@else<x-ui.missing silent>Griffmaterial</x-ui.missing>@endif
                     <div class="spec__row"><dt>Seriennummer</dt><dd>{{ $e['serial_note'] }}</dd></div>
                     <div class="spec__row"><dt>Versand</dt><dd>{{ \App\Support\Shipping::domesticLabel() }}</dd></div>
                     <div class="spec__row"><dt>Abholung</dt><dd>{{ config('ulbrich.sales.pickup_note') }}; vor Ort bar oder mit Karte</dd></div>

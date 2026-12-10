@@ -13,9 +13,9 @@
 
             <dl class="spec">
                 <div class="spec__row"><dt>Preis</dt><dd>{{ number_format($e['price'], 0, ',', '.') }} € (reguläre Stücke)</dd></div>
-                <div class="spec__row"><dt>Stahl</dt><dd>@if($e['steel']){{ $e['steel'] }}@else<x-ui.missing>Stahlsorte/Lagen Edition 100</x-ui.missing>@endif</dd></div>
-                <div class="spec__row"><dt>Maße</dt><dd>@if($e['dimensions']){{ $e['dimensions'] }}@else<x-ui.missing>Klingen-/Gesamtlänge, Gewicht</x-ui.missing>@endif</dd></div>
-                <div class="spec__row"><dt>Griff</dt><dd>@if($e['handle']){{ $e['handle'] }}@else<x-ui.missing>Griffmaterial</x-ui.missing>@endif</dd></div>
+                @if($e['steel'])<div class="spec__row"><dt>Stahl</dt><dd>{{ $e['steel'] }}</dd></div>@else<x-ui.missing silent>Stahlsorte/Lagen Edition 100</x-ui.missing>@endif
+                @if($e['dimensions'])<div class="spec__row"><dt>Maße</dt><dd>{{ $e['dimensions'] }}</dd></div>@else<x-ui.missing silent>Klingen-/Gesamtlänge, Gewicht</x-ui.missing>@endif
+                @if($e['handle'])<div class="spec__row"><dt>Griff</dt><dd>{{ $e['handle'] }}</dd></div>@else<x-ui.missing silent>Griffmaterial</x-ui.missing>@endif
             </dl>
             <div class="btn-row">
                 <x-ui.button href="{{ $e['url'] }}" variant="straw" size="lg">Edition 100 ansehen</x-ui.button>
