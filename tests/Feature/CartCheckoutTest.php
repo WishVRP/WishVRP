@@ -220,4 +220,41 @@ class CartCheckoutTest extends TestCase
         $this->get('/zahlung/uebersicht/?t='.$o->manage_token)->assertSee('DE02 1203 0000 0000 2020 51');
         $this->assertStringContainsString('/zahlung/uebersicht/?t='.$o->manage_token, (new CustomerUpdateMail($o, 'eingang'))->render());
     }
+
+    public function test_online_payment_for_whole_cart_when_enabled(): void
+    {
+        $this->get('/kasse/');   // ohne Stripe
+        $knife = $this->product('Kochmesser Eiche', 200);
+        $this->post('/warenkorb/hinzufuegen/', ['produkt' => $knife->id]);
+        $this->get('/kasse/')->assertSee('bald verfügbar');
+        // Online gewählt, aber nicht freigeschaltet → Überweisung
+        $this->post('/kasse/', $this->contact + $this->address + ['zahlung' => 'online'])->assertRedirect('/kasse/');
+        $this->assertSame('ueberweisung', Order::query()->sole()->payment_method);
+
+        config(['services.stripe.secret' => 'sk_test_x', 'services.stripe.webhook_secret' => 'whsec_test']);
+        \Illuminate\Support\Facades\Http::fake(['api.stripe.com/*' => \Illuminate\Support\Facades\Http::response(['id' => 'cs_cart_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_cart_1'])]);
+        $this->post('/warenkorb/hinzufuegen/', ['produkt' => $knife->id]);
+        $day = $this->courseDay(22);
+        $this->post('/warenkorb/hinzufuegen/', ['type' => 'kurs', 'kurs' => 'grundlagenkurs', 'datum' => $day, 'teilnehmer' => 1]);
+        $this->get('/kasse/')->assertDontSee('bald verfügbar')->assertSee('value="online"', false);
+        $before = count(Mail::sent(CustomerUpdateMail::class));
+        $this->post('/kasse/', $this->contact + $this->address + ['zahlung' => 'online'])->assertRedirect('https://checkout.stripe.com/c/pay/cs_cart_1');
+
+        $orders = Order::query()->where('stripe_session_id', 'cs_cart_1')->get();
+        $this->assertCount(2, $orders);
+        $this->assertSame(['zahlung_offen'], $orders->pluck('status')->unique()->values()->all());
+        $this->assertCount($before, Mail::sent(CustomerUpdateMail::class), 'keine Zahlungsaufforderung per Mail bei Online-Zahlung');
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => (int) $r['line_items[0][price_data][unit_amount]'] + (int) $r['line_items[1][price_data][unit_amount]'] > 50000);
+        $this->assertNotEmpty(session('cart'), 'Warenkorb bleibt bis zur Zahlung');
+
+        // Webhook: eine Zahlung → beide Vorgänge bezahlt, Zahlungsbestätigung mit Rechnung
+        $payload = json_encode(['type' => 'checkout.session.completed', 'data' => ['object' => ['id' => 'cs_cart_1', 'payment_status' => 'paid']]]);
+        $t = time();
+        $this->call('POST', '/stripe/webhook/', [], [], [], ['HTTP_STRIPE_SIGNATURE' => "t={$t},v1=".hash_hmac('sha256', $t.'.'.$payload, 'whsec_test'), 'CONTENT_TYPE' => 'application/json'], $payload)->assertOk();
+        $this->assertSame(['bezahlt'], Order::query()->where('stripe_session_id', 'cs_cart_1')->pluck('status')->unique()->values()->all());
+        $this->assertSame(2, Order::query()->where('stripe_session_id', 'cs_cart_1')->whereNotNull('invoice_number')->count());
+        Mail::assertSent(CustomerUpdateMail::class, fn ($m) => $m->kind === 'bezahlt' && $m->order->type === 'kurs');
+        $this->get('/zahlung/danke/?o='.$orders->first()->number)->assertOk();
+        $this->assertEmpty(session('cart', []));
+    }
 }

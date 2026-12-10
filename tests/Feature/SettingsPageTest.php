@@ -42,7 +42,7 @@ class SettingsPageTest extends TestCase
         $this->assertSame('smtp', config('mail.default'));
         $this->assertSame('Geheim123', config('mail.mailers.smtp.password'));
         $this->assertSame('DE02 1203 0000 0000 2020 51', config('ulbrich.bank.iban'));
-        $this->assertNull(config('services.stripe.secret'), 'Stripe bleibt aus, bis es freigeschaltet wird');
+        $this->assertEmpty(config('services.stripe.secret'), 'Stripe bleibt aus, bis es freigeschaltet wird');
 
         // Passwort wird nie angezeigt; leeres Feld behält den gespeicherten Wert
         Livewire::test(Settings::class)->assertFormSet(['mail_password' => null])

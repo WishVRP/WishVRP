@@ -18,17 +18,23 @@ class StripeWebhookController extends Controller
             return response('Ungültige Signatur', 400);
         }
         $session = $event['data']['object'] ?? [];
-        $order = Order::query()->where('stripe_session_id', $session['id'] ?? '')->first()
-            ?? Order::query()->find($session['metadata']['order_id'] ?? 0);
-        if (! $order) {
+        // Warenkorb: eine Zahlung kann mehrere Vorgänge umfassen (gleiche Sitzungs-ID)
+        $orders = filled($session['id'] ?? null) ? Order::query()->where('stripe_session_id', $session['id'])->get() : collect();
+        if ($orders->isEmpty()) {
+            $ids = array_filter(array_map('intval', explode(',', (string) ($session['metadata']['order_ids'] ?? $session['metadata']['order_id'] ?? ''))));
+            $orders = $ids ? Order::query()->whereIn('id', $ids)->get() : collect();
+        }
+        if ($orders->isEmpty()) {
             return response('Vorgang unbekannt', 200);
         }
 
-        match ($event['type'] ?? '') {
-            'checkout.session.completed', 'checkout.session.async_payment_succeeded' => ($session['payment_status'] ?? '') === 'paid' ? OrderPaid::paid($order) : null,
-            'checkout.session.expired', 'checkout.session.async_payment_failed' => OrderPaid::expired($order),
-            default => null,
-        };
+        foreach ($orders as $order) {
+            match ($event['type'] ?? '') {
+                'checkout.session.completed', 'checkout.session.async_payment_succeeded' => ($session['payment_status'] ?? '') === 'paid' ? OrderPaid::paid($order) : null,
+                'checkout.session.expired', 'checkout.session.async_payment_failed' => OrderPaid::expired($order),
+                default => null,
+            };
+        }
 
         return response('ok', 200);
     }

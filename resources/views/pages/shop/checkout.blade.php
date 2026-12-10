@@ -66,14 +66,22 @@
                         <fieldset class="fields pay-options">
                             <legend class="visually-hidden">Zahlungsart</legend>
                             <label class="check pay-option">
-                                <input type="radio" name="zahlung" value="ueberweisung" checked>
+                                <input type="radio" name="zahlung" value="ueberweisung" @checked(old('zahlung', 'ueberweisung') === 'ueberweisung')>
                                 <span><b>Überweisung</b> – du bekommst die Bankdaten per E-Mail. {{ $hasProducts ? 'Wir verschicken nach Zahlungseingang.' : '' }}{{ $hasCourses ? ' Dein Kurstag ist ab sofort für dich vorgemerkt.' : '' }}</span>
                             </label>
-                            <label class="check pay-option is-soon" aria-disabled="true">
-                                <input type="radio" name="zahlung" value="online" disabled>
-                                <span><b>Online bezahlen</b> (Karte, Apple Pay, Google Pay …) – <span class="soon-badge">bald verfügbar</span></span>
-                            </label>
+                            @if (\App\Support\Stripe::enabled())
+                                <label class="check pay-option">
+                                    <input type="radio" name="zahlung" value="online" @checked(old('zahlung') === 'online')>
+                                    <span><b>Online bezahlen</b> – Karte, Apple Pay, Google Pay u. a. über Stripe. Du wirst zur sicheren Zahlung weitergeleitet{{ $hasCourses ? '; dein Kurstag ist währenddessen für dich reserviert' : '' }}.</span>
+                                </label>
+                            @else
+                                <label class="check pay-option is-soon" aria-disabled="true">
+                                    <input type="radio" name="zahlung" value="online" disabled>
+                                    <span><b>Online bezahlen</b> (Karte, Apple Pay, Google Pay …) – <span class="soon-badge">bald verfügbar</span></span>
+                                </label>
+                            @endif
                         </fieldset>
+                        @error('zahlung')<p class="field__error" role="alert">{{ $message }}</p>@enderror
 
                         <label class="check">
                             <input type="checkbox" name="agb" value="1" required @checked(old('agb'))>

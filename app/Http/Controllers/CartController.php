@@ -92,6 +92,7 @@ class CartController extends Controller
             'agb' => ['accepted'],
             'discount_code' => ['nullable', 'string', 'max:20'],
             'gutschein_code' => ['nullable', 'string', 'max:20'],
+            'zahlung' => ['nullable', 'in:ueberweisung,online'],
             'versand' => [Rule::requiredIf($hasProducts), 'nullable', 'in:versand,abholung'],
             'street' => ['required_if:versand,versand', 'nullable', 'string', 'max:160'],
             'postal_code' => ['required_if:versand,versand', 'nullable', 'string', 'max:20'],
@@ -149,8 +150,12 @@ class CartController extends Controller
             }
         }
 
+        // Online-Zahlung (Stripe) nur, wenn freigeschaltet und alle Kosten feststehen; sonst Überweisung
+        $shippingOpen = ($ship && $shipping === null) || ($export['action'] ?? null) === 'pruefen';
+        $online = ($data['zahlung'] ?? 'ueberweisung') === 'online' && \App\Support\Stripe::enabled() && ! $shippingOpen;
         $contact = ['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null, 'message' => $data['message'] ?? null,
-            'payment_method' => 'ueberweisung', 'status' => 'neu'];
+            'payment_method' => $online ? 'stripe' : 'ueberweisung', 'status' => 'neu',
+            'hold_until' => $online ? now()->addMinutes((int) config('ulbrich.booking.hold_minutes')) : null];
 
         $created = DB::transaction(function () use ($lines, $contact, $data, $ship, $shipping, $export, $customs, $goods) {
             $out = [];
@@ -206,6 +211,10 @@ class CartController extends Controller
             $first->forceFill(['voucher_id' => $voucher->id, 'voucher_amount' => min((float) $voucher->value, (float) $first->amount)])->save();
         }
 
+        if ($online) {
+            return $this->payOnline(collect($created), $data['email']);
+        }
+
         $total = 0.0;
         foreach ($created as $order) {
             $order->refresh();
@@ -229,7 +238,38 @@ class CartController extends Controller
             'numbers' => collect($created)->pluck('number')->all(),
             'total' => round($total, 2),
             'email' => $data['email'],
-            'shipping_open' => $ship && $shipping === null || ($export['action'] ?? null) === 'pruefen',
+            'shipping_open' => $shippingOpen,
         ]);
+    }
+
+    /** Eine Stripe-Zahlung für alle Vorgänge; Kurstage sind währenddessen reserviert. Der Warenkorb wird erst nach Zahlung geleert. */
+    private function payOnline(\Illuminate\Support\Collection $created, string $email): RedirectResponse
+    {
+        $created->each->refresh();
+        foreach ($created->filter(fn (Order $o) => $o->totalDue() <= 0) as $free) {
+            OrderPaid::paid($free, $free->voucher_id ? 'gutschein' : 'rabatt');
+        }
+        $due = $created->filter(fn (Order $o) => $o->totalDue() > 0)->values();
+        foreach ($created as $order) {
+            SiteEvent::create(['name' => $order->type === 'kurs' ? 'buchung' : 'anfrage', 'path' => '/kasse/', 'occurred_on' => now()->toDateString()]);
+        }
+        if ($due->isEmpty()) {
+            Cart::clear();
+
+            return redirect('/zahlung/danke/?o='.$created->first()->number);
+        }
+        $lines = $due->map(fn (Order $o) => ['name' => $o->number.' · '.$o->summary(), 'amount' => $o->totalDue()])->all();
+        try {
+            \App\Support\OrderStatusFlow::quietly(fn () => $due->each(fn (Order $o) => $o->update(['status' => 'zahlung_offen'])));
+            $url = \App\Support\Stripe::checkoutMany($due, $lines, $email);
+        } catch (\Throwable $e) {
+            report($e);
+            $due->each(fn (Order $o) => OrderPaid::expired($o));
+
+            return redirect('/kasse/')->withErrors(['zahlung' => 'Die Online-Zahlung ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal oder wähle Überweisung.'])->withInput();
+        }
+        session(['payment_tokens' => $created->pluck('manage_token')->all()]);
+
+        return redirect()->away($url);
     }
 }

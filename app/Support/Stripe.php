@@ -18,21 +18,34 @@ final class Stripe
     }
 
     /**
-     * Checkout-Sitzung anlegen und URL zurückgeben.
+     * Checkout-Sitzung für einen Vorgang anlegen und URL zurückgeben.
      *
      * @param  array<int, array{name: string, amount: float, quantity?: int}>  $lines  Beträge in Euro
      */
     public static function checkout(Order $order, array $lines): string
     {
+        return self::checkoutMany(collect([$order]), $lines, (string) $order->email);
+    }
+
+    /**
+     * Eine Zahlung für mehrere Vorgänge (Warenkorb: Kurse + Messer). Alle Vorgänge bekommen dieselbe Sitzungs-ID.
+     *
+     * @param  \Illuminate\Support\Collection<int, Order>  $orders
+     * @param  array<int, array{name: string, amount: float, quantity?: int}>  $lines
+     */
+    public static function checkoutMany(\Illuminate\Support\Collection $orders, array $lines, string $email): string
+    {
+        $first = $orders->first();
         $params = [
             'mode' => 'payment',
             'locale' => 'de',
-            'customer_email' => $order->email,
-            'client_reference_id' => $order->number,
-            'metadata[order_id]' => $order->id,
-            'metadata[order_number]' => $order->number,
-            'success_url' => PageMeta::absolute('/zahlung/danke/').'?o='.$order->number,
-            'cancel_url' => PageMeta::absolute('/zahlung/abgebrochen/').'?o='.$order->number,
+            'customer_email' => $email,
+            'client_reference_id' => mb_substr($orders->pluck('number')->implode(','), 0, 200),
+            'metadata[order_id]' => $first->id,
+            'metadata[order_ids]' => $orders->pluck('id')->implode(','),
+            'metadata[order_number]' => $orders->pluck('number')->implode(', '),
+            'success_url' => PageMeta::absolute('/zahlung/danke/').'?o='.$first->number,
+            'cancel_url' => PageMeta::absolute('/zahlung/abgebrochen/').'?o='.$first->number,
             'expires_at' => now()->addMinutes(max(30, (int) config('ulbrich.booking.hold_minutes')))->timestamp,
         ];
         foreach (array_values($lines) as $i => $line) {
@@ -47,7 +60,9 @@ final class Stripe
         if (! $res->successful() || ! $res->json('url')) {
             throw new RuntimeException('Stripe-Checkout fehlgeschlagen: '.$res->status().' '.$res->json('error.message'));
         }
-        $order->forceFill(['stripe_session_id' => $res->json('id'), 'payment_method' => 'stripe'])->save();
+        foreach ($orders as $order) {
+            $order->forceFill(['stripe_session_id' => $res->json('id'), 'payment_method' => 'stripe'])->save();
+        }
 
         return (string) $res->json('url');
     }

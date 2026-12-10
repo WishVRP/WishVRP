@@ -105,8 +105,8 @@ class Settings extends Page
                         ->rule('nullable')->regex('/^whsec_[A-Za-z0-9]+$/')->helperText(fn () => self::stored('stripe_webhook_secret')),
                     Placeholder::make('stripe_webhook_url')->label('Webhook-Adresse für Stripe')
                         ->content(new HtmlString('<code>'.e(rtrim(config('app.url'), '/').'/stripe/webhook/').'</code><br>Ereignisse: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired')),
-                    Toggle::make('stripe_enabled')->label('Online-Zahlung im Shop aktiv')->disabled()->default(false)
-                        ->helperText('Folgt mit dem Stripe-Update für Warenkorb und Kasse. Bis dahin wird per Überweisung bezahlt; die Schlüssel kannst du schon hinterlegen.'),
+                    Toggle::make('stripe_enabled')->label('Online-Zahlung an der Kasse anbieten')->default(false)
+                        ->helperText('Nur einschalten, wenn beide Schlüssel hinterlegt sind und der Webhook bei Stripe eingerichtet ist. Zum Testen zuerst die Test-Schlüssel (sk_test_…) nehmen. Überweisung bleibt immer möglich.'),
                 ]),
         ]);
     }
@@ -123,7 +123,14 @@ class Settings extends Page
     {
         $data = $this->form->getState();
         $data['bank_iban'] = filled($data['bank_iban'] ?? null) ? trim(chunk_split(strtoupper(preg_replace('/\s+/', '', $data['bank_iban'])), 4, ' ')) : null;
-        $data['stripe_enabled'] = false;
+        $hasKeys = (filled($data['stripe_secret'] ?? null) || RuntimeSettings::has('stripe_secret'))
+            && (filled($data['stripe_webhook_secret'] ?? null) || RuntimeSettings::has('stripe_webhook_secret'));
+        if (! empty($data['stripe_enabled']) && ! $hasKeys) {
+            $data['stripe_enabled'] = false;
+            $this->data['stripe_enabled'] = false;
+            Notification::make()->title('Online-Zahlung nicht eingeschaltet')->body('Dafür müssen beide Stripe-Schlüssel hinterlegt sein.')->warning()->send();
+        }
+        $data['stripe_enabled'] = ! empty($data['stripe_enabled']);
         RuntimeSettings::save($data);
         foreach (RuntimeSettings::SECRETS as $k) {
             $this->data[$k] = null;

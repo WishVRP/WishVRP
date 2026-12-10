@@ -1,6 +1,9 @@
 {{-- Rückkehr von Stripe: Danke bzw. Abbruch. Der Zahlungsstatus kommt verbindlich per Webhook. --}}
 @php
     $ok = $page['payment_page'] === 'success';
+    if ($ok) {
+        \App\Support\Cart::clear();   // Warenkorb erst nach erfolgreicher Online-Zahlung leeren
+    }
     $order = request('o') ? \App\Models\Order::query()->where('number', (string) request('o'))->first() : null;
 @endphp
 <x-layouts.site :meta="$meta" :schema="$schema" :current="$path">
