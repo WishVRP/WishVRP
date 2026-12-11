@@ -83,6 +83,14 @@ final class RuntimeSettings
         // Kurse: erster buchbarer Kurstag
         $set('ulbrich.booking.opens_on', 'booking_opens_on');
 
+        // Weihnachtsaktion
+        if (array_key_exists('xmas_enabled', $s) && $s['xmas_enabled'] !== null) {
+            config(['ulbrich.xmas.enabled' => (bool) $s['xmas_enabled']]);
+        }
+        foreach (['starts_on', 'ends_on', 'valid_until', 'min_age', 'countries'] as $k) {
+            $set('ulbrich.xmas.'.$k, 'xmas_'.$k);
+        }
+
         // Stripe: Schlüssel werden gespeichert; aktiv erst, wenn „Online-Zahlung aktiv“ eingeschaltet ist
         if (! empty($s['stripe_enabled'])) {
             $set('services.stripe.secret', 'stripe_secret');

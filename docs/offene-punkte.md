@@ -77,7 +77,7 @@ Eingebaut sind: Impressum, AGB, Kursbedingungen, Gutscheinbedingungen, Versand &
 **Noch auszufüllen (in den Texten markiert):**
 - [x] **Impressum:** kein Handelsregistereintrag (Inhaber, 14.11.2026) – Abschnitt entfernt
 - [x] **Datenschutz:** offene Stellen am 14.11.2026 mit allgemeinen, vorsichtigen Formulierungen gefüllt (Logs „so lange wie erforderlich“, Newsletter-Nachweis max. 3 Jahre, Weihnachtsaktion/Markt „sobald nicht mehr benötigt“, Fotos: Löschung nach Widerruf, Drittland: DPF/Standardvertragsklauseln) – bitte gelegentlich anwaltlich bestätigen
-- [x] **Weihnachtsaktion 2026:** ausgeschaltet, weil die neue Seite erst nach Weihnachten online geht (`XMAS_ENABLED=true` in der .env schaltet sie wieder ein). Für 2027: Beginn der Aktion, Mindestalter und teilnahmeberechtigte Länder (`config/ulbrich.php` → `xmas`). Die Vorlage 10 aus dem Paket wurde nicht unverändert veröffentlicht; die Bedingungen auf `/weihnachtsaktion/` folgen ihrem Aufbau und lesen die Fakten aus der Konfiguration.
+- [ ] **Weihnachtsaktion 2026:** aktiv (Inhaber 11.12.2026, Website geht vor Weihnachten online). Mindestalter und teilnahmeberechtigte Länder in Verwaltung → Einstellungen eintragen; Beginn leer = ab sofort (`config/ulbrich.php` → `xmas`). Die Vorlage 10 aus dem Paket wurde nicht unverändert veröffentlicht; die Bedingungen auf `/weihnachtsaktion/` folgen ihrem Aufbau und lesen die Fakten aus der Konfiguration.
 
 **Bitte entscheiden bzw. bestätigen:**
 - [ ] **Kursbeginn 09:00 Uhr** angenommen. Davon hängt die 48-Stunden-Umbuchungsfrist ab (`booking.course_start_time`).

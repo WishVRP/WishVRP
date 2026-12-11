@@ -76,4 +76,21 @@ class SettingsPageTest extends TestCase
         $o = \App\Models\Order::create(['type' => 'messer', 'name' => 'Erika', 'email' => 'e@example.org', 'item' => 'Messer', 'amount' => 100, 'payment_method' => 'ueberweisung']);
         $this->assertStringContainsString('DE02 1203 0000 0000 2020 51', (new \App\Mail\CustomerUpdateMail($o, 'eingang'))->render());
     }
+
+    public function test_xmas_campaign_is_managed_in_settings(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Livewire::test(Settings::class)->fillForm($this->form(['xmas_enabled' => true, 'xmas_starts_on' => now()->addDays(2)->toDateString(),
+            'xmas_ends_on' => now()->addDays(10)->toDateString(), 'xmas_valid_until' => now()->addDays(20)->toDateString(), 'xmas_min_age' => 18, 'xmas_countries' => 'Deutschland']))
+            ->call('save')->assertHasNoFormErrors();
+        RuntimeSettings::apply();
+        $this->assertFalse(\App\Models\XmasEntry::campaignActive(), 'vor dem Beginn noch nicht spielbar');
+        $this->travel(3)->days();
+        $this->assertTrue(\App\Models\XmasEntry::campaignActive());
+        $this->get('/weihnachtsaktion/')->assertSee('Personen ab 18 Jahren')->assertSee('Wohnsitz in Deutschland');
+
+        Livewire::test(Settings::class)->fillForm(['xmas_enabled' => false])->call('save');
+        RuntimeSettings::apply();
+        $this->assertFalse(\App\Models\XmasEntry::campaignActive());
+    }
 }

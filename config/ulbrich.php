@@ -240,7 +240,7 @@ return [
     | Anspruchsvoll (Wind, Wolken, Ausweichen, Nachladezeit). Codes gültig bis 31.12. (Inhaber).
     */
     'xmas' => [
-        'enabled' => (bool) env('XMAS_ENABLED', false),   // 2026 aus: die neue Seite geht erst nach Weihnachten online (für 2027 Daten unten ergänzen)
+        'enabled' => (bool) env('XMAS_ENABLED', true),   // an (Inhaber 11.12.2026: Website geht noch vor Weihnachten online); Verwaltung → Einstellungen
         // Bestätigung vor dem Spiel: 'email' (kostenlos, persönlicher Link) oder 'sms' (Code per SMS, Anbieter nötig)
         'verification' => env('XMAS_VERIFICATION', 'email'),
         'starts_on' => null,              // [FEHLT] Beginn der Aktion (Datum, Uhrzeit) – Launchpaket Vorlage 10

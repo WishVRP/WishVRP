@@ -56,6 +56,9 @@ class BookingCalendarTest extends TestCase
     public function test_one_course_per_day_and_multi_day_courses_block_all_days(): void
     {
         $day = now()->addDays(20);
+        if (! $day->isSameMonth($day->copy()->addDay())) {
+            $day->addDays(3);   // Monatsabfrage unten: beide Kurstage im selben Monat
+        }
         $this->book('damast-messerkurs', $day->toDateString())->assertSessionHasNoErrors();   // 2 Tage
         $this->assertSame($day->copy()->addDay()->toDateString(), Order::sole()->course_end->toDateString());
 

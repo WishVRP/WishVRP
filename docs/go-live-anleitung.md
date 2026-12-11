@@ -24,6 +24,7 @@ Zum Testen vorher über die Subdomain (z. B. `tv.messermanufaktur-ulbrich.de` au
 ## 3. Verwaltung → Einstellungen
 
 - **Kursbuchung:** erster buchbarer Kurstag (voreingestellt 01.01.2027).
+- **Weihnachtsaktion:** ist aktiv bis 24.12., Codes einlösbar bis 31.12. **Mindestalter** und **teilnahmeberechtigte Länder** eintragen (stehen in den Teilnahmebedingungen); Beginn leer = ab sofort. Ausschalten per Schalter „Aktion aktiv“.
 - **E-Mail-Versand:** `smtp.ionos.de`, Port 587, STARTTLS, Benutzer `info@messermanufaktur-ulbrich.de`, **Passwort des Postfachs** (vorher bei mail.ionos.de testen). Speichern → oben **„Test-E-Mail senden“**.
 - **Bankverbindung:** Kontoinhaber, IBAN, BIC, Bank.
 - **Stripe (optional, später):** Schlüssel eintragen, Webhook bei Stripe anlegen, dann „Online-Zahlung an der Kasse anbieten“ einschalten. Ohne Stripe läuft alles per Überweisung.

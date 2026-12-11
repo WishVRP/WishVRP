@@ -148,6 +148,7 @@ class XmasEntry extends Model
     {
         $x = config('ulbrich.xmas');
 
-        return $x['enabled'] && now()->lte(Carbon::parse($x['ends_on'])->endOfDay());
+        return $x['enabled'] && now()->lte(Carbon::parse($x['ends_on'])->endOfDay())
+            && (empty($x['starts_on']) || now()->gte(Carbon::parse($x['starts_on'])));
     }
 }

@@ -55,6 +55,9 @@ class Settings extends Page
             'mail_from_address' => str_ends_with((string) config('mail.from.address'), 'example.com') || blank(config('mail.from.address')) ? config('ulbrich.email') : config('mail.from.address'),
             'mail_from_name' => config('mail.from.name') ?: config('ulbrich.name'),
             'booking_opens_on' => config('ulbrich.booking.opens_on'),
+            'xmas_enabled' => (bool) config('ulbrich.xmas.enabled'), 'xmas_starts_on' => config('ulbrich.xmas.starts_on'),
+            'xmas_ends_on' => config('ulbrich.xmas.ends_on'), 'xmas_valid_until' => config('ulbrich.xmas.valid_until'),
+            'xmas_min_age' => config('ulbrich.xmas.min_age'), 'xmas_countries' => config('ulbrich.xmas.countries'),
             'bank_holder' => config('ulbrich.bank.holder'), 'bank_iban' => config('ulbrich.bank.iban'),
             'bank_bic' => config('ulbrich.bank.bic'), 'bank_name' => config('ulbrich.bank.name'),
         ]);
@@ -72,6 +75,15 @@ class Settings extends Page
                 ->columns(2)->schema([
                     \Filament\Forms\Components\DatePicker::make('booking_opens_on')->label('Erster buchbarer Kurstag')->native(false)->displayFormat('d.m.Y')
                         ->helperText('Leer = ab übermorgen. Aktuell: '.\App\Support\CourseCalendar::first()->format('d.m.Y')),
+                ]),
+            Section::make('Weihnachtsaktion (Schneeballschlacht)')->description('Spiel unter /weihnachtsaktion/ mit Hinweis auf der Startseite. Mindestalter und Länder erscheinen in den Teilnahmebedingungen – bitte ausfüllen, solange die Aktion läuft.')
+                ->columns(2)->schema([
+                    Toggle::make('xmas_enabled')->label('Aktion aktiv')->columnSpanFull(),
+                    \Filament\Forms\Components\DatePicker::make('xmas_starts_on')->label('Beginn (leer = ab sofort)')->native(false)->displayFormat('d.m.Y'),
+                    \Filament\Forms\Components\DatePicker::make('xmas_ends_on')->label('Letzter Spieltag')->native(false)->displayFormat('d.m.Y')->required(),
+                    \Filament\Forms\Components\DatePicker::make('xmas_valid_until')->label('Rabattcodes einlösbar bis')->native(false)->displayFormat('d.m.Y')->required(),
+                    TextInput::make('xmas_min_age')->label('Mindestalter der Teilnehmenden')->numeric()->minValue(0)->maxValue(99)->suffix('Jahre'),
+                    TextInput::make('xmas_countries')->label('Teilnahmeberechtigte Wohnsitzländer')->maxLength(190)->placeholder('z. B. Deutschland, Österreich')->columnSpanFull(),
                 ]),
             Section::make('E-Mail-Versand')->description('Damit Bestellbestätigungen, Rechnungen, Gutscheine und Erinnerungen verschickt werden. Bei IONOS: Postfach info@ mit dessen Passwort.')
                 ->columns(2)->schema([
@@ -131,6 +143,7 @@ class Settings extends Page
             Notification::make()->title('Online-Zahlung nicht eingeschaltet')->body('Dafür müssen beide Stripe-Schlüssel hinterlegt sein.')->warning()->send();
         }
         $data['stripe_enabled'] = ! empty($data['stripe_enabled']);
+        $data['xmas_enabled'] = ! empty($data['xmas_enabled']);
         RuntimeSettings::save($data);
         foreach (RuntimeSettings::SECRETS as $k) {
             $this->data[$k] = null;
