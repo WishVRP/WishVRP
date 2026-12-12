@@ -34,6 +34,22 @@ class OrderFulfillmentTest extends TestCase
         return Order::create($extra + ['type' => 'messer', 'status' => 'bezahlt', 'name' => 'Max Mustermann', 'email' => 'max@example.org', 'item' => 'Damast-Kochmesser', 'shipping_method' => 'versand', 'review_consent' => true]);
     }
 
+    public function test_status_actions_in_order_list_run_without_error(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $paid = $this->knife(['status' => 'neu', 'amount' => 120]);
+        $sent = $this->knife(['status' => 'neu', 'amount' => 80]);
+
+        Livewire::test(\App\Filament\Resources\Orders\Pages\ListOrders::class)
+            ->callAction(\Filament\Actions\Testing\TestAction::make('bezahlt')->table($paid), ['notify' => true])
+            ->assertHasNoActionErrors()
+            ->callAction(\Filament\Actions\Testing\TestAction::make('zahlung_offen')->table($sent), ['notify' => false])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame('bezahlt', $paid->fresh()->status);
+        $this->assertSame('zahlung_offen', $sent->fresh()->status);
+    }
+
     public function test_full_knife_flow_in_progress_shipped_delivered_sends_three_mails(): void
     {
         $this->actingAs(User::factory()->create());

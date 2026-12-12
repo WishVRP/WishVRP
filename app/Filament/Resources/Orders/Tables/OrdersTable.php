@@ -39,7 +39,7 @@ class OrdersTable
             ->modalDescription($mailHint)
             ->fillForm(['notify' => true])
             ->schema($mailHint ? [self::notifyField()] : [])
-            ->action(function (Order $record, array $data) use ($status, $label) {
+            ->action(function (Order $record, array $data) use ($status, $label, $mailHint) {
                 $run = function () use ($record, $status) {
                     if ($status === 'bezahlt') {
                         \App\Support\OrderPaid::paid($record, 'ueberweisung');   // Gutscheincode, Lager, Rechnung, Bestätigungsmail
