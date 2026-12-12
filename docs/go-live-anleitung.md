@@ -12,6 +12,8 @@ Stand: 10.12.2026 · Paket `ulbrich-live-final.zip` (enthält alle Änderungen s
 
 ## 2. In der `.env` (nur diese Zeilen prüfen)
 
+> **Wichtig:** Werte mit Leerzeichen (z. B. Kontoinhaber, Bankname, Passwörter) **in Anführungszeichen** setzen: `BANK_HOLDER="Max Muster"`. Ein Leerzeichen ohne Anführungszeichen legt die ganze Seite lahm (leere Seite „HTTP ERROR 500“).
+
 ```
 APP_URL=https://messermanufaktur-ulbrich.de
 MAINTENANCE=true          # beim Freischalten auf false
