@@ -14,10 +14,14 @@ use App\Support\Customs;
 use App\Support\ExportCheck;
 use App\Support\OrderMail;
 use App\Support\OrderPaid;
+use App\Support\OrderStatusFlow;
 use App\Support\Shipping;
+use App\Support\Stripe;
+use App\Support\VoucherLedger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -137,22 +141,18 @@ class CartController extends Controller
             }
         }
 
-        // Kurs-Gutschein (Wertgutschein GS-…): nur für Kursbuchungen
+        // Gutschein (GS-…): gilt für Kurse und Shop; Restguthaben bleibt auf dem Code
         $voucher = null;
         if (filled($data['gutschein_code'] ?? null)) {
             $voucher = Voucher::usable($data['gutschein_code']);
-            $inUse = $voucher && Order::query()->where('voucher_id', $voucher->id)->where('status', '!=', 'storniert')->exists();
-            if (! $voucher || $inUse) {
-                throw ValidationException::withMessages(['gutschein_code' => 'Dieser Gutscheincode ist ungültig, abgelaufen oder schon eingelöst.']);
-            }
-            if (! $hasCourses) {
-                throw ValidationException::withMessages(['gutschein_code' => 'Kurs-Gutscheine gelten für Kursbuchungen. Für Messer nutze bitte einen Rabattcode.']);
+            if (! $voucher) {
+                throw ValidationException::withMessages(['gutschein_code' => 'Dieser Gutscheincode ist ungültig, abgelaufen oder hat kein Restguthaben mehr.']);
             }
         }
 
         // Online-Zahlung (Stripe) nur, wenn freigeschaltet und alle Kosten feststehen; sonst Überweisung
         $shippingOpen = ($ship && $shipping === null) || ($export['action'] ?? null) === 'pruefen';
-        $online = ($data['zahlung'] ?? 'ueberweisung') === 'online' && \App\Support\Stripe::enabled() && ! $shippingOpen;
+        $online = ($data['zahlung'] ?? 'ueberweisung') === 'online' && Stripe::enabled() && ! $shippingOpen;
         $contact = ['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null, 'message' => $data['message'] ?? null,
             'payment_method' => $online ? 'stripe' : 'ueberweisung', 'status' => 'neu',
             'hold_until' => $online ? now()->addMinutes((int) config('ulbrich.booking.hold_minutes')) : null];
@@ -207,8 +207,8 @@ class CartController extends Controller
                 $redeemed = true;
             }
         }
-        if ($voucher && ($first = collect($created)->firstWhere('type', 'kurs'))) {
-            $first->forceFill(['voucher_id' => $voucher->id, 'voucher_amount' => min((float) $voucher->value, (float) $first->amount)])->save();
+        if ($voucher) {
+            VoucherLedger::apply($voucher, $created);
         }
 
         if ($online) {
@@ -222,9 +222,6 @@ class CartController extends Controller
             if ($order->totalDue() <= 0) {
                 OrderPaid::paid($order, $order->voucher_id ? 'gutschein' : 'rabatt');
             } else {
-                if ($order->voucher_id) {
-                    Voucher::query()->whereKey($order->voucher_id)->update(['status' => 'eingeloest', 'redeemed_order_id' => $order->id, 'redeemed_at' => now()]);
-                }
                 OrderMail::received($order);
             }
             SiteEvent::create(['name' => $order->type === 'kurs' ? 'buchung' : 'anfrage', 'path' => '/kasse/', 'occurred_on' => now()->toDateString()]);
@@ -243,7 +240,7 @@ class CartController extends Controller
     }
 
     /** Eine Stripe-Zahlung für alle Vorgänge; Kurstage sind währenddessen reserviert. Der Warenkorb wird erst nach Zahlung geleert. */
-    private function payOnline(\Illuminate\Support\Collection $created, string $email): RedirectResponse
+    private function payOnline(Collection $created, string $email): RedirectResponse
     {
         $created->each->refresh();
         foreach ($created->filter(fn (Order $o) => $o->totalDue() <= 0) as $free) {
@@ -260,8 +257,8 @@ class CartController extends Controller
         }
         $lines = $due->map(fn (Order $o) => ['name' => $o->number.' · '.$o->summary(), 'amount' => $o->totalDue()])->all();
         try {
-            \App\Support\OrderStatusFlow::quietly(fn () => $due->each(fn (Order $o) => $o->update(['status' => 'zahlung_offen'])));
-            $url = \App\Support\Stripe::checkoutMany($due, $lines, $email);
+            OrderStatusFlow::quietly(fn () => $due->each(fn (Order $o) => $o->update(['status' => 'zahlung_offen'])));
+            $url = Stripe::checkoutMany($due, $lines, $email);
         } catch (\Throwable $e) {
             report($e);
             $due->each(fn (Order $o) => OrderPaid::expired($o));

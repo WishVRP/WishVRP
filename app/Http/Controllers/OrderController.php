@@ -154,9 +154,8 @@ class OrderController extends Controller
         $voucher = null;
         if (filled($data['gutschein_code'] ?? null)) {
             $voucher = Voucher::usable($data['gutschein_code']);
-            $inUse = $voucher && Order::query()->where('voucher_id', $voucher->id)->where('status', '!=', 'storniert')->exists();
-            if (! $voucher || $inUse) {
-                return back()->withErrors(['gutschein_code' => 'Dieser Gutscheincode ist ungültig, abgelaufen oder schon eingelöst.'])->withInput();
+            if (! $voucher) {
+                return back()->withErrors(['gutschein_code' => 'Dieser Gutscheincode ist ungültig, abgelaufen oder hat kein Restguthaben mehr.'])->withInput();
             }
         }
 
@@ -187,7 +186,7 @@ class OrderController extends Controller
 
         $this->applyDiscount($order, $disc);
         if ($voucher) {
-            $order->forceFill(['voucher_id' => $voucher->id, 'voucher_amount' => min((float) $voucher->value, (float) $order->amount)])->save();
+            \App\Support\VoucherLedger::apply($voucher, [$order]);   // Restguthaben bleibt auf dem Code
         }
         SiteEvent::create(['name' => 'buchung', 'path' => '/schmiedekurse/buchen/', 'occurred_on' => now()->toDateString()]);
 
@@ -240,9 +239,6 @@ class OrderController extends Controller
 
                 return back()->withErrors(['email' => 'Die Online-Zahlung ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal oder ruf uns an.'])->withInput();
             }
-        }
-        if ($order->voucher_id) {
-            Voucher::query()->whereKey($order->voucher_id)->update(['status' => 'eingeloest', 'redeemed_order_id' => $order->id, 'redeemed_at' => now()]);
         }
         OrderMail::received($order);
 

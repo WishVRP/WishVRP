@@ -87,7 +87,7 @@ class CartCheckoutTest extends TestCase
         $day = $this->courseDay();
         $this->post('/warenkorb/hinzufuegen/', ['type' => 'kurs', 'kurs' => 'grundlagenkurs', 'datum' => $day, 'teilnehmer' => 2])->assertRedirect('/warenkorb/');
         $this->post('/warenkorb/hinzufuegen/', ['produkt' => $knife->id]);
-        $this->get('/kasse/')->assertSee('Kursbedingungen', false)->assertSee('Kurs-Gutscheincode');
+        $this->get('/kasse/')->assertSee('Kursbedingungen', false)->assertSee('Gutscheincode (optional)');
 
         $code = DiscountCode::create(['code' => 'ALLE10', 'type' => 'percent', 'percent' => 10, 'scope' => 'alles', 'max_uses' => 1]);
         $this->post('/kasse/', $this->contact + $this->address + ['discount_code' => 'alle10'])->assertSessionHasNoErrors();

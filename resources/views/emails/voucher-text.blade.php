@@ -26,7 +26,7 @@ Gutscheincode: {{ $v->code }}
 Für: {{ $v->course?->name ?? 'Schmiedekurs nach Wahl' }} · {{ $v->detailLine() }}
 Gültig bis: {{ $v->valid_until->locale('de')->isoFormat('D. MMMM YYYY') }}
 
-So wird er eingelöst: Auf {{ rtrim(config('app.url'), '/') }}/schmiedekurse/buchen/ den Kurs und einen freien Tag wählen und den Gutscheincode eintragen.@if ($v->isFreeChoice()) Der Wert wird auf den Kurspreis angerechnet; ist der Kurs teurer, wird nur die Differenz überwiesen.@endif
+So wird er eingelöst: Auf {{ rtrim(config('app.url'), '/') }} bei der Kursbuchung oder an der Kasse im Shop den Gutscheincode eintragen. Der Wert wird angerechnet; ist die Bestellung teurer, wird nur die Differenz bezahlt. Ist sie günstiger, bleibt das Restguthaben auf dem Code.
 
 Fragen? {{ $c['phone']['display'] }} · {{ $c['email'] }}
 

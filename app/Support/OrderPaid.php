@@ -37,9 +37,6 @@ final class OrderPaid
             Voucher::query()->where('order_id', $order->id)->update(['status' => 'bezahlt']);
             self::mailVoucher($order);
         }
-        if ($order->voucher_id) {
-            Voucher::query()->whereKey($order->voucher_id)->update(['status' => 'eingeloest', 'redeemed_order_id' => $order->id, 'redeemed_at' => now()]);
-        }
         try {
             Invoice::assign($order->fresh());   // Rechnung (PDF) – hängt an der Zahlungsbestätigung
         } catch (\Throwable $e) {

@@ -2,8 +2,12 @@
 
 namespace App\Models;
 
+use App\Mail\VoucherMail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
@@ -23,11 +27,11 @@ class Voucher extends Model
 
     public const STATUSES = ['offen' => 'Zahlung offen', 'bezahlt' => 'Gültig', 'eingeloest' => 'Eingelöst', 'storniert' => 'Storniert'];
 
-    protected $fillable = ['code', 'course_id', 'persons', 'value', 'status', 'recipient', 'order_id', 'redeemed_order_id', 'redeemed_at', 'valid_until', 'recipient_email', 'send_on', 'gift_message', 'sent_to_recipient_at'];
+    protected $fillable = ['code', 'course_id', 'persons', 'value', 'balance', 'status', 'recipient', 'order_id', 'redeemed_order_id', 'redeemed_at', 'valid_until', 'recipient_email', 'send_on', 'gift_message', 'sent_to_recipient_at'];
 
     protected function casts(): array
     {
-        return ['value' => 'decimal:2', 'valid_until' => 'date', 'redeemed_at' => 'datetime', 'send_on' => 'date', 'sent_to_recipient_at' => 'datetime'];
+        return ['value' => 'decimal:2', 'balance' => 'decimal:2', 'valid_until' => 'date', 'redeemed_at' => 'datetime', 'send_on' => 'date', 'sent_to_recipient_at' => 'datetime'];
     }
 
     public function course(): BelongsTo
@@ -53,7 +57,7 @@ class Voucher extends Model
             return false;
         }
         try {
-            \Illuminate\Support\Facades\Mail::to($this->recipient_email, $this->recipient)->send(new \App\Mail\VoucherMail($this, 'recipient'));
+            Mail::to($this->recipient_email, $this->recipient)->send(new VoucherMail($this, 'recipient'));
             $this->forceFill(['sent_to_recipient_at' => now()])->save();
             if ($this->order_id) {
                 Note::query()->create(['order_id' => $this->order_id, 'body' => "Gutschein {$this->code} an {$this->recipient_email} geschickt (Wunschtermin).", 'done_at' => now()]);
@@ -67,6 +71,26 @@ class Voucher extends Model
         }
     }
 
+    protected static function booted(): void
+    {
+        static::creating(fn (Voucher $v) => $v->balance ??= $v->value);
+    }
+
+    public function redemptions(): HasMany
+    {
+        return $this->hasMany(VoucherRedemption::class)->latest('id');
+    }
+
+    /** Restguthaben in Euro (ältere Gutscheine ohne Saldo: voller Wert, solange nicht eingelöst) */
+    public function remaining(): float
+    {
+        if ($this->balance !== null) {
+            return round((float) $this->balance, 2);
+        }
+
+        return $this->status === 'eingeloest' ? 0.0 : round((float) $this->value, 2);
+    }
+
     /** Wertgutschein ohne festen Kurs (Kurs nach Wahl) */
     public function isFreeChoice(): bool
     {
@@ -77,7 +101,7 @@ class Voucher extends Model
     public function detailLine(): string
     {
         if ($this->isFreeChoice()) {
-            return 'im Wert von '.number_format((float) $this->value, 2, ',', '.').' € · einlösbar für alle Schmiedekurse';
+            return 'im Wert von '.number_format((float) $this->value, 2, ',', '.').' € · einlösbar für Schmiedekurse und im Shop';
         }
 
         return 'für '.$this->persons.' '.((int) $this->persons === 1 ? 'Person' : 'Personen').($this->course?->duration_label ? ' · '.$this->course->duration_label : '');
@@ -93,7 +117,7 @@ class Voucher extends Model
     }
 
     /** Gesetzliche Verjährung: 3 Jahre zum Jahresende (Vorschlag, anwaltlich prüfen). */
-    public static function defaultValidUntil(): \Illuminate\Support\Carbon
+    public static function defaultValidUntil(): Carbon
     {
         return now()->addYears((int) config('ulbrich.voucher_years', 3))->endOfYear();
     }
@@ -102,6 +126,8 @@ class Voucher extends Model
     {
         $code = strtoupper(trim((string) $code));
 
-        return $code === '' ? null : static::query()->where('code', $code)->where('status', 'bezahlt')->whereDate('valid_until', '>=', now())->first();
+        $v = $code === '' ? null : static::query()->where('code', $code)->where('status', 'bezahlt')->whereDate('valid_until', '>=', now())->first();
+
+        return $v && $v->remaining() > 0 ? $v : null;
     }
 }

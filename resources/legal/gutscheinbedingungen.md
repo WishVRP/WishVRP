@@ -6,7 +6,7 @@ Je nach Auswahl kann der Gutschein digital per E-Mail oder in Papierform ausgege
 
 Ein Kursgutschein stellt ohne eine bestätigte Terminbuchung noch keine Reservierung eines bestimmten Kursplatzes dar. Für die Buchung gelten die beschriebenen Teilnahme- und Sicherheitsvoraussetzungen.
 
-Bei Wertgutscheinen bleibt ein nicht verbrauchter Restwert erhalten, soweit eine Teileinlösung möglich ist. Ein Anspruch auf Barauszahlung besteht nicht, sofern das Gesetz nichts anderes vorgibt.
+Gutscheine mit Gutscheincode (GS-…) können im Onlineshop und bei Kursbuchungen auf dieser Website sowie nach Absprache in der Manufaktur eingelöst werden. Bei einer Teileinlösung bleibt das Restguthaben auf dem Code gespeichert und kann bis zum Ablauf der Gültigkeit weiter genutzt werden. Ein Anspruch auf Barauszahlung besteht nicht, sofern das Gesetz nichts anderes vorgibt.
 
 Für gekaufte Gutscheine gelten die gesetzlichen Fristen. Gesetzliche Widerrufs- und Erstattungsrechte bleiben bestehen. Eine darüber hinausgehende freiwillige Rücknahme mit Auszahlung bieten wir nicht an.
 

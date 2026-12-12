@@ -12,7 +12,7 @@
     <div class="container inquiry">
         <div class="inquiry__intro">
             <h2 id="gs-h" class="h-section">Gutschein {{ $online ? 'kaufen' : 'bestellen' }}</h2>
-            <p class="lead mt-4">Wähle einen Kurs mit Personenzahl – oder einen frei wählbaren Betrag, mit dem die beschenkte Person jeden Kurs buchen kann. {{ $online ? 'Nach der Zahlung bekommst du den Gutschein sofort als PDF zum Ausdrucken per E-Mail.' : 'Du bekommst die Zahlungsdaten per E-Mail; nach Zahlungseingang schicken wir dir den Gutschein als PDF zum Ausdrucken.' }}</p>
+            <p class="lead mt-4">Wähle einen Kurs mit Personenzahl – oder einen frei wählbaren Betrag. Eingelöst wird der Gutschein bei der Kursbuchung oder im Shop; ein Restguthaben bleibt auf dem Code. {{ $online ? 'Nach der Zahlung bekommst du den Gutschein sofort als PDF zum Ausdrucken per E-Mail.' : 'Du bekommst die Zahlungsdaten per E-Mail; nach Zahlungseingang schicken wir dir den Gutschein als PDF zum Ausdrucken.' }}</p>
             <p class="muted mt-4">Gültig bis Ende {{ \App\Models\Voucher::defaultValidUntil()->year }}.</p>
 
             <div class="voucher-buy__preview mt-6" data-voucher aria-live="polite">

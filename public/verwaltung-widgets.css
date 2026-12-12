@@ -15,3 +15,10 @@ a.uw-item:hover { background: rgba(148,163,184,.08); }
 .uw-muted { color: rgb(107,114,128); font-size: .8125rem; margin-top: .15rem; }
 .uw-empty { color: rgb(107,114,128); font-size: .875rem; }
 .uw-item__head > :last-child { flex: none; }
+
+/* Gutschein-Verlauf */
+.vh { display: grid; gap: .75rem; font-size: .875rem; }
+.vh__table { width: 100%; border-collapse: collapse; text-align: left; }
+.vh__table th, .vh__table td { padding: .35rem .6rem .35rem 0; border-bottom: 1px solid rgb(128 128 128 / .25); vertical-align: top; }
+.vh__table .vh__num { text-align: right; white-space: nowrap; }
+.vh__table a { text-decoration: underline; }

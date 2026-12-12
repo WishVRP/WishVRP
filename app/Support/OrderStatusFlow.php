@@ -50,6 +50,10 @@ final class OrderStatusFlow
         if ($to === $from) {
             return;
         }
+        // Storno: angerechnetes Gutschein-Guthaben zurück auf den Code
+        if ($to === 'storniert') {
+            VoucherLedger::refund($order);
+        }
         // Zahlung erhalten: Lager, Gutschein, Rechnung, Zahlungsbestätigung – genau einmal
         if (in_array($to, self::PAID, true) && ! in_array($from, self::PAID, true)) {
             OrderPaid::effects($order, ! self::$quiet && $to === 'bezahlt');

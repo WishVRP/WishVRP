@@ -465,7 +465,7 @@ if (voucherForm) {
         if (!voucherPreview) return;
         const value = free ? parseFloat(String(amount.value).replace(',', '.')) : (parseFloat(opt?.dataset.price) || 0) * (parseInt(persons.value, 10) || 1);
         out('[data-vp-course]').textContent = opt?.dataset.name || '';
-        out('[data-vp-meta]').textContent = free ? 'für alle Schmiedekurse' : [opt?.dataset.duration, `${parseInt(persons.value, 10) || 1} ${(parseInt(persons.value, 10) || 1) === 1 ? 'Person' : 'Personen'}`].filter(Boolean).join(' · ');
+        out('[data-vp-meta]').textContent = free ? 'für Schmiedekurse und den Shop' : [opt?.dataset.duration, `${parseInt(persons.value, 10) || 1} ${(parseInt(persons.value, 10) || 1) === 1 ? 'Person' : 'Personen'}`].filter(Boolean).join(' · ');
         out('[data-vp-price]').textContent = value > 0 ? `${new Intl.NumberFormat('de-DE', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value)} €` : '–';
         const name = nameInput.value.trim();
         out('[data-vp-for]').hidden = !name;

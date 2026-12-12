@@ -30,14 +30,14 @@
     <p class="what">{{ $v->course?->name ?? 'Schmiedekurs nach Wahl' }}</p>
     @if ($v->isFreeChoice())
         <p class="value">Wert {{ number_format((float) $v->value, (float) $v->value == floor((float) $v->value) ? 0 : 2, ',', '.') }} €</p>
-        <p class="small">einlösbar für alle Schmiedekurse · in der Werkstatt in {{ $c['address']['district'] }}</p>
+        <p class="small">einlösbar für Schmiedekurse und im Shop · Werkstatt in {{ $c['address']['district'] }}</p>
     @else
         <p class="small">{{ $v->detailLine() }} · in der Werkstatt in {{ $c['address']['district'] }}</p>
     @endif
     @if ($v->gift_message)<p class="msg">„{{ $v->gift_message }}“</p>@endif
     <div class="code">{{ $v->code }}</div>
     <p class="small">
-        Gültig bis {{ $v->valid_until->format('d.m.Y') }} · Einlösen: auf messermanufaktur-ulbrich.de/schmiedekurse/buchen/ Kurs und freien Tag wählen und den Code eintragen.<br>
+        Gültig bis {{ $v->valid_until->format('d.m.Y') }} · Einlösen: auf messermanufaktur-ulbrich.de bei der Kursbuchung oder an der Kasse den Code eintragen – ein Restguthaben bleibt erhalten.<br>
         {{ $c['name'] }} · {{ $c['address']['street'] }} · {{ $c['address']['postal_code'] }} {{ $c['address']['locality'] }} · Tel. {{ $c['phone']['display'] }} · {{ $c['email'] }}
     </p>
 </div></div>

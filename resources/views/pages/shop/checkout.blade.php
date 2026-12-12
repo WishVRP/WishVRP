@@ -53,13 +53,12 @@
                         @endif
 
                         <h2 class="checkout__h">{{ $hasProducts ? '3.' : '2.' }} Gutschein</h2>
-                        @if ($hasCourses)
-                            <label class="field">
-                                <span class="field__label">Kurs-Gutscheincode (optional)</span>
-                                <input type="text" name="gutschein_code" maxlength="20" autocomplete="off" value="{{ old('gutschein_code') }}" placeholder="GS-…">
-                                @error('gutschein_code')<span class="field__error" role="alert">{{ $message }}</span>@enderror
-                            </label>
-                        @endif
+                        <label class="field">
+                            <span class="field__label">Gutscheincode (optional)</span>
+                            <input type="text" name="gutschein_code" maxlength="20" autocomplete="off" value="{{ old('gutschein_code') }}" placeholder="GS-…">
+                            @error('gutschein_code')<span class="field__error" role="alert">{{ $message }}</span>@enderror
+                        </label>
+                        <p class="tech muted">Gilt für Kurse und Messer. Ist der Gutschein mehr wert als die Bestellung, bleibt der Rest auf dem Code.</p>
                         <p class="tech muted">Rabattcodes trägst du oben bei „Deine Daten“ ein.</p>
 
                         <h2 class="checkout__h">{{ $hasProducts ? '4.' : '3.' }} Zahlung</h2>
