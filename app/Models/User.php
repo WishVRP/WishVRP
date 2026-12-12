@@ -34,6 +34,32 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
+     * Wurde der App-Schlüssel (APP_KEY) gewechselt, ist das gespeicherte 2FA-Geheimnis nicht mehr lesbar.
+     * Statt eines 500-Fehlers beim Login gilt 2FA dann als nicht eingerichtet: Nach Eingabe des Passworts
+     * muss die Authenticator-App neu verbunden werden (2FA bleibt Pflicht).
+     */
+    public function getAppAuthenticationSecret(): ?string
+    {
+        try {
+            return $this->app_authentication_secret;
+        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            \Illuminate\Support\Facades\Log::warning('2FA-Geheimnis nicht lesbar (APP_KEY gewechselt?) – Neueinrichtung nötig', ['user' => $this->getKey()]);
+
+            return null;
+        }
+    }
+
+    /** @return ?array<string> */
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        try {
+            return $this->app_authentication_recovery_codes;
+        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            return null;
+        }
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
