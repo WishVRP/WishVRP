@@ -23,10 +23,10 @@ Wir haben ihn außerdem an {{ $v->recipient_email }} geschickt.
 @endif
 
 Gutscheincode: {{ $v->code }}
-Für: {{ $v->course?->name ?? 'Schmiedekurs' }} · {{ $v->persons }} {{ $v->persons === 1 ? 'Person' : 'Personen' }}
+Für: {{ $v->course?->name ?? 'Schmiedekurs nach Wahl' }} · {{ $v->detailLine() }}
 Gültig bis: {{ $v->valid_until->locale('de')->isoFormat('D. MMMM YYYY') }}
 
-So wird er eingelöst: Auf {{ rtrim(config('app.url'), '/') }}/schmiedekurse/buchen/ den Kurs und einen freien Tag wählen und den Gutscheincode eintragen.
+So wird er eingelöst: Auf {{ rtrim(config('app.url'), '/') }}/schmiedekurse/buchen/ den Kurs und einen freien Tag wählen und den Gutscheincode eintragen.@if ($v->isFreeChoice()) Der Wert wird auf den Kurspreis angerechnet; ist der Kurs teurer, wird nur die Differenz überwiesen.@endif
 
 Fragen? {{ $c['phone']['display'] }} · {{ $c['email'] }}
 

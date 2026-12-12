@@ -444,25 +444,40 @@ if (booking && summary) {
     update(); load();
 }
 
-/* ---------- Gutschein-Vorschau ---------- */
-const voucherBuilder = document.querySelector('[data-voucher]');
-if (voucherBuilder) {
-    const card = voucherBuilder.querySelector('.voucher');
-    const nameInput = voucherBuilder.querySelector('[data-voucher-name]');
-    const out = (sel) => voucherBuilder.querySelector(sel);
+/* ---------- Gutschein: Wunschbetrag umschalten + Live-Vorschau ---------- */
+const voucherForm = document.querySelector('[data-voucher-form]');
+const voucherPreview = document.querySelector('[data-voucher]');
+if (voucherForm) {
+    const select = voucherForm.querySelector('select[name="kurs"]');
+    const persons = voucherForm.querySelector('input[name="personen"]');
+    const amount = voucherForm.querySelector('input[name="betrag"]');
+    const personsField = voucherForm.querySelector('[data-voucher-persons]');
+    const amountField = voucherForm.querySelector('[data-voucher-amount]');
+    const nameInput = voucherForm.querySelector('[data-voucher-name]');
+    const msgInput = voucherForm.querySelector('[data-voucher-msg]');
+    const out = (sel) => voucherPreview?.querySelector(sel);
     const update = (animate) => {
-        const course = voucherBuilder.querySelector('input[name="gutschein-kurs"]:checked');
-        if (course) {
-            const price = parseInt(course.dataset.price, 10);
-            out('[data-vp-course]').textContent = course.dataset.name;
-            out('[data-vp-meta]').textContent = course.dataset.duration || '';
-            out('[data-vp-price]').textContent = price ? `ab ${euro(price)}` : 'je nach Kurs';
-        }
-        out('[data-vp-name]').textContent = nameInput.value.trim() || '…';
-        if (animate && !reduceMotion) { card.classList.remove('is-updated'); void card.offsetWidth; card.classList.add('is-updated'); }
+        const opt = select.selectedOptions[0];
+        const free = select.value === 'frei';
+        personsField.hidden = free;
+        amountField.hidden = !free;
+        amount.required = free;
+        if (!voucherPreview) return;
+        const value = free ? parseFloat(String(amount.value).replace(',', '.')) : (parseFloat(opt?.dataset.price) || 0) * (parseInt(persons.value, 10) || 1);
+        out('[data-vp-course]').textContent = opt?.dataset.name || '';
+        out('[data-vp-meta]').textContent = free ? 'für alle Schmiedekurse' : [opt?.dataset.duration, `${parseInt(persons.value, 10) || 1} ${(parseInt(persons.value, 10) || 1) === 1 ? 'Person' : 'Personen'}`].filter(Boolean).join(' · ');
+        out('[data-vp-price]').textContent = value > 0 ? `${new Intl.NumberFormat('de-DE', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value)} €` : '–';
+        const name = nameInput.value.trim();
+        out('[data-vp-for]').hidden = !name;
+        out('[data-vp-name]').textContent = name;
+        const msg = msgInput.value.trim();
+        out('[data-vp-msg]').hidden = !msg;
+        out('[data-vp-msg]').textContent = msg ? `„${msg}“` : '';
+        const card = out('.voucher');
+        if (animate && card && !reduceMotion) { card.classList.remove('is-updated'); void card.offsetWidth; card.classList.add('is-updated'); }
     };
-    voucherBuilder.addEventListener('change', () => update(true));
-    nameInput.addEventListener('input', () => update(false));
+    select.addEventListener('change', () => update(true));
+    [persons, amount, nameInput, msgInput].forEach((el) => el?.addEventListener('input', () => update(false)));
     update(false);
 }
 

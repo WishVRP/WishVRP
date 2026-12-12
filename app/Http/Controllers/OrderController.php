@@ -249,38 +249,52 @@ class OrderController extends Controller
         return redirect($fallbackRedirect)->with('order_ok', $order->number);
     }
 
-    /** Gutschein kaufen: Kurs × Personen, Code nach Zahlung per E-Mail. */
+    /** Gutschein kaufen: Kurs × Personen oder Wunschbetrag (Kurs nach Wahl), Gutschein nach Zahlung per E-Mail. */
     public function voucher(Request $request): RedirectResponse
     {
         if ($this->isSpam($request)) {
             return back()->with('order_ok', 'U0000-0000');
         }
+        $free = $request->input('kurs') === Voucher::FREE;
+        if ($free && is_string($request->input('betrag'))) {
+            $request->merge(['betrag' => str_replace(',', '.', trim($request->input('betrag')))]);   // „55,50“ wie „55.50“
+        }
         $data = $request->validate(self::CONTACT + [
             'kurs' => ['required', 'string'],
-            'personen' => ['required', 'integer', 'min:1', 'max:'.config('ulbrich.booking.max_persons')],
-            'empfaenger' => ['nullable', 'string', 'max:120'],
+            'personen' => $free ? ['nullable'] : ['required', 'integer', 'min:1', 'max:'.config('ulbrich.booking.max_persons')],
+            'betrag' => $free ? ['required', 'numeric', 'min:1', 'max:'.Voucher::AMOUNT_MAX, 'decimal:0,2'] : ['nullable'],
+            'empfaenger' => ['nullable', 'string', 'max:'.Voucher::NAME_MAX],
             'geschenk_email' => ['nullable', 'email', 'max:190'],
             'geschenk_datum' => ['nullable', 'date', 'after_or_equal:today', 'before:'.Voucher::defaultValidUntil()->toDateString()],
-            'geschenk_nachricht' => ['nullable', 'string', 'max:300'],
+            'geschenk_nachricht' => ['nullable', 'string', 'max:'.Voucher::MESSAGE_MAX],
             'agb' => ['accepted'],
-        ], self::MESSAGES + ['agb.accepted' => 'Bitte bestätige AGB und Widerrufsbelehrung.', 'geschenk_datum.after_or_equal' => 'Bitte wähle heute oder einen späteren Tag.']);
-        $course = Course::query()->published()->where('slug', $data['kurs'])->first();
-        if (! $course || ! CourseCalendar::bookable($course)) {
-            return back()->withErrors(['kurs' => 'Bitte wähle einen Kurs.'])->withInput();
+        ], self::MESSAGES + ['agb.accepted' => 'Bitte bestätige AGB und Widerrufsbelehrung.', 'geschenk_datum.after_or_equal' => 'Bitte wähle heute oder einen späteren Tag.',
+            'betrag.required' => 'Bitte gib den Wunschbetrag ein.', 'betrag.numeric' => 'Bitte gib den Betrag als Zahl ein, z. B. 150.',
+            'betrag.min' => 'Der Betrag muss mindestens 1 € sein.', 'betrag.max' => 'Für Beträge über '.number_format(Voucher::AMOUNT_MAX, 0, ',', '.').' € ruf uns bitte an.',
+            'betrag.decimal' => 'Bitte höchstens zwei Nachkommastellen.', 'empfaenger.max' => 'Der Name darf höchstens '.Voucher::NAME_MAX.' Zeichen lang sein.',
+            'geschenk_nachricht.max' => 'Der Text darf höchstens '.Voucher::MESSAGE_MAX.' Zeichen lang sein.']);
+        $course = null;
+        if (! $free) {
+            $course = Course::query()->published()->where('slug', $data['kurs'])->first();
+            if (! $course || ! CourseCalendar::bookable($course)) {
+                return back()->withErrors(['kurs' => 'Bitte wähle einen Kurs.'])->withInput();
+            }
         }
         [$disc] = $this->discount($data, 'gutschein');
-        $value = $course->price_from * $data['personen'];
+        $value = $free ? round((float) $data['betrag'], 2) : $course->price_from * $data['personen'];
+        $item = $free ? 'Gutschein: Kurs nach Wahl · '.number_format($value, 2, ',', '.').' €'
+            : 'Gutschein: '.$course->name.' · '.$data['personen'].' '.($data['personen'] == 1 ? 'Person' : 'Personen');
 
         $order = Order::create([
             'type' => 'gutschein', 'status' => 'neu',
             'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null, 'message' => $data['message'] ?? null,
-            'item' => 'Gutschein: '.$course->name.' · '.$data['personen'].' '.($data['personen'] == 1 ? 'Person' : 'Personen'),
-            'course_id' => $course->id, 'quantity' => 1, 'amount' => $value,
+            'item' => $item,
+            'course_id' => $course?->id, 'quantity' => 1, 'amount' => $value,
             'source_path' => '/geschenke/schmiedekurs-gutschein/',
             'payment_method' => Stripe::enabled() ? 'stripe' : 'ueberweisung',
         ]);
         Voucher::create([
-            'code' => Voucher::newCode(), 'course_id' => $course->id, 'persons' => $data['personen'], 'value' => $value,
+            'code' => Voucher::newCode(), 'course_id' => $course?->id, 'persons' => $free ? 1 : $data['personen'], 'value' => $value,
             'status' => 'offen', 'recipient' => $data['empfaenger'] ?? null, 'order_id' => $order->id, 'valid_until' => Voucher::defaultValidUntil(),
             'recipient_email' => $data['geschenk_email'] ?? null,
             'send_on' => ! empty($data['geschenk_email']) ? ($data['geschenk_datum'] ?? null) : null,

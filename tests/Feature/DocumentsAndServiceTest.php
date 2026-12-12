@@ -136,6 +136,42 @@ class DocumentsAndServiceTest extends TestCase
             'geschenk_email' => 'x@example.org', 'geschenk_datum' => now()->subDay()->toDateString()])->assertSessionHasErrors('geschenk_datum');
     }
 
+    public function test_free_amount_voucher_kurs_nach_wahl(): void
+    {
+        Mail::fake();
+        $this->seed(CourseSeeder::class);
+        $base = ['kurs' => Voucher::FREE, 'name' => 'Dani', 'email' => 'dani@example.org', 'consent' => '1', 'agb' => '1'];
+
+        $this->post('/gutschein/kaufen/', $base)->assertSessionHasErrors('betrag');
+        $this->post('/gutschein/kaufen/', $base + ['betrag' => '0'])->assertSessionHasErrors('betrag');
+        $this->post('/gutschein/kaufen/', $base + ['betrag' => '50', 'geschenk_nachricht' => str_repeat('x', Voucher::MESSAGE_MAX + 1)])->assertSessionHasErrors('geschenk_nachricht');
+        $this->assertSame(0, Order::count());
+
+        $this->post('/gutschein/kaufen/', $base + ['betrag' => '555,50', 'empfaenger' => 'Jeremy', 'geschenk_email' => 'jeremy@example.org',
+            'geschenk_nachricht' => 'Alles Gute zum Geburtstag wünschen dir Dani und Mike'])->assertSessionHasNoErrors();
+        $order = Order::sole();
+        $v = Voucher::sole();
+        $this->assertSame([555.5, null, 555.5, 'Jeremy'], [(float) $order->amount, $v->course_id, (float) $v->value, $v->recipient]);
+        $this->assertStringContainsString('Kurs nach Wahl', $order->item);
+        $this->assertTrue($v->isFreeChoice());
+        $this->assertStringContainsString('555,50 €', $v->detailLine());
+
+        $html = view('pdf.voucher', ['v' => $v, 'c' => config('ulbrich'), 'logo' => null])->render();
+        $this->assertStringContainsString('Schmiedekurs nach Wahl', $html);
+        $this->assertStringContainsString('für Jeremy', $html);
+        $this->assertStringContainsString('Dani und Mike', $html);
+        $this->assertStringNotContainsString("Person", $html);
+        $this->assertStringContainsString("Wert 555,50 €", $html);
+
+        OrderPaid::paid($order, 'ueberweisung');
+        Mail::assertSent(VoucherMail::class, fn (VoucherMail $m) => $m->audience === 'buyer' && $m->hasTo('dani@example.org'));
+        Mail::assertSent(VoucherMail::class, fn (VoucherMail $m) => $m->audience === 'recipient' && $m->hasTo('jeremy@example.org'));
+        $this->assertNotNull(Voucher::usable($v->code));
+        $this->assertStringStartsWith('%PDF', VoucherMail::pdf($v->refresh()));
+
+        $this->get('/geschenke/schmiedekurs-gutschein/')->assertOk()->assertSee('Kurs nach Wahl – Wunschbetrag')->assertSee('name="betrag"', false)->assertDontSee('telefonisch bestellst', false);
+    }
+
     // ---------- Kurs-Erinnerung ----------
 
     public function test_course_reminder_three_days_before_once_with_calendar_entry(): void

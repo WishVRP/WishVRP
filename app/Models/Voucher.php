@@ -6,9 +6,21 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-/** Kurs-Gutschein: für einen Kurs und eine Personenzahl, online bezahlt, bei der Buchung einlösbar. */
+/**
+ * Kurs-Gutschein: für einen Kurs und eine Personenzahl oder als Wertgutschein (Kurs nach Wahl, Wunschbetrag).
+ * Eingelöst wird immer der Euro-Wert – bei jeder Kursbuchung.
+ */
 class Voucher extends Model
 {
+    /** Auswahl „Kurs nach Wahl – Wunschbetrag“ im Bestellformular */
+    public const FREE = 'frei';
+
+    public const MESSAGE_MAX = 100;
+
+    public const NAME_MAX = 40;
+
+    public const AMOUNT_MAX = 10000;
+
     public const STATUSES = ['offen' => 'Zahlung offen', 'bezahlt' => 'Gültig', 'eingeloest' => 'Eingelöst', 'storniert' => 'Storniert'];
 
     protected $fillable = ['code', 'course_id', 'persons', 'value', 'status', 'recipient', 'order_id', 'redeemed_order_id', 'redeemed_at', 'valid_until', 'recipient_email', 'send_on', 'gift_message', 'sent_to_recipient_at'];
@@ -53,6 +65,22 @@ class Voucher extends Model
 
             return false;
         }
+    }
+
+    /** Wertgutschein ohne festen Kurs (Kurs nach Wahl) */
+    public function isFreeChoice(): bool
+    {
+        return $this->course_id === null;
+    }
+
+    /** Zeile unter dem Titel, z. B. „für 2 Personen · 1 Tag“ bzw. „im Wert von 555,00 € · für alle Schmiedekurse“ */
+    public function detailLine(): string
+    {
+        if ($this->isFreeChoice()) {
+            return 'im Wert von '.number_format((float) $this->value, 2, ',', '.').' € · einlösbar für alle Schmiedekurse';
+        }
+
+        return 'für '.$this->persons.' '.((int) $this->persons === 1 ? 'Person' : 'Personen').($this->course?->duration_label ? ' · '.$this->course->duration_label : '');
     }
 
     public static function newCode(): string

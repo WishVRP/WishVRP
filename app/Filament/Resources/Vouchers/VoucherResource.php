@@ -39,7 +39,7 @@ class VoucherResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->copyable()->weight('bold'),
-                TextColumn::make('course.name')->label('Kurs')->placeholder('Wertgutschein')->description(fn (Voucher $r) => $r->persons.' '.($r->persons === 1 ? 'Person' : 'Personen').($r->recipient ? ' · für '.$r->recipient : '')),
+                TextColumn::make('course.name')->label('Kurs')->placeholder('Kurs nach Wahl (Wunschbetrag)')->description(fn (Voucher $r) => ($r->isFreeChoice() ? 'Wertgutschein' : $r->persons.' '.($r->persons === 1 ? 'Person' : 'Personen')).($r->recipient ? ' · für '.$r->recipient : '')),
                 TextColumn::make('value')->label('Wert')->money('EUR', locale: 'de')->sortable(),
                 TextColumn::make('status')->label('Status')->badge()->formatStateUsing(fn ($state) => Voucher::STATUSES[$state] ?? $state)
                     ->color(fn ($state) => ['bezahlt' => 'success', 'eingeloest' => 'gray', 'storniert' => 'danger'][$state] ?? 'warning'),
