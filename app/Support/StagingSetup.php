@@ -26,6 +26,10 @@ class StagingSetup
         if (! $dbEmpty && is_file($marker) && trim((string) file_get_contents($marker)) === $hash) {
             return;
         }
+        $failed = storage_path('app/.migrate-failed');
+        if (is_file($failed) && time() - (int) @filemtime($failed) < 60) {
+            return;   // letzter Versuch ist gescheitert (z. B. Datenbank nicht erreichbar): höchstens einmal pro Minute neu
+        }
         $lock = fopen(storage_path('app/.migrate.lock'), 'c');
         if (! $lock || ! flock($lock, LOCK_EX | LOCK_NB)) {
             return;   // läuft gerade in einer anderen Anfrage
@@ -34,14 +38,18 @@ class StagingSetup
             if ($db && ! is_file($db)) {
                 touch($db);
             }
-            Artisan::call('migrate', ['--force' => true]);
+            if (Artisan::call('migrate', ['--force' => true]) !== 0) {
+                throw new \RuntimeException('migrate fehlgeschlagen: '.Artisan::output());
+            }
             if (\App\Models\Course::query()->doesntExist()) {
                 Artisan::call('db:seed', ['--class' => \Database\Seeders\CourseSeeder::class, '--force' => true]);
             }
+            file_put_contents($marker, $hash);   // nur bei Erfolg: sonst beim nächsten Aufruf neuer Versuch
+            @unlink($failed);
         } catch (\Throwable $e) {
             report($e);   // Seite läuft weiter; Fehler steht in storage/logs/laravel.log
+            @touch($failed);
         } finally {
-            file_put_contents($marker, $hash);   // kein erneuter Versuch bei jeder Anfrage
             flock($lock, LOCK_UN);
             fclose($lock);
         }
