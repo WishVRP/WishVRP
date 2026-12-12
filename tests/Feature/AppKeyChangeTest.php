@@ -24,6 +24,12 @@ class AppKeyChangeTest extends TestCase
         $fresh = User::find($user->id);
         $this->assertNull($fresh->getAppAuthenticationSecret());
         $this->assertNull($fresh->getAppAuthenticationRecoveryCodes());
+
+        // Neueinrichtung speichert trotz unlesbarem Altwert
+        $fresh->saveAppAuthenticationSecret('NEWSECRETNEWSECR');
+        $fresh->saveAppAuthenticationRecoveryCodes(['b']);
+        $this->assertSame('NEWSECRETNEWSECR', User::find($user->id)->getAppAuthenticationSecret());
+        $this->assertSame(['b'], User::find($user->id)->getAppAuthenticationRecoveryCodes());
     }
 
     public function test_readable_2fa_secret_is_returned(): void

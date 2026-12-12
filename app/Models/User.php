@@ -59,6 +59,45 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         }
     }
 
+    public function saveAppAuthenticationSecret(#[\SensitiveParameter] ?string $secret): void
+    {
+        $this->forgetUnreadable2fa();
+        $this->app_authentication_secret = $secret;
+        $this->save();
+    }
+
+    /** @param ?array<string> $codes */
+    public function saveAppAuthenticationRecoveryCodes(#[\SensitiveParameter] ?array $codes): void
+    {
+        $this->forgetUnreadable2fa();
+        $this->app_authentication_recovery_codes = $codes;
+        $this->save();
+    }
+
+    /**
+     * Beim Speichern vergleicht Eloquent mit dem alten (verschlüsselten) Wert. Ist der nicht mehr lesbar,
+     * wird er vorher gelöscht – sonst scheitert die Neueinrichtung ebenfalls mit „MAC is invalid“.
+     */
+    private function forgetUnreadable2fa(): void
+    {
+        $raw = $this->getAttributes();
+        $unreadable = [];
+        foreach (['app_authentication_secret', 'app_authentication_recovery_codes'] as $col) {
+            if (($raw[$col] ?? null) === null) {
+                continue;
+            }
+            try {
+                \Illuminate\Support\Facades\Crypt::decryptString($raw[$col]);
+            } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+                $unreadable[$col] = null;
+            }
+        }
+        if ($unreadable && $this->exists) {
+            static::query()->whereKey($this->getKey())->toBase()->update($unreadable);
+            $this->setRawAttributes(array_merge($raw, $unreadable), true);
+        }
+    }
+
     /**
      * Get the attributes that should be cast.
      *
