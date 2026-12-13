@@ -951,7 +951,7 @@
     line-height: 1.1;
 }
 
-.calendar__date b {
+.calendar__date b, .calendar__day {
     display: block;
     font-size: var(--text-2xl);
     font-weight: 500;

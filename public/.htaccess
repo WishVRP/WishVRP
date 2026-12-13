@@ -23,6 +23,11 @@
 
     RewriteEngine On
 
+    # Eine Adresse für Google: www.messermanufaktur-ulbrich.de → messermanufaktur-ulbrich.de (301, gleiche Unterseite)
+    # (HTTP → HTTPS schaltet IONOS selbst: Domains & SSL → HTTPS-Weiterleitung)
+    RewriteCond %{HTTP_HOST} ^www\.messermanufaktur-ulbrich\.de$ [NC]
+    RewriteRule ^ https://messermanufaktur-ulbrich.de%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

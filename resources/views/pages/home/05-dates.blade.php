@@ -15,9 +15,9 @@
                         @if ($next)
                             @php $d = \Illuminate\Support\Carbon::parse($next); @endphp
                             <li>
-                                <span class="calendar__date"><b>{{ $d->format('d') }}</b>{{ $d->locale('de')->isoFormat('MMM YYYY') }}</span>
+                                <span class="calendar__date"><span class="calendar__day">{{ $d->format('d') }}</span>{{ $d->locale('de')->isoFormat('MMM YYYY') }}</span>
                                 <span>{{ $co->name }}<br><small class="tech muted">nächster freier Tag · {{ $co->duration_label }}</small></span>
-                                <x-ui.button href="/schmiedekurse/buchen/?kurs={{ $co->slug }}">Buchen<span class="visually-hidden"> {{ $co->name }}</span></x-ui.button>
+                                <x-ui.button :href="$co->bookingUrl()">Buchen<span class="visually-hidden"> {{ $co->name }}</span></x-ui.button>
                             </li>
                         @endif
                     @endforeach

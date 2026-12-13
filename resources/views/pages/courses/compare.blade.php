@@ -29,7 +29,7 @@
                             <td><x-ui.price :amount="$course->price_from" :from="true" /></td>
                             <td>
                                 @if ($course->price_from)
-                                    <a class="link-arrow" href="{{ $course->bookingUrl() }}">Buchen<span class="visually-hidden"> {{ $course->name }}</span> <span aria-hidden="true">→</span></a>
+                                    <a class="link-arrow" href="{{ $course->bookingUrl() }}" rel="nofollow">Buchen<span class="visually-hidden"> {{ $course->name }}</span> <span aria-hidden="true">→</span></a>
                                 @else
                                     <a class="link-arrow" href="tel:{{ $c['phone']['e164'] }}">Anfragen <span aria-hidden="true">→</span></a>
                                 @endif

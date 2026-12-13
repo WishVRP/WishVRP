@@ -79,7 +79,7 @@
                     @endforeach
                 </ul>
                 <div class="btn-row mt-5">
-                    <x-ui.button href="/schmiedekurse/buchen/?kurs=Damast-Messerkurs" variant="straw">Damast-Kurs buchen</x-ui.button>
+                    <x-ui.button href="/schmiedekurse/buchen/?kurs=damast-messerkurs" variant="straw">Damast-Kurs buchen</x-ui.button>
                     <x-ui.button href="/schmiedekurse/vergleich/" variant="secondary">Alle Kurse vergleichen</x-ui.button>
                 </div>
 

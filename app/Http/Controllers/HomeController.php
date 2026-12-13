@@ -27,7 +27,7 @@ class HomeController extends Controller
         $meta = new PageMeta(
             // Vor Go-live mit dem aktuellen Live-Title abgleichen (10,15 % CTR nicht gefährden).
             title: 'Schmiedekurse & Messer seit 1934 | Messermanufaktur Ulbrich',
-            description: 'Schmiedekurse bei Heilbronn: Schmiede dein eigenes Messer bei Messerschmied '.config('ulbrich.owner').' – Schmiedehandwerk seit '.config('ulbrich.heritage.since').' in der Familie, in '.config('ulbrich.heritage.generation').'. Generation.',
+            description: 'Schmiedekurse bei Heilbronn: Schmiede dein eigenes Messer bei Messerschmied '.config('ulbrich.owner').' – Schmiedehandwerk seit '.config('ulbrich.heritage.since').', heute in '.config('ulbrich.heritage.generation').'. Generation.',
             path: '/',
         );
 

@@ -372,7 +372,7 @@ return [
     | Messer-Bereiche = bestehende Seiten der Live-Website.
     */
     'knife_areas' => [
-        ['title' => 'Damast-Klappmesser Edition 100', 'path' => '/klappmesser/', 'text' => '100 nummerierte Stücke'],
+        ['title' => 'Klappmesser der Edition 100', 'path' => '/klappmesser/', 'text' => '100 nummerierte Stücke'],
         ['title' => 'Messer-Unikate', 'path' => '/messer-unikate/', 'text' => 'Einzelstücke aus der Werkstatt'],
         ['title' => 'Sonderanfertigungen', 'path' => '/sonderanfertigungen/', 'text' => 'Ein Messer nach deinen Vorstellungen'],
         ['title' => 'Messerprojekte', 'path' => '/messerprojekte/', 'text' => 'Bisher entstandene Arbeiten'],
