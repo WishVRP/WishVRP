@@ -35,7 +35,8 @@ class CalendarBlockResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            DatePicker::make('date')->label('Tag')->required()->native(false)->displayFormat('d.m.Y')->firstDayOfWeek(1)->unique(ignoreRecord: true),
+            DatePicker::make('date')->label('Tag')->required()->native(false)->displayFormat('D, d.m.Y')->firstDayOfWeek(1)->unique(ignoreRecord: true)
+                ->minDate(today())->rule('after_or_equal:today')->validationMessages(['after_or_equal' => 'Bitte einen heutigen oder kommenden Tag wählen (Jahr prüfen).']),
             TextInput::make('reason')->label('Grund (intern)')->maxLength(120)->placeholder('z. B. Urlaub, Markt'),
         ]);
     }
@@ -45,7 +46,8 @@ class CalendarBlockResource extends Resource
         return $table
             ->defaultSort('date')
             ->columns([
-                TextColumn::make('date')->label('Tag')->date('D, d.m.Y')->sortable(),
+                TextColumn::make('date')->label('Tag')->date('D, d.m.Y')->sortable()
+                    ->description(fn ($record) => $record->date->lt(today()) ? 'vergangen – wirkt nicht mehr' : null)->color(fn ($record) => $record->date->lt(today()) ? 'gray' : null),
                 TextColumn::make('reason')->label('Grund')->placeholder('–'),
             ])
             ->filters([

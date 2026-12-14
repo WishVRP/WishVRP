@@ -84,6 +84,24 @@ class BookingCalendarTest extends TestCase
         $this->book('grundlagenkurs', $other)->assertSessionHasNoErrors();   // nach Storno wieder frei
     }
 
+    public function test_admin_range_block_rejects_past_days_and_shows_up_in_public_calendar(): void
+    {
+        config(['ulbrich_admin.mfa_required' => false]);
+        $this->actingAs(\App\Models\User::factory()->create());
+        $page = fn () => \Livewire\Livewire::test(\App\Filament\Resources\CalendarBlocks\Pages\ManageCalendarBlocks::class);
+
+        $page()->callAction('zeitraum', ['from' => now()->subYear()->toDateString(), 'to' => now()->subYear()->addDay()->toDateString()])
+            ->assertHasActionErrors(['from']);
+        $this->assertSame(0, CalendarBlock::count());
+
+        $from = now()->addDays(40)->startOfDay();
+        $page()->callAction('zeitraum', ['from' => $from->toDateString(), 'to' => $from->copy()->addDays(2)->toDateString(), 'reason' => 'Urlaub'])
+            ->assertHasNoActionErrors();
+        $this->assertSame(3, CalendarBlock::count());
+        $json = $this->getJson('/schmiedekurse/verfuegbarkeit/?kurs=grundlagenkurs&monat='.$from->format('Y-m'))->json('days');
+        $this->assertSame('belegt', $json[$from->toDateString()]);
+    }
+
     public function test_stripe_checkout_holds_day_and_webhook_confirms_or_releases(): void
     {
         config(['services.stripe.secret' => 'sk_test_x', 'services.stripe.webhook_secret' => 'whsec_test']);

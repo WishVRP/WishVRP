@@ -32,8 +32,8 @@ class ManageCalendarBlocks extends ManageRecords
         return [
             Action::make('zeitraum')->label('Zeitraum sperren')->icon(Heroicon::OutlinedNoSymbol)
                 ->schema([
-                    DatePicker::make('from')->label('Von')->required()->native(false)->displayFormat('d.m.Y')->firstDayOfWeek(1),
-                    DatePicker::make('to')->label('Bis')->required()->native(false)->displayFormat('d.m.Y')->firstDayOfWeek(1)->afterOrEqual('from'),
+                    DatePicker::make('from')->label('Von')->required()->native(false)->displayFormat('D, d.m.Y')->firstDayOfWeek(1)->minDate(today())->rule('after_or_equal:today'),
+                    DatePicker::make('to')->label('Bis')->required()->native(false)->displayFormat('D, d.m.Y')->firstDayOfWeek(1)->afterOrEqual('from')->maxDate(today()->addYears(2)),
                     TextInput::make('reason')->label('Grund (intern)')->maxLength(120),
                 ])
                 ->action(function (array $data) {
