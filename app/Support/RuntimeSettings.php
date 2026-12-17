@@ -83,6 +83,14 @@ final class RuntimeSettings
         // Kurse: erster buchbarer Kurstag
         $set('ulbrich.booking.opens_on', 'booking_opens_on');
 
+        // Upgrade-Angebot im Warenkorb
+        if (array_key_exists('upgrade_enabled', $s) && $s['upgrade_enabled'] !== null) {
+            config(['ulbrich.booking.upgrade.enabled' => (bool) $s['upgrade_enabled']]);
+        }
+        if (! empty($s['upgrade_percent'])) {
+            config(['ulbrich.booking.upgrade.percent' => (int) $s['upgrade_percent']]);
+        }
+
         // Weihnachtsaktion
         if (array_key_exists('xmas_enabled', $s) && $s['xmas_enabled'] !== null) {
             config(['ulbrich.xmas.enabled' => (bool) $s['xmas_enabled']]);

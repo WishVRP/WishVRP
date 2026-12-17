@@ -72,6 +72,17 @@ class CartController extends Controller
         return redirect('/warenkorb/');
     }
 
+    /** Upgrade-Angebot annehmen: Kurs gegen den nächsthöheren am selben Tag tauschen (mit Rabatt). */
+    public function upgrade(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['key' => ['required', 'string', 'max:40']]);
+        $name = Cart::upgrade($data['key']);
+        $back = str_starts_with((string) $request->input('zurueck'), '/kasse/') ? '/kasse/' : '/warenkorb/';
+
+        return $name ? redirect($back)->with('cart_upgraded', $name)
+            : redirect($back)->withErrors(['cart' => 'Das Upgrade ist für diesen Tag leider nicht mehr möglich.']);
+    }
+
     public function checkout(Request $request, OrderController $orders): RedirectResponse
     {
         if (filled($request->input('website'))) {
@@ -164,10 +175,15 @@ class CartController extends Controller
                 if (! CourseCalendar::available($l['course'], $l['start'])) {
                     return $l['name'];   // Tag inzwischen vergeben
                 }
+                $upgrade = (int) ($l['upgrade_percent'] ?? 0);
                 $out[] = Order::create($contact + [
                     'type' => 'kurs', 'course_id' => $l['course']->id, 'course_start' => $l['start'], 'course_end' => $end,
                     'participants' => $l['qty'], 'amount' => $l['total'], 'source_path' => '/kasse/',
-                ]);
+                ] + ($upgrade > 0 ? [
+                    // Upgrade-Rabatt aus dem Warenkorb (statt {$l['upgraded_from']}); wird wie ein Rabatt auf der Rechnung ausgewiesen
+                    'discount_code' => 'UPGRADE', 'discount_percent' => $upgrade,
+                    'discount_amount' => round($l['full_unit'] * $l['qty'] - $l['total'], 2),
+                ] : []));
             }
             $products = collect($lines)->where('type', 'product')->values();
             if ($products->isNotEmpty()) {
@@ -200,6 +216,9 @@ class CartController extends Controller
         if ($code) {
             $redeemed = false;
             foreach ($created as $order) {
+                if ($order->discount_code === 'UPGRADE') {
+                    continue;   // Upgrade-Preis ist schon rabattiert – kein zweiter Rabatt
+                }
                 if ($code instanceof DiscountCode && (! $code->appliesTo($order->type) || ($code->type === 'amount' && $redeemed))) {
                     continue;
                 }

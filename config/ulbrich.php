@@ -206,6 +206,8 @@ return [
         'hold_minutes' => 30,         // Tag ist während der Online-Zahlung reserviert
         'online_courses' => ['grundlagenkurs', 'klingenkurs', 'klingenkurs-alternativ', 'damast-messerkurs', 'damast-premium-kurs'],
         'max_persons' => 4,           // laut Kursbedingungen 12.11.2026: gemeinsame Buchung bis 4, mehr nach Absprache
+        // Upgrade-Angebot im Warenkorb: nächsthöherer Kurs am selben Tag mit Rabatt (Inhaber, 17.12.2026: 5 %); änderbar unter Einstellungen
+        'upgrade' => ['enabled' => (bool) env('COURSE_UPGRADE', true), 'percent' => (int) env('COURSE_UPGRADE_PERCENT', 5)],
     ],
 
     /*

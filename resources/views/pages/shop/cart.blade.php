@@ -13,6 +13,9 @@
             @if (session('cart_added'))
                 <p class="form-success" role="status"><b>{{ session('cart_added') }}</b> liegt jetzt in deinem Warenkorb.</p>
             @endif
+            @if (session('cart_upgraded'))
+                <p class="form-success" role="status">Upgrade übernommen: <b>{{ session('cart_upgraded') }}</b> ist jetzt in deinem Warenkorb.</p>
+            @endif
             @error('cart')<p class="field__error cart__alert" role="alert">{{ $message }}</p>@enderror
 
             @if (! $lines)
@@ -31,7 +34,7 @@
                                 <span class="cart-line__kind tech">{{ $l['type'] === 'kurs' ? 'Schmiedekurs' : $l['detail'] }}</span>
                                 <a class="cart-line__name" href="{{ $l['url'] }}">{{ $l['name'] }}</a>
                                 @if ($l['type'] === 'kurs')<span class="cart-line__detail">{{ $l['detail'] }}</span>@endif
-                                <span class="cart-line__unit tech">{{ number_format($l['unit'], 2, ',', '.') }} € {{ $l['type'] === 'kurs' ? 'pro Person' : 'pro Stück' }}</span>
+                                <span class="cart-line__unit tech">@if (($l['upgrade_percent'] ?? 0) > 0)<s>{{ number_format($l['full_unit'], 2, ',', '.') }} €</s> @endif{{ number_format($l['unit'], 2, ',', '.') }} € {{ $l['type'] === 'kurs' ? 'pro Person' : 'pro Stück' }}@if (($l['upgrade_percent'] ?? 0) > 0) · Upgrade-Rabatt {{ $l['upgrade_percent'] }} %@endif</span>
                                 @if ($l['problem'])<span class="field__error" role="alert">{{ $l['problem'] }}</span>@endif
                             </div>
                             <form class="cart-line__qty" method="post" action="{{ route('cart.update') }}">
@@ -50,6 +53,7 @@
                                 <input type="hidden" name="menge" value="0">
                                 <button type="submit" class="link-button">Entfernen</button>
                             </form>
+                            @if ($l['type'] === 'kurs')@include('pages.partials.course-upgrade', ['line' => $l, 'lines' => $lines])@endif
                         </li>
                     @endforeach
                 </ul>

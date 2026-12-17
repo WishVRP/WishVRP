@@ -944,7 +944,7 @@ button[type="submit"][data-export-locked] { opacity: 0.45; cursor: not-allowed; 
 .checkout__h:first-of-type { margin-top: 0; }
 .checkout__lines { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
 .checkout__lines li { display: flex; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-line, #d2d6da); }
-.checkout__lines li > span:last-child { white-space: nowrap; font-weight: 600; }
+.checkout__lines li > span:nth-child(2) { white-space: nowrap; font-weight: 600; }
 .pay-options { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
 .pay-option.is-soon { opacity: 0.6; }
 .soon-badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--temper-straw, #d4b05c); color: #0e0f10; font-size: var(--text-xs, 0.75rem); font-weight: 600; }
@@ -984,3 +984,13 @@ button[type="submit"][data-export-locked] { opacity: 0.45; cursor: not-allowed; 
     body { background: #fff; }
 }
 .booking__opens { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); background: #fff4d6; border-radius: var(--radius-2, 6px); }
+
+/* Upgrade-Angebot im Warenkorb / an der Kasse */
+.upgrade-offer { grid-column: 1 / -1; display: grid; gap: var(--space-2); justify-items: start; margin-top: var(--space-2); padding: var(--space-4); border: 2px dashed var(--temper-straw, #d9b45f); border-radius: var(--radius-2, 8px); background: rgb(217 180 95 / 0.1); }
+.upgrade-offer__kicker { margin: 0; font-size: var(--text-xs, 0.75rem); text-transform: uppercase; letter-spacing: 0.06em; color: #8a6420; }
+.upgrade-offer__title { margin: 0; font-family: var(--font-serif, serif); font-size: var(--text-lg, 1.125rem); }
+.upgrade-offer__text { margin: 0; font-size: var(--text-sm); }
+.upgrade-offer__text s, .cart-line__unit s { color: var(--color-text-muted, #5b6269); }
+.upgrade-offer__note { margin: 0; font-size: var(--text-xs, 0.75rem); }
+.checkout__lines li { flex-wrap: wrap; }
+.checkout__lines .upgrade-offer { flex-basis: 100%; }

@@ -96,6 +96,7 @@
                                 <li>
                                     <span><b>{{ $l['name'] }}</b><br><span class="tech muted">{{ $l['type'] === 'kurs' ? $l['detail'].' · '.$l['qty'].' '.($l['qty'] == 1 ? 'Person' : 'Personen') : $l['qty'].' × '.number_format($l['unit'], 2, ',', '.').' €' }}</span></span>
                                     <span>{{ number_format($l['total'], 2, ',', '.') }} €</span>
+                                    @if ($l['type'] === 'kurs')@include('pages.partials.course-upgrade', ['line' => $l, 'lines' => $lines, 'back' => '/kasse/'])@endif
                                 </li>
                             @endforeach
                         </ul>

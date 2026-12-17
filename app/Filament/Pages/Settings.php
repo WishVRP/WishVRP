@@ -55,6 +55,7 @@ class Settings extends Page
             'mail_from_address' => str_ends_with((string) config('mail.from.address'), 'example.com') || blank(config('mail.from.address')) ? config('ulbrich.email') : config('mail.from.address'),
             'mail_from_name' => config('mail.from.name') ?: config('ulbrich.name'),
             'booking_opens_on' => config('ulbrich.booking.opens_on'),
+            'upgrade_enabled' => (bool) config('ulbrich.booking.upgrade.enabled'), 'upgrade_percent' => (int) config('ulbrich.booking.upgrade.percent'),
             'xmas_enabled' => (bool) config('ulbrich.xmas.enabled'), 'xmas_starts_on' => config('ulbrich.xmas.starts_on'),
             'xmas_ends_on' => config('ulbrich.xmas.ends_on'), 'xmas_valid_until' => config('ulbrich.xmas.valid_until'),
             'xmas_min_age' => config('ulbrich.xmas.min_age'), 'xmas_countries' => config('ulbrich.xmas.countries'),
@@ -75,6 +76,9 @@ class Settings extends Page
                 ->columns(2)->schema([
                     \Filament\Forms\Components\DatePicker::make('booking_opens_on')->label('Erster buchbarer Kurstag')->native(false)->displayFormat('d.m.Y')
                         ->helperText('Leer = ab übermorgen. Aktuell: '.\App\Support\CourseCalendar::first()->format('d.m.Y')),
+                    Toggle::make('upgrade_enabled')->label('Upgrade-Angebot im Warenkorb')->inline(false)
+                        ->helperText('Wer einen Kurs in den Warenkorb legt, bekommt den nächsthöheren Kurs am selben Tag günstiger angeboten (z. B. Klingenkurs → Klingenkurs Alternativ).'),
+                    TextInput::make('upgrade_percent')->label('Rabatt auf den Upgrade-Kurs')->numeric()->integer()->minValue(1)->maxValue(50)->suffix('%')->required(),
                 ]),
             Section::make('Weihnachtsaktion (Schneeballschlacht)')->description('Spiel unter /weihnachtsaktion/ mit Hinweis auf der Startseite. Mindestalter und Länder erscheinen in den Teilnahmebedingungen – bitte ausfüllen, solange die Aktion läuft.')
                 ->columns(2)->schema([
@@ -144,6 +148,7 @@ class Settings extends Page
         }
         $data['stripe_enabled'] = ! empty($data['stripe_enabled']);
         $data['xmas_enabled'] = ! empty($data['xmas_enabled']);
+        $data['upgrade_enabled'] = ! empty($data['upgrade_enabled']);
         RuntimeSettings::save($data);
         foreach (RuntimeSettings::SECRETS as $k) {
             $this->data[$k] = null;
