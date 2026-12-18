@@ -1,0 +1,49 @@
+{
+ "h1": "Junggesellenabschied in der Schmiede: ein Tag an Esse und Amboss",
+ "lead": [
+  "Feuer, Hammer, Stahl – und am Ende ein Werkstück, das bleibt.",
+  "Statt Bauchladen und Kneipentour: Ein Schmiedetag ist ein Junggesellenabschied, an den sich alle erinnern. Ihr steht gemeinsam an der Esse, jeder arbeitet an seinem eigenen Werkstück, und abends hält die ganze Gruppe etwas in der Hand, das sie selbst gemacht hat."
+ ],
+ "sections": [
+  {
+   "h": "Warum ein Schmiedekurs zum JGA passt",
+   "items": [
+    {"t": "p", "x": "Ein Junggesellenabschied lebt von gemeinsamen Erlebnissen. In der Schmiede arbeitet jeder an seinem eigenen Werkstück, und trotzdem ist es ein Tag für die ganze Gruppe: Man hilft sich, staunt über das glühende Metall und vergleicht am Ende die Ergebnisse."},
+    {"t": "p", "x": "Pro Tag findet bei uns nur ein Kurs statt. Wenn ihr den Tag bucht, gehört die Werkstatt euch – keine fremden Teilnehmenden, kein Programm von der Stange."}
+   ]
+  },
+  {
+   "h": "Gruppengröße und Buchung",
+   "items": [
+    {"t": "p", "x": "Online bucht ihr gemeinsam bis zu vier Personen in einem Vorgang. Seid ihr mehr, ruft an oder schreibt uns – größere Gruppen sind nach Absprache möglich."},
+    {"t": "li", "x": "Kurs und freien Tag im [Buchungskalender](/schmiedekurse/buchen/) auswählen"},
+    {"t": "li", "x": "Personenzahl angeben und in den Warenkorb legen"},
+    {"t": "li", "x": "An der Kasse abschließen – die Bestätigung mit allen Infos kommt per E-Mail"}
+   ]
+  },
+  {
+   "h": "Welcher Kurs für die Gruppe?",
+   "items": [
+    {"t": "p", "x": "Für die meisten Gruppen ohne Schmiedeerfahrung ist der eintägige [Grundlagenkurs](/schmiedekurse/grundlagenkurs/) der richtige Einstieg. Wer mehr Zeit an der Klinge verbringen will, schaut sich den [Klingenkurs](/schmiedekurse/klingenkurs/) an. Alle Formate mit Dauer und Preis findet ihr im [Kursvergleich](/schmiedekurse/vergleich/)."}
+   ]
+  },
+  {
+   "h": "Sicherheit geht vor",
+   "items": [
+    {"t": "p", "x": "Vor den praktischen Arbeiten gibt es eine Sicherheitsunterweisung. In der Werkstatt wird mit Feuer, Hitze und Werkzeug gearbeitet – deshalb gelten die Anweisungen des Kursleiters für alle. Die Details stehen in den [Kursbedingungen](/kursbedingungen/)."}
+   ]
+  },
+  {
+   "h": "Als Überraschung verschenken",
+   "items": [
+    {"t": "p", "x": "Soll der Bräutigam oder die Braut vorher nichts wissen, könnt ihr den Tag direkt buchen oder einen [Gutschein](/geschenke/schmiedekurs-gutschein/) verschenken. Zwei Umbuchungen sind kostenlos, falls sich der Termin noch verschiebt."}
+   ]
+  }
+ ],
+ "faq": [
+  {"q": "Wie viele Personen können beim JGA mitmachen?", "a": "Online bucht ihr gemeinsam bis zu vier Personen. Für größere Gruppen meldet euch per Telefon oder E-Mail – das ist nach Absprache möglich."},
+  {"q": "Sind wir an dem Tag unter uns?", "a": "Ja. Pro Tag findet nur ein Kurs statt; wenn ihr bucht, gehört der Tag eurer Gruppe."},
+  {"q": "Braucht man Vorkenntnisse?", "a": "Nein. Der Grundlagenkurs ist für Einsteiger gedacht. Wie ihr euch vorbereitet, steht im Ratgeber [Schmiedekurs vorbereiten](/ratgeber/schmiedekurs-vorbereitung/)."},
+  {"q": "Was nehmen wir mit nach Hause?", "a": "Jede Person nimmt ihr selbst geschmiedetes Werkstück mit. Was genau entsteht, hängt vom Kurs ab – siehe [Kursvergleich](/schmiedekurse/vergleich/)."}
+ ]
+}

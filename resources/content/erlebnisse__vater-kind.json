@@ -1,0 +1,40 @@
+{
+ "h1": "Schmieden mit Vater, Mutter und Kind: ein Tag, der verbindet",
+ "lead": [
+  "Gemeinsam am Amboss – Generation für Generation.",
+  "Schmieden ist bei uns Familiensache: Das Handwerk wird in der Familie Ulbrich seit 1934 weitergegeben. Ein gemeinsamer Schmiedetag mit dem eigenen Kind oder den Eltern ist eine Erfahrung, die man so schnell nicht vergisst – und am Ende hat jeder sein eigenes Werkstück."
+ ],
+ "sections": [
+  {
+   "h": "Ein Erlebnis für Eltern und Kinder",
+   "items": [
+    {"t": "p", "x": "Ob Vater und Sohn, Mutter und Tochter oder die ganze Familie: In der Werkstatt arbeitet jede Person an ihrem eigenen Werkstück. Man lernt voneinander, feuert sich an und teilt den Moment, wenn das eigene Werkstück zum ersten Mal Form annimmt."},
+    {"t": "p", "x": "Pro Tag findet nur ein Kurs statt – an eurem Tag seid ihr als Familie unter euch."}
+   ]
+  },
+  {
+   "h": "Wer darf mitmachen?",
+   "items": [
+    {"t": "p", "x": "Minderjährige können ausschließlich in persönlicher Begleitung mindestens eines Elternteils teilnehmen. Die Eltern stimmen der Teilnahme zu und nehmen ihre Aufsichtspflicht wahr. So steht es in unseren [Kursbedingungen](/kursbedingungen/)."},
+    {"t": "p", "x": "Vor den praktischen Arbeiten gibt es eine Sicherheitsunterweisung, und die Anweisungen des Kursleiters gelten für alle – für Kinder genauso wie für Erwachsene."}
+   ]
+  },
+  {
+   "h": "Gemeinsam buchen",
+   "items": [
+    {"t": "p", "x": "Im [Buchungskalender](/schmiedekurse/buchen/) wählt ihr Kurs und Tag und gebt die Personenzahl an – online bis zu vier Personen in einem Vorgang, größere Familien nach Absprache. Für den Einstieg ist der eintägige [Grundlagenkurs](/schmiedekurse/grundlagenkurs/) gedacht."}
+   ]
+  },
+  {
+   "h": "Das perfekte Geschenk",
+   "items": [
+    {"t": "p", "x": "Zum Geburtstag, zur Konfirmation, zum Vatertag oder einfach so: Mit einem [Gutschein](/geschenke/schmiedekurs-gutschein/) verschenkt ihr gemeinsame Zeit. Den Termin wählt ihr später zusammen aus."}
+   ]
+  }
+ ],
+ "faq": [
+  {"q": "Dürfen Kinder mitmachen?", "a": "Minderjährige nehmen nur in persönlicher Begleitung mindestens eines Elternteils teil, das auch selbst dabei ist. Bei Fragen zum passenden Alter ruft uns am besten kurz an."},
+  {"q": "Arbeitet jeder an einem eigenen Werkstück?", "a": "Ja. Jede gebuchte Person arbeitet an ihrem eigenen Werkstück und nimmt es am Ende mit."},
+  {"q": "Wie viele Personen können gemeinsam buchen?", "a": "Online bis zu vier Personen in einem Vorgang; größere Gruppen nach Absprache."}
+ ]
+}

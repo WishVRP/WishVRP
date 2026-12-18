@@ -1,0 +1,47 @@
+{
+ "h1": "Messer selber schmieden: Was braucht man und wie fängt man an?",
+ "lead": [
+  "Vom Stück Stahl zur eigenen Klinge.",
+  "Ein Messer selbst zu schmieden ist für viele ein Traum. Dieser Ratgeber erklärt, welche Ausrüstung dafür nötig ist, welche Arbeitsschritte anstehen – und warum der Einstieg in einer echten Schmiede unter Anleitung meist der bessere Weg ist als die Garage."
+ ],
+ "sections": [
+  {
+   "h": "Die Grundausrüstung",
+   "items": [
+    {"t": "li", "x": "Esse oder Gasofen, um den Stahl auf Schmiedetemperatur zu bringen"},
+    {"t": "li", "x": "Amboss als feste, schwere Unterlage"},
+    {"t": "li", "x": "Hämmer in passendem Gewicht und Schmiedezangen zum Halten des glühenden Stahls"},
+    {"t": "li", "x": "Härtbarer Stahl – nicht jeder Stahl lässt sich zu einer guten Klinge härten"},
+    {"t": "li", "x": "Möglichkeiten zum Härten und Anlassen sowie zum Schleifen"},
+    {"t": "li", "x": "Schutzausrüstung: feste Kleidung aus Naturfasern, Schutzbrille, Gehörschutz, festes Schuhwerk"}
+   ]
+  },
+  {
+   "h": "Die Arbeitsschritte im Überblick",
+   "items": [
+    {"t": "p", "x": "Zuerst wird der Stahl erhitzt und mit dem Hammer in Form gebracht: Spitze, Schneide und Angel entstehen. Danach folgen Glühen, Härten und Anlassen – diese Wärmebehandlung entscheidet darüber, wie hart und gleichzeitig wie zäh die Klinge wird. Zum Schluss wird geschliffen, der Griff angebracht und die Schneide geschärft. Ausführlich beschreibt das der Ratgeber [Messerschmieden: Ablauf](/ratgeber/messerschmieden-ablauf/)."}
+   ]
+  },
+  {
+   "h": "Die häufigsten Anfängerfehler",
+   "items": [
+    {"t": "li", "x": "Den Stahl zu kalt schmieden – dabei entstehen Risse"},
+    {"t": "li", "x": "Den Stahl überhitzen – das Gefüge leidet und die Klinge wird spröde"},
+    {"t": "li", "x": "Die Wärmebehandlung unterschätzen – eine schön geschmiedete Klinge nützt wenig, wenn sie falsch gehärtet ist"},
+    {"t": "li", "x": "Ohne Schutzausrüstung arbeiten – Funken, Zunder und Hitze sind nicht zu unterschätzen"}
+   ]
+  },
+  {
+   "h": "Selbst einrichten oder im Kurs lernen?",
+   "items": [
+    {"t": "p", "x": "Eine eigene Schmiede kostet Platz, Geld und Lehrgeld. Im Kurs stehen Esse, Amboss und Werkzeug bereit, und ein erfahrener Messerschmied zeigt dir die Handgriffe direkt am Amboss. So lernst du in einem Tag mehr als in vielen Wochenenden allein – und weißt danach, ob das Schmieden dein Hobby werden soll."},
+    {"t": "p", "x": "Für Einsteiger ist der eintägige [Grundlagenkurs](/schmiedekurse/grundlagenkurs/) gedacht. Wer schon Erfahrung hat, wählt den [Klingenkurs](/schmiedekurse/klingenkurs/) oder schmiedet im [Damast-Messerkurs](/schmiedekurse/damast-messerkurs/) ein eigenes Damastmesser. Alle Formate im [Vergleich](/schmiedekurse/vergleich/)."}
+   ]
+  }
+ ],
+ "faq": [
+  {"q": "Kann ich ein Messer ohne Vorkenntnisse schmieden?", "a": "Unter Anleitung ja. Im Grundlagenkurs braucht es keine Vorkenntnisse – alle Schritte werden gezeigt und gemeinsam umgesetzt."},
+  {"q": "Welcher Stahl eignet sich für den Anfang?", "a": "Für den Anfang eignet sich ein gut härtbarer, einfacher Kohlenstoffstahl. Womit du im Kurs arbeitest, gehört zur jeweiligen Kursbeschreibung."},
+  {"q": "Wie lange dauert es, ein Messer zu schmieden?", "a": "Das hängt vom Messer ab. Wie lange unsere Kurse dauern, steht im Ratgeber [Wie lange dauert ein Schmiedekurs?](/ratgeber/schmiedekurs-dauer/)."}
+ ]
+}

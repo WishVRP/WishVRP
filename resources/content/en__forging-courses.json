@@ -1,0 +1,42 @@
+{
+ "h1": "Forging courses in Germany: make your own knife",
+ "lead": [
+  "Fire, hammer and steel – a day at the forge.",
+  "At Messermanufaktur Ulbrich near Heilbronn you stand at the forge and anvil yourself, guided by bladesmith Andreas Ulbrich, who carries on the craft in the third generation of his family. Only one course takes place per day – your day belongs to you."
+ ],
+ "sections": [
+  {
+   "h": "Course formats",
+   "items": [
+    {"t": "p", "x": "From a one-day introduction to a damascus knife course over several days: all formats with duration and price are listed in the course comparison (in German). Prices are per person."},
+    {"t": "li", "x": "Basic course – one day, no previous experience needed"},
+    {"t": "li", "x": "Blade course – one day, for participants with some experience"},
+    {"t": "li", "x": "Damascus knife course – forge your own damascus knife over two days"}
+   ]
+  },
+  {
+   "h": "How to book",
+   "items": [
+    {"t": "p", "x": "Courses are booked online on our German booking page: choose a course and a free day in the calendar, enter the number of participants (up to four people in one booking; larger groups by arrangement) and check out. The confirmation with all details follows by email."},
+    {"t": "p", "x": "Would you like to take part in English? Please ask before booking by email or phone – we will clarify it with you."}
+   ]
+  },
+  {
+   "h": "A gift that lasts",
+   "items": [
+    {"t": "p", "x": "Forging course vouchers can be ordered online for a specific course or for any amount. The recipient chooses the course and date later."}
+   ]
+  },
+  {
+   "h": "Safety",
+   "items": [
+    {"t": "p", "x": "Every course starts with a safety briefing. Minors can only take part when accompanied in person by at least one parent. The full course terms are available in German."}
+   ]
+  }
+ ],
+ "faq": [
+  {"q": "Do I need any experience?", "a": "No. The basic course is designed for beginners."},
+  {"q": "Can the course be held in English?", "a": "Please ask before booking by email or phone."},
+  {"q": "Where is the workshop?", "a": "In Neuenstadt am Kocher (Stein am Kocher), in the Heilbronn region, Germany."}
+ ]
+}

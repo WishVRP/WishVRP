@@ -1,0 +1,52 @@
+{
+ "h1": "Messer richtig schärfen: Anleitung mit Schleifstein",
+ "lead": [
+  "Scharf bleibt nur, was gepflegt wird.",
+  "Auch die beste Klinge wird mit der Zeit stumpf. Mit einem Schleifstein und etwas Übung bringst du dein Messer selbst wieder in Form. Diese Anleitung zeigt die wichtigsten Schritte – und wann du das Schärfen lieber dem Messerschmied überlässt."
+ ],
+ "sections": [
+  {
+   "h": "Woran erkennst du ein stumpfes Messer?",
+   "items": [
+    {"t": "p", "x": "Ein einfacher Test: Rutscht die Klinge über eine Tomatenhaut, statt sofort zu greifen, ist es Zeit zum Schärfen. Zwischendurch hilft Abziehen auf einem Wetzstahl oder Leder, um die Schneide wieder aufzurichten."}
+   ]
+  },
+  {
+   "h": "Was du brauchst",
+   "items": [
+    {"t": "li", "x": "Einen Schleifstein mit gröberer Körnung zum Schärfen und feinerer Körnung zum Abziehen (z. B. Kombistein)"},
+    {"t": "li", "x": "Wasser – viele Steine werden vorher gewässert, je nach Herstellerangabe"},
+    {"t": "li", "x": "Eine rutschfeste Unterlage"},
+    {"t": "li", "x": "Ein Tuch zum Abwischen"}
+   ]
+  },
+  {
+   "h": "Schritt für Schritt",
+   "items": [
+    {"t": "li", "x": "Stein vorbereiten und rutschfest hinlegen"},
+    {"t": "li", "x": "Klinge in einem flachen, gleichbleibenden Winkel auf den Stein legen – der Winkel ist wichtiger als der Druck"},
+    {"t": "li", "x": "Mit leichtem Druck in gleichmäßigen Zügen über den Stein führen, dabei die ganze Schneide von der Ferse bis zur Spitze erfassen"},
+    {"t": "li", "x": "So lange schleifen, bis sich auf der Gegenseite ein feiner Grat bildet, dann die Seite wechseln"},
+    {"t": "li", "x": "Mit der feinen Körnung abziehen, bis der Grat verschwunden ist"},
+    {"t": "li", "x": "Klinge abspülen, abtrocknen und an einer Tomate oder an Papier testen"}
+   ]
+  },
+  {
+   "h": "Wann lieber zum Messerschmied?",
+   "items": [
+    {"t": "p", "x": "Bei Ausbrüchen in der Schneide, einer abgebrochenen Spitze oder wenn du unsicher bist, solltest du das Messer lieber professionell [schärfen lassen](/messer-schaerfen-lassen/). Messer aus unserer Werkstatt schärfen wir dank der [Schliff-Garantie](/garantie/) kostenlos nach – einfach [einschicken](/nachschaerfen/)."}
+   ]
+  },
+  {
+   "h": "Damit das Messer länger scharf bleibt",
+   "items": [
+    {"t": "p", "x": "Schneide auf Holz oder Kunststoff, nie auf Glas, Stein oder Metall. Spüle von Hand, trockne sofort ab und bewahre das Messer so auf, dass die Schneide nichts berührt. Mehr dazu im Ratgeber [Messerpflege](/ratgeber/messer-pflege/)."}
+   ]
+  }
+ ],
+ "faq": [
+  {"q": "Wie oft sollte ich mein Messer schärfen?", "a": "Das hängt davon ab, wie oft und worauf du schneidest. Ein Zeichen ist, wenn das Messer über eine Tomatenhaut rutscht. Zwischendurch reicht oft Abziehen."},
+  {"q": "Welcher Schleifwinkel ist richtig?", "a": "Das hängt vom Messer ab. Am besten orientierst du dich am vorhandenen Schliff und hältst den Winkel gleichmäßig. Bei Messern aus unserer Werkstatt fragst du einfach nach."},
+  {"q": "Sind Durchzugschärfer eine gute Idee?", "a": "Für hochwertige, handgefertigte Klingen raten wir davon ab – sie tragen oft ungleichmäßig Material ab. Ein Schleifstein ist schonender."}
+ ]
+}

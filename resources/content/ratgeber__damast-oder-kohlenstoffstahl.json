@@ -1,0 +1,47 @@
+{
+ "h1": "Damaststahl oder Kohlenstoffstahl: Welcher Messerstahl passt zu dir?",
+ "lead": [
+  "Optik, Schärfe, Pflege – die Unterschiede einfach erklärt.",
+  "Wer ein handgefertigtes Messer kaufen oder selbst schmieden will, stößt schnell auf zwei Begriffe: Damaststahl und Kohlenstoffstahl. Beide können hervorragende Klingen ergeben. Worin sie sich unterscheiden und für wen sich welcher Stahl eignet, zeigt dieser Ratgeber."
+ ],
+ "sections": [
+  {
+   "h": "Kohlenstoffstahl: einfach, scharf, ehrlich",
+   "items": [
+    {"t": "p", "x": "Kohlenstoffstahl (auch Carbonstahl) besteht im Wesentlichen aus Eisen und Kohlenstoff. Er lässt sich gut härten und sehr fein schärfen. Dafür ist er nicht rostfrei: Er bildet mit der Zeit eine dunkle Patina und braucht etwas Pflege – abtrocknen nach dem Gebrauch und gelegentlich einölen."}
+   ]
+  },
+  {
+   "h": "Damaststahl: Muster aus vielen Lagen",
+   "items": [
+    {"t": "p", "x": "Damaststahl – genauer Schweißverbundstahl – entsteht, indem mindestens zwei unterschiedliche Stähle miteinander verschweißt, ausgeschmiedet und gefaltet oder verdreht werden. Das typische Muster wird durch Ätzen sichtbar. Wie das funktioniert, erklärt der Ratgeber [Damastmesser & Damaststahl](/ratgeber/damastmesser/)."},
+    {"t": "p", "x": "Viele Damaststähle enthalten nicht rostfreie, kohlenstoffreiche Lagen. Sie werden deshalb ähnlich gepflegt wie Kohlenstoffstahl."}
+   ]
+  },
+  {
+   "h": "Ist Damast automatisch besser?",
+   "items": [
+    {"t": "p", "x": "Nein. Die Schneidleistung hängt vor allem von den verwendeten Stählen und der Wärmebehandlung ab. Damast verbindet gute Gebrauchseigenschaften mit einer Klinge, deren Muster jedes Messer einzigartig macht – er ist also vor allem eine Frage von Handwerk und Ästhetik. Woran man echten Damast erkennt, steht im Ratgeber [Echtes Damastmesser erkennen](/ratgeber/echtes-damastmesser-erkennen/)."}
+   ]
+  },
+  {
+   "h": "Welcher Stahl passt zu dir?",
+   "items": [
+    {"t": "li", "x": "Du willst ein ehrliches Arbeitsmesser, das sehr scharf wird: Kohlenstoffstahl"},
+    {"t": "li", "x": "Du willst ein Unikat mit sichtbarer Zeichnung, das auch ein Hingucker ist: Damaststahl"},
+    {"t": "li", "x": "Du willst möglichst wenig Pflege: Frag nach einer rostträgen Variante – und lies den Ratgeber [Messerpflege](/ratgeber/messer-pflege/)"}
+   ]
+  },
+  {
+   "h": "Selbst ausprobieren",
+   "items": [
+    {"t": "p", "x": "Den Unterschied versteht man am besten am Amboss. Im [Damast-Messerkurs](/schmiedekurse/damast-messerkurs/) schmiedest du deinen eigenen Damast. Fertige Damastmesser findest du im [Shop](/shop/damastmesser/)."}
+   ]
+  }
+ ],
+ "faq": [
+  {"q": "Rostet ein Damastmesser?", "a": "Viele Damaststähle enthalten nicht rostfreie Lagen und können Flugrost bilden. Nach dem Gebrauch abwaschen, sofort abtrocknen und gelegentlich dünn einölen."},
+  {"q": "Ist Kohlenstoffstahl schärfer als Damast?", "a": "Nicht grundsätzlich. Entscheidend sind die Stahlsorten und die Wärmebehandlung – nicht, ob die Klinge ein Muster hat."},
+  {"q": "Darf ein Damastmesser in die Spülmaschine?", "a": "Nein. Handgefertigte Messer immer von Hand spülen und sofort abtrocknen."}
+ ]
+}
