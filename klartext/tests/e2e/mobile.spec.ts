@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("Mobile: Menü, kein horizontales Scrollen, Wizard bedienbar", async ({ page }) => {
-  for (const path of ["/", "/analysen/", "/analysen/personality-discovery/", "/faq/", "/leben/ziele-finden/"]) {
+  for (const path of ["/", "/analysen/", "/analysen/personality-discovery/", "/faq/", "/leben/ziele-finden/", "/ratgeber/", "/ratgeber/kurze-nachrichten-was-bedeuten-sie/"]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `horizontaler Überlauf auf ${path}`).toBeLessThanOrEqual(1);

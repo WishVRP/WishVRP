@@ -184,3 +184,20 @@ test("SEO: Landingpages, Sitemap, Meta-Daten", async ({ page, request }) => {
   expect(sitemap).toContain("/leben/ziele-finden/");
   expect((await request.get("/unbekannt/seite/")).status()).toBe(404);
 });
+
+test("Ratgeber: Übersicht, Artikel mit FAQ-Schema und Produkt-CTA", async ({ page, request }) => {
+  await page.goto("/ratgeber/");
+  const cards = page.locator("main a[href^='/ratgeber/']");
+  expect(await cards.count()).toBeGreaterThanOrEqual(10);
+  await page.getByRole("link", { name: /Partner zieht sich zurück/ }).first().click();
+  await expect(page).toHaveURL(/\/ratgeber\/partner-zieht-sich-zurueck-was-tun\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Partner zieht sich zurück");
+  await expect(page.getByRole("heading", { name: "Häufige Fragen" })).toBeVisible();
+  const ld = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(ld).toContain('"FAQPage"');
+  expect(ld).toContain('"Article"');
+  await page.getByRole("link", { name: /Kostenlos starten/ }).click();
+  await expect(page).toHaveURL(/\/analysen\/relationship-check\/\?lp=ratgeber/);
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/ratgeber/ghosting-was-tun/");
+  expect((await request.get("/ratgeber/gibt-es-nicht/")).status()).toBe(404);
+});

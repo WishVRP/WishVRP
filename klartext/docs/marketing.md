@@ -63,3 +63,28 @@ Datum und Produktbezug. Hooks, Captions und Skripte lassen sich mit einem Klick 
 2. Jede Woche 2–3 Kurzvideos aus dem Planer produzieren, jeweils mit UTM-Link auf die passende Landingpage.
 3. Landingpages mit guter Besuchs-, aber schwacher Conversion überarbeiten (Admin → Marketing).
 4. Saisonale Themen (z. B. Valentinstag, Neujahrsvorsätze für den Life-Check) früh einplanen.
+
+## Ratgeber (`/ratgeber/`)
+
+Zehn Artikel als Markdown in `content/ratgeber/*.md` (Frontmatter: `title`, `h1`, `description`, `keywords`, `date`, `product`).
+Die App rendert sie automatisch mit Inhaltsverzeichnis, FAQ (aus dem Abschnitt `## FAQ`), Article-, FAQPage- und Breadcrumb-Schema,
+Produkt-CTA (Kampagnen-Zuordnung `?lp=ratgeber/<slug>`), „Weiterlesen“-Links und Sitemap-Eintrag. Ein Unit-Test prüft für jeden Artikel
+Title-Länge, Description 140–160 Zeichen, mindestens drei FAQ und tote interne Links.
+
+| Artikel | Analyse |
+|---|---|
+| `partner-zieht-sich-zurueck-was-tun` | Relationship Check |
+| `immer-gleicher-streit-beziehung` | Relationship Check |
+| `situationship-klaeren` | Relationship Check |
+| `kurze-nachrichten-was-bedeuten-sie` | Message Decoder |
+| `ghosting-was-tun` | Message Decoder |
+| `red-flags-beziehung-erkennen` | RedFlag Analyzer |
+| `love-bombing-erkennen` | RedFlag Analyzer |
+| `eigene-muster-erkennen` | Personality Discovery |
+| `glow-up-ohne-druck` | GlowUp Analyzer |
+| `welche-farben-stehen-mir` | GlowUp Analyzer |
+| `ziele-finden-die-zu-dir-passen` | Life Direction |
+| `neustart-30-tage-plan` | Life Direction |
+
+Neuer Artikel: Markdown-Datei anlegen, `npm test` ausführen (prüft SEO-Regeln und Links), fertig.
+Vor dem Veröffentlichen: Inhalte fachlich gegenlesen lassen, besonders die Artikel zu Red Flags und Love Bombing.

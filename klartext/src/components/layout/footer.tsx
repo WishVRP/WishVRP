@@ -17,6 +17,7 @@ export function Footer() {
           <ul className="space-y-2 text-sm text-muted">
             <li><Link href="/analysen" className="hover:text-fg">Alle Analysen</Link></li>
             <li><Link href="/so-funktioniert-es" className="hover:text-fg">So funktioniert es</Link></li>
+            <li><Link href="/ratgeber/" className="hover:text-fg">Ratgeber</Link></li>
             <li><Link href="/faq" className="hover:text-fg">FAQ</Link></li>
             <li><Link href="/konto" className="hover:text-fg">Mein Konto</Link></li>
           </ul>

@@ -7,6 +7,7 @@ export const NAV = [
   { href: "/", label: "Startseite" },
   { href: "/analysen", label: "Alle Analysen" },
   { href: "/so-funktioniert-es", label: "So funktioniert es" },
+  { href: "/ratgeber", label: "Ratgeber" },
   { href: "/ueber-uns", label: "Über uns" },
   { href: "/faq", label: "FAQ" },
   { href: "/konto", label: "Mein Konto" },
