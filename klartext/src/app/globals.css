@@ -1,0 +1,159 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #080810;
+  --color-night: #111020;
+  --color-night-2: #17152b;
+  --color-violet: #8657ff;
+  --color-violet-soft: #a989ff;
+  --color-pink: #e76bce;
+  --color-blue: #548bff;
+  --color-fg: #f5f4fb;
+  --color-muted: #a7a5bd;
+  --color-subtle: #6f6c88;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-danger: #ff7a90;
+  --color-ok: #5ee0a6;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.5rem;
+
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pulse-glow: pulse-glow 3.5s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ink text-fg font-sans antialiased;
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgb(134 87 255 / 0.13), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 20%, rgb(84 139 255 / 0.08), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-balance;
+  }
+  p { @apply text-pretty; }
+  ::selection { background: rgb(134 87 255 / 0.45); }
+  :focus-visible {
+    outline: 2px solid var(--color-violet-soft);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 select-none disabled:opacity-50 disabled:pointer-events-none;
+}
+
+@layer components {
+  .glass {
+    @apply rounded-[var(--radius-card)] border border-line;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015));
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 20px 50px -25px rgb(0 0 0 / 0.8);
+  }
+  .glass-hover {
+    @apply transition duration-300;
+  }
+  .glass-hover:hover {
+    border-color: rgb(134 87 255 / 0.35);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 25px 60px -25px rgb(134 87 255 / 0.45);
+    transform: translateY(-2px);
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, #fff 10%, var(--color-violet-soft) 45%, var(--color-pink) 75%, var(--color-blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .btn-primary {
+    @apply btn text-white;
+    background: linear-gradient(110deg, var(--color-violet), var(--color-pink));
+    box-shadow: 0 10px 30px -10px rgb(134 87 255 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.12) inset;
+  }
+  .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 14px 40px -10px rgb(231 107 206 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.18) inset; }
+  .btn-secondary {
+    @apply btn border border-white/15 bg-white/5 text-fg hover:bg-white/10 hover:border-white/25;
+  }
+  .btn-ghost { @apply btn px-4 text-muted hover:text-fg hover:bg-white/5; }
+  .btn-danger { @apply btn border border-danger/40 bg-danger/10 text-danger hover:bg-danger/20; }
+  .btn-sm { @apply px-4 py-2 text-xs; }
+
+  .input {
+    @apply w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-fg placeholder:text-subtle transition;
+  }
+  .input:focus { @apply border-violet/60 bg-white/[0.06]; outline: none; box-shadow: 0 0 0 4px rgb(134 87 255 / 0.15); }
+  .label { @apply mb-2 block text-sm font-medium text-fg; }
+  .help { @apply mt-1.5 text-xs leading-relaxed text-muted; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-violet-soft; }
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-muted;
+  }
+  .container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .prose-kt { @apply space-y-4 leading-relaxed text-muted; }
+  .prose-kt h2 { @apply mt-10 text-2xl font-semibold text-fg; }
+  .prose-kt h3 { @apply mt-6 text-lg font-semibold text-fg; }
+  .prose-kt a { @apply text-violet-soft underline underline-offset-4; }
+  .prose-kt ul { @apply list-disc space-y-1 pl-5; }
+  .skeleton {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04));
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded-xl;
+  }
+  .table-kt { @apply w-full text-left text-sm; }
+  .table-kt th { @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wider text-subtle; }
+  .table-kt td { @apply border-b border-line/60 px-3 py-2.5 align-top text-muted; }
+}
+
+/* Fortschrittsbalken ohne Inline-Styles (CSP) */
+.kt-progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.06);
+}
+.kt-progress::-webkit-progress-bar { background: rgb(255 255 255 / 0.06); border-radius: 999px; }
+.kt-progress::-webkit-progress-value { background: linear-gradient(90deg, var(--color-blue), var(--color-violet), var(--color-pink)); border-radius: 999px; transition: width 0.5s; }
+.kt-progress::-moz-progress-bar { background: linear-gradient(90deg, var(--color-blue), var(--color-violet), var(--color-pink)); border-radius: 999px; }

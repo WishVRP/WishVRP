@@ -1,0 +1,186 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test.describe.configure({ mode: "serial" });
+
+async function fillRelationshipWizard(page: Page) {
+  await page.goto("/analysen/relationship-check/");
+  await page.getByLabel("Mein Partner zieht sich zurück").check();
+  await page.getByLabel("1–3 Jahre").check();
+  await page.getByRole("button", { name: "Weiter" }).click();
+  // Pflichtfeld leer → Fehlermeldung
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await expect(page.getByText("Bitte beantworte diese Frage.")).toBeVisible();
+  await page.getByLabel(/Was ist passiert/).fill("Seit Wochen antwortet er kurz und sagt Treffen ab.");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  // Optionale Schritte überspringen; Pflichtfrage „Was wünschst du dir“ ausfüllen
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(450); // Schrittwechsel-Animation
+    if (await page.getByText("Fast geschafft").isVisible()) break;
+    const wish = page.getByLabel(/Was wünschst du dir/);
+    if ((await wish.isVisible()) && !(await wish.inputValue())) await wish.fill("Mehr Offenheit.");
+    await page.getByRole("button", { name: "Weiter" }).click();
+  }
+  await expect(page.getByText("Fast geschafft")).toBeVisible();
+  const submit = page.getByRole("button", { name: /Kostenlose Einschätzung erhalten/ });
+  await expect(submit).toBeDisabled();
+  await page.getByLabel(/Hinweise zur KI-Verarbeitung/).check();
+  await submit.click();
+  await page.waitForURL(/\/ergebnis\/[\w-]+\/$/);
+}
+
+test("Startseite: Navigation, Weltkugel, alle Buttons verlinkt", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Manchmal brauchst du einfach");
+  await expect(page.locator("[data-ready='1']")).toHaveCount(1, { timeout: 15000 }); // WebGL-Kugel geladen
+  for (const link of await page.locator("main a").all()) {
+    const href = await link.getAttribute("href");
+    expect(href, "Jeder Link braucht ein Ziel").toBeTruthy();
+  }
+  await page.getByRole("link", { name: "Jetzt Analyse starten" }).first().click();
+  await expect(page).toHaveURL(/\/analysen\/$/);
+  expect(errors.filter((e) => !e.includes("GL Driver"))).toEqual([]);
+});
+
+test("Gastkauf: kostenlose Vorschau → Testzahlung → Bericht → PDF → Löschen", async ({ page }) => {
+  await fillRelationshipWizard(page);
+  await expect(page.getByRole("heading", { name: "Deine erste Einschätzung ist fertig." })).toBeVisible();
+  await expect(page.getByText("Erste Erkenntnis", { exact: true })).toBeVisible();
+  await expect(page.getByText("Bereits erkennbare Muster", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Möchtest du die Situation genauer verstehen?" })).toBeVisible();
+
+  const buy = page.getByRole("button", { name: /Vollständige Analyse freischalten – 2,99/ });
+  await buy.click();
+  await expect(page.getByText("Bitte bestätige den Hinweis zum sofortigen Beginn.")).toBeVisible();
+  await page.getByLabel("E-Mail für Zahlungsbestätigung").fill("gast@example.com");
+  await page.getByLabel(/Ich verlange ausdrücklich/).check();
+  await buy.click();
+
+  await page.waitForURL(/\/kauf\/testzahlung\//);
+  await expect(page.getByText("2,99 €")).toBeVisible();
+  await page.getByRole("button", { name: "Testzahlung bestätigen" }).click();
+
+  await page.waitForURL(/\/ergebnis\//);
+  await expect(page.getByRole("link", { name: /PDF-Bericht herunterladen/ })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole("heading", { name: "Erkennbare Kommunikationsmuster" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Deine nächsten Schritte" })).toBeVisible();
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: /PDF-Bericht herunterladen/ }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^klartext-relationship-check-.*\.pdf$/);
+  const path = await download.path();
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync(path!).subarray(0, 5).toString()).toBe("%PDF-");
+
+  const url = page.url();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Analyse löschen" }).click();
+  await page.waitForURL(/\?geloescht=1/);
+  const res = await page.goto(url);
+  expect(res?.status()).toBe(404);
+});
+
+test("Ergebnisse ohne Zahlung bleiben gesperrt (PDF, Status)", async ({ page, request }) => {
+  await fillRelationshipWizard(page);
+  const token = page.url().match(/ergebnis\/([\w-]+)\//)![1];
+  expect((await request.get(`/ergebnis/${token}/pdf/`)).status()).toBe(403);
+  expect((await (await request.get(`/api/analyses/${token}/status/`)).json()).status).toBe("locked");
+  // Fremde Herkunft wird abgewiesen
+  const csrf = await request.post("/api/checkout/", { headers: { origin: "https://evil.example" }, data: { token, waiver: true } });
+  expect(csrf.status()).toBe(403);
+});
+
+test("Registrierung, Login, Konto, Logout", async ({ page }) => {
+  const email = `nutzer${Date.now()}@example.com`;
+  await page.goto("/konto/registrieren/");
+  await page.getByLabel("E-Mail").fill(email);
+  await page.getByLabel("Passwort").fill("kurz");
+  await page.getByLabel(/Ich akzeptiere/).check();
+  await page.getByRole("button", { name: "Konto erstellen" }).click();
+  await expect(page.getByText(/mindestens 10 Zeichen/i).first()).toBeVisible();
+  await page.getByLabel("Passwort").fill("ein-gutes-passwort");
+  await page.getByRole("button", { name: "Konto erstellen" }).click();
+  await page.waitForURL(/\/konto\/$/);
+  await expect(page.getByText(email)).toBeVisible();
+
+  // Analyse mit Konto → erscheint unter „Meine Analysen“
+  await fillRelationshipWizard(page);
+  await page.goto("/konto/");
+  await expect(page.getByText("Relationship Check")).toBeVisible();
+
+  await page.getByRole("button", { name: "Abmelden" }).click();
+  await page.waitForURL("/");
+  await page.goto("/konto/");
+  await expect(page).toHaveURL(/\/konto\/anmelden\//);
+  await page.getByLabel("E-Mail").fill(email);
+  await page.getByLabel("Passwort").fill("falsches-passwort");
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(page.getByText("E-Mail-Adresse oder Passwort ist falsch.")).toBeVisible();
+  await page.getByLabel("Passwort").fill("ein-gutes-passwort");
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await page.waitForURL(/\/konto\/$/);
+
+  // Kein Admin-Zugriff für normale Nutzer
+  await page.goto("/admin/");
+  await expect(page).toHaveURL(/kein-zugriff/);
+
+  // Konto löschen
+  await page.goto("/konto/einstellungen/");
+  page.once("dialog", (d) => d.accept());
+  await page.getByLabel("Passwort zur Bestätigung").fill("ein-gutes-passwort");
+  await page.getByRole("button", { name: "Konto endgültig löschen" }).click();
+  await page.waitForURL(/konto=geloescht/);
+});
+
+test("Admin: Dashboard, Preis ändern, Produkt deaktivieren, Content-Planer", async ({ page }) => {
+  await page.goto("/konto/anmelden/?weiter=/admin/");
+  await page.getByLabel("E-Mail").fill("admin@klartext.test");
+  await page.getByLabel("Passwort").fill("admin-passwort-123");
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await page.waitForURL(/\/admin\/$/);
+  await expect(page.getByText("Gesamtumsatz", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Umsatz je Produkt" })).toBeVisible();
+
+  await page.goto("/admin/produkte/");
+  await page.getByRole("row", { name: /Message Decoder/ }).getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByLabel("Preis (€, brutto)").fill("1,49");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByText("Gespeichert.")).toBeVisible();
+  await page.goto("/analysen/message-decoder/");
+  await expect(page.getByText("1,49 €").first()).toBeVisible();
+
+  await page.goto("/admin/produkte/");
+  await page.getByRole("row", { name: /GlowUp Analyzer/ }).getByRole("button", { name: /deaktivieren/ }).click();
+  await expect(page.getByRole("row", { name: /GlowUp Analyzer/ }).getByRole("button", { name: /aktivieren/ })).toBeVisible();
+  expect((await page.goto("/analysen/glowup-analyzer/"))?.status()).toBe(404);
+  await page.goto("/admin/produkte/");
+  await page.getByRole("row", { name: /GlowUp Analyzer/ }).getByRole("button", { name: /Inaktiv/ }).click();
+
+  for (const p of ["/admin/bestellungen/", "/admin/ki/", "/admin/marketing/"]) {
+    const r = await page.goto(p);
+    expect(r?.status()).toBe(200);
+  }
+  await expect(page.getByRole("heading", { name: "Landingpage-Performance" })).toBeVisible();
+
+  await page.goto("/admin/content/");
+  await page.getByText("+ Neue Idee").click();
+  await page.locator("#new-title").fill("Test-Idee aus E2E");
+  await page.locator("#new-hook").fill("Ein Hook");
+  await page.getByRole("button", { name: "Idee anlegen" }).click();
+  await expect(page.getByText("Test-Idee aus E2E")).toBeVisible();
+});
+
+test("SEO: Landingpages, Sitemap, Meta-Daten", async ({ page, request }) => {
+  await page.goto("/beziehung/partner-verhaelt-sich-anders/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("verhält sich plötzlich anders");
+  const desc = await page.locator('meta[name="description"]').getAttribute("content");
+  expect(desc!.length).toBeGreaterThanOrEqual(120);
+  expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/\/beziehung\/partner-verhaelt-sich-anders\/$/);
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+  await page.getByRole("link", { name: /kostenlos starten/ }).click();
+  await expect(page).toHaveURL(/\/analysen\/relationship-check\/\?lp=/);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/leben/ziele-finden/");
+  expect((await request.get("/unbekannt/seite/")).status()).toBe(404);
+});

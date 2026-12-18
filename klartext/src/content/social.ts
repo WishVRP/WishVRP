@@ -1,0 +1,55 @@
+/** Start-Ideen für den Content-Planer (Admin → Content). Frei bearbeitbar. */
+export const CONTENT_IDEA_SEEDS = [
+  {
+    platform: "tiktok" as const,
+    format: "skript" as const,
+    title: "„ok.“ – was kann das bedeuten?",
+    hook: "Er schreibt nur „ok.“ – und du liest es zum zehnten Mal?",
+    script:
+      "1) Screenshot-Mockup „ok.“ einblenden. 2) Drei Lesarten zeigen: müde / beschäftigt / genervt. 3) Was dafür spricht (Kontext, früherer Ton). 4) Hinweis: Text ohne Stimme ist mehrdeutig. 5) CTA: Kostenlose Einschätzung mit dem Message Decoder.",
+    caption: "Drei Buchstaben, tausend Gedanken. Wie würdest du es lesen?",
+    hashtags: "#beziehung #dating #nachrichten #kommunikation #klartext",
+    productSlug: "message-decoder",
+  },
+  {
+    platform: "instagram" as const,
+    format: "reel" as const,
+    title: "Rückzug-Nachfragen-Kreislauf",
+    hook: "Je mehr du nachfragst, desto mehr zieht er sich zurück?",
+    script:
+      "Kreislauf als Animation: Rückzug → Unsicherheit → Nachfragen → Druck → mehr Rückzug. Ein Satz, wie man ihn unterbrechen kann („Ich merke, dass ich unsicher bin – magst du mir sagen, wie es dir gerade geht?“).",
+    caption: "Kennt ihr das Muster? Wer es erkennt, kann es leichter durchbrechen.",
+    hashtags: "#beziehungstipps #kommunikation #paare #selbstreflexion",
+    productSlug: "relationship-check",
+  },
+  {
+    platform: "beide" as const,
+    format: "hook" as const,
+    title: "Red Flag oder Missverständnis?",
+    hook: "Nicht jede Red Flag ist eine. Aber diese drei solltest du ernst nehmen.",
+    script: "Kontrolle über Handy/Geld/Kontakte · Drohungen · Angst vor Reaktionen. Dazu: Hilfetelefone einblenden.",
+    caption: "Fair hinschauen statt vorschnell urteilen.",
+    hashtags: "#redflags #beziehung #grenzen #selbstschutz",
+    productSlug: "redflag-analyzer",
+  },
+  {
+    platform: "tiktok" as const,
+    format: "idee" as const,
+    title: "Glow-up ohne Bewertung",
+    hook: "Dein Glow-up ist kein Vorher-Nachher-Bild.",
+    script: "Drei kleine Gewohnheiten, die man in 10 Minuten am Morgen schafft. Kein Körperfokus.",
+    caption: "Glow-up = sich wohler fühlen. Nicht jemand anderes werden.",
+    hashtags: "#glowup #selfcare #stil #routine",
+    productSlug: "glowup-analyzer",
+  },
+  {
+    platform: "instagram" as const,
+    format: "caption" as const,
+    title: "Der normale Dienstag in drei Jahren",
+    hook: "Wie sieht ein ganz normaler Dienstag in drei Jahren für dich aus?",
+    script: "Karussell: Frage → Beispielantworten → Warum die Frage hilft → 30-Tage-Plan als nächster Schritt.",
+    caption: "Ziele werden greifbarer, wenn man sie im Alltag sieht.",
+    hashtags: "#ziele #lebensplanung #motivation #neuanfang",
+    productSlug: "life-direction",
+  },
+];
