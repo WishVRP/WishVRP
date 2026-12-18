@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "So funktioniert KLARTEXT – von der Frage zur Analyse",
-  description: "So funktioniert KLARTEXT: Analyse wählen, Fragen beantworten, kostenlose Ersteinschätzung erhalten und bei Bedarf die vollständige Analyse per Einmalzahlung freischalten.",
+  description: "So funktioniert KLARTEXT: Analyse wählen, Fragen beantworten, kostenlose Ersteinschätzung erhalten und die Vollversion per Einmalzahlung freischalten.",
   path: "/so-funktioniert-es/",
 });
 

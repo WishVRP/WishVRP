@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { euro } from "@/lib/format";
 import { getProduct } from "@/lib/products";
 import { breadcrumbSchema, productSchema } from "@/lib/schema";
-import { pageMeta } from "@/lib/seo";
+import { fitDescription, pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +20,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProduct(slug);
   if (!p) return {};
-  const desc = `${p.tagline} Kostenlose Ersteinschätzung, vollständige Analyse für ${euro(p.priceCents)} als Einmalzahlung.`;
-  return pageMeta({ title: `${p.name} – ${p.germanName} | KLARTEXT`, description: desc.slice(0, 160), path: `/analysen/${p.slug}/` });
+  const extras =
+    p.kind === "bundle"
+      ? [`Paketpreis ${euro(p.priceCents)}, Einmalzahlung ohne Abo.`, "Code 12 Monate gültig.", "Jetzt Paket sichern."]
+      : [`Erste Einschätzung kostenlos, vollständige Analyse ${euro(p.priceCents)}.`, "Einmalzahlung, kein Abo.", "Ohne Konto starten.", "Jetzt starten."];
+  return pageMeta({ title: `${p.name} – ${p.germanName} | KLARTEXT`, description: fitDescription(p.tagline, extras), path: `/analysen/${p.slug}/` });
 }
 
 export default async function ProductPage({ params, searchParams }: Props) {

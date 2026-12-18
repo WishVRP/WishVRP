@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Über uns – Warum es KLARTEXT gibt | KLARTEXT",
-  description: "Warum es KLARTEXT gibt: Menschen sollen persönliche Fragen besser verstehen können – ehrlich, günstig, ohne Abo und ohne künstliche Dramatik. Unsere Grundsätze im Überblick.",
+  description: "Warum es KLARTEXT gibt: Persönliche Fragen besser verstehen – ehrlich, günstig, ohne Abo und ohne künstliche Dramatik. Unsere Grundsätze im Überblick.",
   path: "/ueber-uns/",
 });
 

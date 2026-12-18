@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata = pageMeta({
   title: "Alle Analysen – Beziehung, Nachrichten, Persönlichkeit | KLARTEXT",
   description:
-    "Alle KLARTEXT-Analysen im Überblick: Beziehungs-Check, Message Decoder, Glow-up, Persönlichkeit, Life-Check und Red-Flag-Check. Kostenlose Vorschau, faire Einmalpreise.",
+    "Alle KLARTEXT-Analysen: Beziehungs-Check, Message Decoder, Glow-up, Persönlichkeit, Life-Check und Red-Flag-Check. Vorschau gratis, faire Einmalpreise.",
   path: "/analysen/",
 });
 

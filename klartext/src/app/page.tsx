@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = pageMeta({
   title: "KLARTEXT – Manchmal brauchst du einfach Klartext",
   description:
-    "Beziehung, Nachrichten, Persönlichkeit, Stil, Lebensziele: KLARTEXT ordnet deine Situation mit KI ein. Kostenlose erste Einschätzung, faire Einmalpreise, kein Abo.",
+    "Beziehung, Nachrichten, Persönlichkeit, Stil, Lebensziele: KLARTEXT ordnet deine Situation per KI ein. Kostenlose Einschätzung, faire Einmalpreise, kein Abo.",
   path: "/",
 });
 

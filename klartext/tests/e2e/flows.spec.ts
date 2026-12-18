@@ -231,3 +231,30 @@ test("Strukturierte Daten: gültiges JSON-LD auf allen Seitentypen, OG-Bilder un
   }
   expect((await request.get("/og/ratgeber/gibt-es-nicht.png")).status()).toBe(404);
 });
+
+test("SEO-Check aller Seiten aus der Sitemap", async ({ page, request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  const paths = [...xml.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  expect(paths.length).toBeGreaterThan(40);
+  const problems: string[] = [];
+  const internal = new Set<string>();
+  for (const path of paths) {
+    await page.goto(path);
+    const title = await page.title();
+    const desc = (await page.locator('meta[name="description"]').getAttribute("content")) ?? "";
+    if (title.length > 60) problems.push(`${path}: Title ${title.length} Zeichen`);
+    if (desc.length < 140 || desc.length > 160) problems.push(`${path}: Description ${desc.length} Zeichen`);
+    if ((await page.locator("h1").count()) !== 1) problems.push(`${path}: nicht genau eine H1`);
+    const levels = await page.locator("main h1, main h2, main h3, main h4").evaluateAll((els) => els.map((e) => Number(e.tagName[1])));
+    levels.forEach((l, i) => i && l > levels[i - 1] + 1 && problems.push(`${path}: Überschrift springt von h${levels[i - 1]} auf h${l}`));
+    if ((await page.locator("img:not([alt])").count()) > 0) problems.push(`${path}: Bild ohne alt`);
+    if (!(await page.locator('link[rel="canonical"]').getAttribute("href"))?.endsWith("/")) problems.push(`${path}: Canonical fehlt/ohne Slash`);
+    for (const m of ['meta[property="og:image"]', 'meta[name="twitter:card"]']) if (!(await page.locator(m).count())) problems.push(`${path}: ${m} fehlt`);
+    for (const href of await page.locator("a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")!))) internal.add(href.split("#")[0]);
+  }
+  for (const href of internal) {
+    const r = await request.get(href);
+    if (r.status() >= 400) problems.push(`Toter Link ${href} (${r.status()})`);
+  }
+  expect(problems).toEqual([]);
+});

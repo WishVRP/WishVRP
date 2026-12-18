@@ -2,7 +2,7 @@ import { LegalDraftNotice, Missing } from "@/components/ui/missing";
 import { PageHero } from "@/components/ui/section";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Impressum | KLARTEXT", description: "Impressum von KLARTEXT: Angaben zum Anbieter gemäß § 5 DDG, Kontakt und Verantwortlichkeit für Inhalte. Die Angaben werden vom Betreiber ergänzt.", path: "/impressum/" });
+export const metadata = pageMeta({ title: "Impressum – Anbieterkennzeichnung | KLARTEXT", description: "Impressum von KLARTEXT: Angaben zum Anbieter gemäß § 5 DDG, Kontakt und Verantwortlichkeit für Inhalte. Die Angaben werden vom Betreiber ergänzt.", path: "/impressum/" });
 
 export default function ImprintPage() {
   return (
