@@ -9,7 +9,8 @@ import { ProductIcon } from "@/components/ui/product-card";
 import { getCurrentUser } from "@/lib/auth";
 import { euro } from "@/lib/format";
 import { getProduct } from "@/lib/products";
-import { pageMeta, siteUrl } from "@/lib/seo";
+import { breadcrumbSchema, productSchema } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -33,16 +34,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
   return (
     <div className="container-x pt-28 sm:pt-36">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: `${product.name} (${product.germanName})`,
-          description: product.description,
-          brand: { "@type": "Brand", name: "KLARTEXT" },
-          offers: { "@type": "Offer", price: (product.priceCents / 100).toFixed(2), priceCurrency: "EUR", availability: "https://schema.org/InStock", url: `${siteUrl()}/analysen/${product.slug}/` },
-        }}
-      />
+      <JsonLd data={[productSchema(product), breadcrumbSchema([{ name: "Alle Analysen", path: "/analysen/" }, { name: product.name, path: `/analysen/${product.slug}/` }])]} />
       <nav aria-label="Brotkrumen" className="mb-8 text-sm text-subtle">
         <Link href="/analysen/" className="hover:text-fg">Alle Analysen</Link> <span aria-hidden>/</span> <span className="text-muted">{product.name}</span>
       </nav>

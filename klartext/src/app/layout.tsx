@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { Track } from "@/components/track";
+import { JsonLd } from "@/components/json-ld";
+import { organizationSchema, websiteSchema } from "@/lib/schema";
 import { siteUrl, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
@@ -36,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Testmodus: keine echten Zahlungen, keine echte KI
           </div>
         )}
+        <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <Header />
         <main id="inhalt">{children}</main>
         <Footer />

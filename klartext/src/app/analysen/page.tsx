@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/ui/product-card";
+import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/ui/section";
+import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
 import { listCategories, listProducts } from "@/lib/products";
 import { pageMeta } from "@/lib/seo";
 
@@ -24,6 +26,7 @@ export default async function AnalysesPage() {
 
   return (
     <>
+      <JsonLd data={[itemListSchema("KLARTEXT Analysen", products.map((p) => ({ name: p.name, path: `/analysen/${p.slug}/` }))), breadcrumbSchema([{ name: "Alle Analysen", path: "/analysen/" }])]} />
       <PageHero
         eyebrow="Alle Analysen"
         title="Welche Frage möchtest du klären?"

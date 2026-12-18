@@ -177,7 +177,7 @@ test("SEO: Landingpages, Sitemap, Meta-Daten", async ({ page, request }) => {
   const desc = await page.locator('meta[name="description"]').getAttribute("content");
   expect(desc!.length).toBeGreaterThanOrEqual(120);
   expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/\/beziehung\/partner-verhaelt-sich-anders\/$/);
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+  expect(await page.locator('script[type="application/ld+json"]').count()).toBeGreaterThanOrEqual(2); // Layout (Organization/WebSite) + Seite
   await page.getByRole("link", { name: /kostenlos starten/ }).click();
   await expect(page).toHaveURL(/\/analysen\/relationship-check\/\?lp=/);
   const sitemap = await (await request.get("/sitemap.xml")).text();
@@ -193,11 +193,41 @@ test("Ratgeber: Übersicht, Artikel mit FAQ-Schema und Produkt-CTA", async ({ pa
   await expect(page).toHaveURL(/\/ratgeber\/partner-zieht-sich-zurueck-was-tun\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Partner zieht sich zurück");
   await expect(page.getByRole("heading", { name: "Häufige Fragen" })).toBeVisible();
-  const ld = await page.locator('script[type="application/ld+json"]').textContent();
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("");
   expect(ld).toContain('"FAQPage"');
   expect(ld).toContain('"Article"');
   await page.getByRole("link", { name: /Kostenlos starten/ }).click();
   await expect(page).toHaveURL(/\/analysen\/relationship-check\/\?lp=ratgeber/);
   expect(await (await request.get("/sitemap.xml")).text()).toContain("/ratgeber/ghosting-was-tun/");
   expect((await request.get("/ratgeber/gibt-es-nicht/")).status()).toBe(404);
+});
+
+test("Strukturierte Daten: gültiges JSON-LD auf allen Seitentypen, OG-Bilder und Logo", async ({ page, request }) => {
+  const expectations: Record<string, string[]> = {
+    "/": ["Organization", "WebSite"],
+    "/analysen/": ["ItemList", "BreadcrumbList"],
+    "/analysen/relationship-check/": ["Product", "BreadcrumbList"],
+    "/ratgeber/": ["ItemList", "BreadcrumbList"],
+    "/ratgeber/kommunikation-in-der-beziehung/": ["Article", "FAQPage", "BreadcrumbList"],
+    "/beziehung/partner-verhaelt-sich-anders/": ["FAQPage", "BreadcrumbList"],
+    "/faq/": ["FAQPage", "BreadcrumbList"],
+  };
+  for (const [path, types] of Object.entries(expectations)) {
+    await page.goto(path);
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const found = blocks.flatMap((b) => {
+      const parsed = JSON.parse(b); // wirft bei ungültigem JSON
+      return (Array.isArray(parsed) ? parsed : [parsed]).map((x: { "@type": string }) => x["@type"]);
+    });
+    for (const t of types) expect(found, `${t} auf ${path}`).toContain(t);
+    expect(found).not.toContain("AggregateRating");
+  }
+  const og = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  expect(og).toMatch(/\/og\/default\.png$/);
+  for (const img of ["/og/default.png", "/og/ratgeber/ghosting-was-tun.png", "/logo.png"]) {
+    const r = await request.get(img);
+    expect(r.status(), img).toBe(200);
+    expect(r.headers()["content-type"]).toBe("image/png");
+  }
+  expect((await request.get("/og/ratgeber/gibt-es-nicht.png")).status()).toBe(404);
 });

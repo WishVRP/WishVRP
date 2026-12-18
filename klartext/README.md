@@ -57,8 +57,8 @@ Lokal: `stripe listen --forward-to localhost:3000/api/stripe/webhook/`.
 ## Tests
 
 ```bash
-npm test               # 92 Unit-/Integrationstests (Vitest, In-Memory-Postgres, KI und Stripe gemockt)
-npm run build && npm run test:e2e   # 8 Browser-Tests (Playwright) gegen den Produktions-Build im Testmodus
+npm test               # 96 Unit-/Integrationstests (Vitest, In-Memory-Postgres, KI und Stripe gemockt)
+npm run build && npm run test:e2e   # 9 Browser-Tests (Playwright) gegen den Produktions-Build im Testmodus
 npm run typecheck
 ```
 
@@ -74,4 +74,5 @@ Rate-Limits, KI-Fehlerbehandlung (Ablehnung, Abbruch, Netzwerkfehler), Kostenbre
 - [Datenschutz & Sicherheit (technisch)](docs/datenschutz-technik.md)
 - [Marketing, SEO, Themenrecherche, Ratgeber](docs/marketing.md)
 - [Themenplan Kommunikation (Cluster 2)](docs/themenplan-kommunikation.md)
+- [Strukturierte Daten (JSON-LD), OG-Bilder](docs/strukturierte-daten.md)
 - [Deployment & Betrieb](docs/deployment.md)

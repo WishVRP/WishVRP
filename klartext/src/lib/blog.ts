@@ -28,6 +28,7 @@ export interface Post {
   blocks: Block[];
   faq: { q: string; a: string }[];
   readingMinutes: number;
+  wordCount: number;
   excerpt: string;
 }
 
@@ -163,6 +164,7 @@ function load(file: string): Post {
     blocks,
     faq,
     readingMinutes: Math.max(1, Math.round(words / 200)),
+    wordCount: words,
     excerpt: firstP && firstP.type === "p" ? plain(firstP.inline) : String(meta.description),
   };
 }

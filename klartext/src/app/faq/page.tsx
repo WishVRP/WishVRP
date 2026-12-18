@@ -2,6 +2,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/ui/section";
 import { FAQ } from "@/content/faq";
+import { breadcrumbSchema, compact, faqSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -13,7 +14,7 @@ export const metadata = pageMeta({
 export default function FaqPage() {
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
+      <JsonLd data={compact([faqSchema(FAQ), breadcrumbSchema([{ name: "FAQ", path: "/faq/" }])])} />
       <PageHero eyebrow="FAQ" title="Häufige Fragen" text="Alles Wichtige zu Preisen, Datenschutz und dazu, was eine KI-Analyse leisten kann." />
       <div className="container-x max-w-3xl space-y-3">
         {FAQ.map((f) => (

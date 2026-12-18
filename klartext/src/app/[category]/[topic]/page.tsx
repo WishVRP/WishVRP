@@ -6,7 +6,8 @@ import { JsonLd } from "@/components/json-ld";
 import { LANDINGS, findLanding } from "@/content/landings";
 import { euro } from "@/lib/format";
 import { getProduct } from "@/lib/products";
-import { pageMeta, siteUrl } from "@/lib/seo";
+import { breadcrumbSchema, compact, faqSchema } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,19 +30,7 @@ export default async function LandingPage({ params }: Props) {
 
   return (
     <>
-      <JsonLd
-        data={[
-          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: l.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "KLARTEXT", item: `${siteUrl()}/` },
-              { "@type": "ListItem", position: 2, name: l.h1, item: `${siteUrl()}/${l.category}/${l.topic}/` },
-            ],
-          },
-        ]}
-      />
+      <JsonLd data={compact([faqSchema(l.faqs), breadcrumbSchema([{ name: l.cta, path: `/${l.category}/${l.topic}/` }])])} />
       <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40">
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-96 w-[52rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-blue/20 via-violet/25 to-pink/20 blur-[120px]" />
         <div className="container-x relative max-w-4xl">
