@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { LANDINGS, findLanding } from "@/content/landings";
 import { euro } from "@/lib/format";
+import { getPost } from "@/lib/blog";
 import { getProduct } from "@/lib/products";
 import { breadcrumbSchema, compact, faqSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
@@ -25,6 +26,7 @@ export default async function LandingPage({ params }: Props) {
   const l = findLanding(category, topic);
   if (!l) notFound();
   const product = await getProduct(l.product);
+  const guide = l.guide ? getPost(l.guide) : null;
   const cta = `/analysen/${l.product}/?lp=${encodeURIComponent(`${l.category}/${l.topic}`)}`;
   const related = LANDINGS.filter((x) => x !== l && (x.category === l.category || x.product === l.product)).slice(0, 3);
 
@@ -69,6 +71,16 @@ export default async function LandingPage({ params }: Props) {
             </ul>
           )}
         </section>
+        {guide && (
+          <Link href={`/ratgeber/${guide.slug}/`} className="glass glass-hover flex items-center justify-between gap-4 p-6">
+            <span>
+              <span className="eyebrow block">Hintergrund im Ratgeber</span>
+              <span className="mt-1 block font-semibold">{guide.h1}</span>
+              <span className="mt-1 block text-sm text-subtle">{guide.readingMinutes} Min. Lesezeit</span>
+            </span>
+            <Icon name="arrow" className="h-5 w-5 shrink-0 text-violet-soft" />
+          </Link>
+        )}
         <section>
           <h2 className="mb-5 text-2xl font-semibold">Häufige Fragen</h2>
           <div className="space-y-3">

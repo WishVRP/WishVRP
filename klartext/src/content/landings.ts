@@ -6,6 +6,10 @@ export interface Landing {
   category: string;
   topic: string;
   product: string;
+  /** Primäres Keyword (Kauf-/Testabsicht) – darf nicht mit einem Ratgeber-Artikel kollidieren */
+  keyword: string;
+  /** Slug des passenden Ratgeber-Artikels (informative Absicht) */
+  guide: string | null;
   title: string; // <title>
   description: string; // Meta-Description
   h1: string;
@@ -22,10 +26,12 @@ export const LANDINGS: Landing[] = [
   {
     category: "beziehung",
     topic: "partner-verhaelt-sich-anders",
+    keyword: "Partner verhält sich anders",
+    guide: "partner-zieht-sich-zurueck-was-tun",
     product: "relationship-check",
     title: "Partner verhält sich plötzlich anders? Situation einordnen | KLARTEXT",
     description:
-      "Dein Partner wirkt distanziert, gereizt oder abwesend? Ordne die Veränderung mit einer KI-Analyse ein – mit mehreren Perspektiven und konkreten nächsten Schritten.",
+      "Dein Partner wirkt distanziert, gereizt oder abwesend? Ordne die Veränderung per KI-Analyse ein – mit mehreren Perspektiven und konkreten nächsten Schritten.",
     h1: "Dein Partner verhält sich plötzlich anders – und du weißt nicht, warum.",
     intro:
       "Kürzere Antworten, weniger Nähe, abgesagte Pläne: Wenn sich jemand verändert, den man gut zu kennen glaubte, sucht der Kopf sofort nach Erklärungen. Oft nach der schlimmsten.",
@@ -49,11 +55,13 @@ export const LANDINGS: Landing[] = [
   {
     category: "beziehung",
     topic: "partner-zieht-sich-zurueck",
+    keyword: "Partner zieht sich zurück Test",
+    guide: "partner-zieht-sich-zurueck-was-tun",
     product: "relationship-check",
-    title: "Partner zieht sich zurück: Was steckt dahinter? | KLARTEXT",
+    title: "Partner zieht sich zurück? Test & KI-Einschätzung | KLARTEXT",
     description:
-      "Wenn sich dein Partner emotional zurückzieht, gibt es viele mögliche Gründe. Eine KI-Analyse hilft dir, eure Situation einzuordnen und ein gutes Gespräch vorzubereiten.",
-    h1: "Dein Partner zieht sich zurück. Was jetzt?",
+      "Dein Partner zieht sich zurück? Beschreibe eure Situation und erhalte eine kostenlose KI-Einschätzung zu Mustern, Ursachen und nächsten Schritten. Ohne Abo.",
+    h1: "Partner zieht sich zurück? Lass eure Situation in wenigen Minuten einordnen.",
     intro:
       "Weniger Gespräche, weniger Nähe, mehr Zeit allein oder am Handy. Rückzug fühlt sich oft wie Ablehnung an – ist es aber nicht immer.",
     problemHeading: "Rückzug hat viele Gesichter",
@@ -74,10 +82,12 @@ export const LANDINGS: Landing[] = [
   {
     category: "beziehung",
     topic: "nachrichten-analysieren",
+    keyword: "Nachricht analysieren lassen",
+    guide: "kurze-nachrichten-was-bedeuten-sie",
     product: "message-decoder",
-    title: "Nachrichten analysieren: Wie ist das gemeint? | KLARTEXT",
+    title: "Nachricht analysieren lassen: Wie ist das gemeint? | KLARTEXT",
     description:
-      "Unsicher, wie eine Nachricht deines Partners gemeint ist? Die KI-Analyse untersucht Tonalität, Wortwahl und Mehrdeutigkeiten und schlägt drei passende Antworten vor.",
+      "Unsicher, wie eine Nachricht gemeint ist? Lass sie analysieren: Die KI prüft Tonalität, Wortwahl und Mehrdeutigkeiten und schlägt drei passende Antworten vor.",
     h1: "Du liest seine Nachricht zum fünften Mal – und bist dir immer noch nicht sicher.",
     intro:
       "„ok.“ Mit Punkt. Oder ohne Emoji. In Textnachrichten fehlen Stimme, Mimik und Kontext – genau deshalb entstehen so viele Missverständnisse.",
@@ -100,10 +110,12 @@ export const LANDINGS: Landing[] = [
   {
     category: "dating",
     topic: "nachricht-verstehen",
+    keyword: "Flirt Nachricht deuten",
+    guide: "er-meldet-sich-nach-wochen-wieder",
     product: "message-decoder",
-    title: "Dating-Nachricht verstehen: Interesse oder nicht? | KLARTEXT",
+    title: "Flirt-Nachricht deuten: Interesse oder nicht? | KLARTEXT",
     description:
-      "Er schreibt plötzlich kürzer, sie antwortet erst nach Stunden? Lass deine Dating-Nachrichten von der KI einordnen und erhalte drei Antwortideen in unterschiedlichen Stilen.",
+      "Flirt-Nachricht deuten: Interesse oder nicht? Lass Dating-Nachrichten per KI einordnen und erhalte drei Antwortideen – locker, direkt oder einfühlsam.",
     h1: "Interessiert oder nicht? Wenn du aus einer Dating-Nachricht nicht schlau wirst.",
     intro:
       "Nach dem Date war alles gut – und jetzt kommen nur noch kurze Antworten. Oder gar keine. Beim Dating wird jede Nachricht zum Rätsel.",
@@ -125,11 +137,13 @@ export const LANDINGS: Landing[] = [
   {
     category: "dating",
     topic: "situationship-klarheit",
+    keyword: "Situationship Test",
+    guide: "situationship-klaeren",
     product: "relationship-check",
-    title: "Situationship: Was ist das zwischen uns? | KLARTEXT",
+    title: "Situationship-Test: Was ist das zwischen uns? | KLARTEXT",
     description:
-      "Mehr als Freundschaft, aber keine Beziehung? Ordne deine Situationship mit einer KI-Analyse ein und finde Worte für das Gespräch, das du schon lange führen willst.",
-    h1: "Mehr als Freunde, aber keine Beziehung. Und jetzt?",
+      "Mehr als Freunde, aber keine Beziehung? Der Situationship-Check ordnet eure Verbindung per KI ein und liefert Worte für das Gespräch. Erste Einschätzung gratis.",
+    h1: "Situationship-Check: Finde heraus, was das zwischen euch ist.",
     intro:
       "Ihr schreibt jeden Tag, trefft euch regelmäßig – aber niemand spricht aus, was das eigentlich ist. Eine Situationship kann leicht sein. Oder ziemlich belastend.",
     problemHeading: "Warum Unklarheit so anstrengend ist",
@@ -148,11 +162,13 @@ export const LANDINGS: Landing[] = [
   {
     category: "beziehung",
     topic: "red-flags-erkennen",
+    keyword: "Red Flag Test",
+    guide: "red-flags-beziehung-erkennen",
     product: "redflag-analyzer",
-    title: "Red Flags erkennen: Ist das noch normal? | KLARTEXT",
+    title: "Red-Flag-Test: Situation fair einordnen lassen | KLARTEXT",
     description:
-      "Ist sein Verhalten eine Red Flag oder ein Missverständnis? Der RedFlag Analyzer ordnet deine Situation fair ein und zeigt Warnsignale und harmlose Erklärungen.",
-    h1: "Ist das noch normal – oder eine Red Flag?",
+      "Ist sein Verhalten eine Red Flag? Der Red-Flag-Test ordnet deine Situation per KI fair ein – mit Warnsignalen, harmlosen Erklärungen und konkreten Schritten.",
+    h1: "Red-Flag-Test: Warnsignal oder Missverständnis?",
     intro:
       "Ein Kommentar, der hängen bleibt. Eine Reaktion, die sich falsch anfühlt. Manchmal ist es ein Missverständnis. Manchmal ein Muster, das du ernst nehmen solltest.",
     problemHeading: "Nicht jede Red Flag ist eine – und manche werden übersehen",
@@ -173,10 +189,12 @@ export const LANDINGS: Landing[] = [
   {
     category: "persoenlichkeit",
     topic: "persoenlichkeitstest",
+    keyword: "Persönlichkeitstest",
+    guide: "eigene-muster-erkennen",
     product: "personality-discovery",
     title: "Persönlichkeitstest mit KI-Auswertung | KLARTEXT",
     description:
-      "Lerne deine Stärken, dein Konfliktverhalten und deinen Umgang mit Stress kennen. Ausführlicher Fragebogen mit persönlicher, nachvollziehbarer KI-Auswertung – ohne Diagnosen.",
+      "Persönlichkeitstest mit KI-Auswertung: Lerne deine Stärken, dein Konfliktverhalten und deinen Umgang mit Stress kennen – nachvollziehbar und ohne Diagnosen.",
     h1: "Wie tickst du eigentlich?",
     intro:
       "Warum reagierst du in Konflikten so, wie du reagierst? Was gibt dir Energie, was raubt sie dir? Personality Discovery hilft dir, Antworten zu finden.",
@@ -198,11 +216,13 @@ export const LANDINGS: Landing[] = [
   {
     category: "persoenlichkeit",
     topic: "immer-wieder-dieselben-muster",
+    keyword: "Verhaltensmuster Test",
+    guide: "eigene-muster-erkennen",
     product: "personality-discovery",
-    title: "Warum gerate ich immer wieder in dieselben Situationen? | KLARTEXT",
+    title: "Verhaltensmuster-Test: Eigene Muster entdecken | KLARTEXT",
     description:
-      "Immer wieder dieselben Konflikte, dieselben Enttäuschungen? Erkenne deine Muster mit einer ausführlichen Selbstreflexion und persönlicher KI-Auswertung – ohne Diagnosen.",
-    h1: "Warum gerätst du immer wieder in dieselben Situationen?",
+      "Immer wieder dieselben Situationen? Der Fragebogen mit KI-Auswertung zeigt deine Muster, Stärken und Entwicklungsideen – ohne Diagnosen. Kostenlos starten.",
+    h1: "Verhaltensmuster-Test: Erkenne, was sich bei dir wiederholt.",
     intro:
       "Anderer Job, andere Beziehung – und doch fühlt sich etwas vertraut an. Wiederkehrende Muster zu erkennen, ist der erste Schritt, sie zu verändern.",
     problemHeading: "Muster sind kein Schicksal",
@@ -221,10 +241,12 @@ export const LANDINGS: Landing[] = [
   {
     category: "glowup",
     topic: "persoenlicher-stil",
+    keyword: "Stilberatung online",
+    guide: "glow-up-ohne-druck",
     product: "glowup-analyzer",
-    title: "Persönlichen Stil finden: Dein Glow-up-Plan | KLARTEXT",
+    title: "Stilberatung online: Dein persönlicher Glow-up-Plan | KLARTEXT",
     description:
-      "Finde deinen Stil: persönliche Outfit-Ideen, Farbberatung, Frisurenideen und eine realistische Pflegeroutine – als individueller Glow-up-Plan ohne Körperbewertung.",
+      "Stilberatung online: persönliche Outfit-Ideen, Farbberatung, Frisurenideen und eine realistische Pflegeroutine als individueller Plan – ohne Körperbewertung.",
     h1: "Dein Glow-up beginnt bei dir – nicht bei einem Ideal.",
     intro:
       "Du möchtest dich wohler in deiner Haut fühlen, morgens schneller fertig sein oder endlich wissen, welche Farben dir stehen? Der GlowUp Analyzer erstellt deinen persönlichen Plan.",
@@ -245,11 +267,13 @@ export const LANDINGS: Landing[] = [
   {
     category: "leben",
     topic: "ziele-finden",
+    keyword: "Lebensziele Test",
+    guide: "ziele-finden-die-zu-dir-passen",
     product: "life-direction",
-    title: "Ziele finden, die wirklich zu dir passen | KLARTEXT",
+    title: "Lebensziele-Test: Standortbestimmung & 30-Tage-Plan | KLARTEXT",
     description:
-      "Du steckst fest und weißt nicht, wo du anfangen sollst? Life Direction erstellt deine Standortbestimmung, eine Prioritätenliste und einen realistischen 30-Tage-Plan.",
-    h1: "Du willst etwas verändern, weißt aber nicht, wo du anfangen sollst?",
+      "Du steckst fest? Der Life-Check erstellt per KI deine Standortbestimmung, eine Prioritätenliste und einen realistischen 30-Tage-Plan. Erste Einschätzung gratis.",
+    h1: "Lebensziele-Test: Wo stehst du – und was sind deine nächsten 30 Tage?",
     intro:
       "Job, Geld, Beziehungen, Gewohnheiten – wenn überall ein bisschen etwas nicht stimmt, wirkt alles gleichzeitig zu groß. Life Direction hilft dir, Ordnung hineinzubringen.",
     problemHeading: "Warum es so schwer ist, anzufangen",
