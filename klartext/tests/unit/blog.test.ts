@@ -8,6 +8,10 @@ const internalPaths = new Set([
   "/",
   "/analysen/",
   "/ratgeber/",
+  "/faq/",
+  "/ki-hinweise/",
+  "/datenschutz/",
+  "/so-funktioniert-es/",
   ...PRODUCT_SEEDS.map((p) => `/analysen/${p.slug}/`),
   ...LANDINGS.map((l) => `/${l.category}/${l.topic}/`),
   ...posts.map((p) => `/ratgeber/${p.slug}/`),
@@ -17,7 +21,7 @@ function links(blocks: Block[]): string[] {
   const out: string[] = [];
   const scan = (inl: ReturnType<typeof parseInline>) => inl.forEach((i) => i.t === "link" && out.push(i.href));
   for (const b of blocks) {
-    if (b.type === "p") scan(b.inline);
+    if (b.type === "p" || b.type === "quote") scan(b.inline);
     if (b.type === "ul" || b.type === "ol") b.items.forEach(scan);
     if (b.type === "table") [b.head, ...b.rows].forEach((r) => r.forEach(scan));
   }
@@ -26,8 +30,8 @@ function links(blocks: Block[]): string[] {
 
 describe("Markdown-Parser", () => {
   it("erkennt Überschriften, Listen, Checklisten, Tabellen, fett und Links", () => {
-    const b = parseMarkdown("## Titel Ä\n\nText **fett** und [Link](/x/).\n\n- [ ] a\n- [ ] b\n\n1. eins\n2. zwei\n\n| A | B |\n|---|---|\n| 1 | 2 |\n");
-    expect(b.map((x) => x.type)).toEqual(["h2", "p", "ul", "ol", "table"]);
+    const b = parseMarkdown("## Titel Ä\n\nText **fett** und [Link](/x/).\n\n- [ ] a\n- [ ] b\n\n1. eins\n2. zwei\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n> Zitat\n");
+    expect(b.map((x) => x.type)).toEqual(["h2", "p", "ul", "ol", "table", "quote"]);
     expect(b[0]).toMatchObject({ id: "titel-ae" });
     expect(b[2]).toMatchObject({ checklist: true });
     expect(parseInline("a **b** [c](/d/)")).toEqual([

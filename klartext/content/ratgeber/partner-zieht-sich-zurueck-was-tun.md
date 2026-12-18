@@ -102,6 +102,8 @@ Rückzug ist oft harmlos. Manchmal ist er aber Teil eines größeren Problems:
 
 Dann geht es nicht mehr um Kommunikationstipps. Hol dir Unterstützung, zum Beispiel beim [Hilfetelefon Gewalt gegen Frauen](https://www.hilfetelefon.de/) (116 016) oder beim [Hilfetelefon Gewalt an Männern](https://www.maennerhilfetelefon.de/) (0800 1239900). Im Notfall: 110. Mehr dazu im Artikel [Red Flags in der Beziehung erkennen](/ratgeber/red-flags-beziehung-erkennen/).
 
+Einen Überblick über alle Themen rund um Gespräche, Muster und Bedürfnisse findest du im Guide [Kommunikation in der Beziehung](/ratgeber/kommunikation-in-der-beziehung/).
+
 ## Situation einordnen mit dem KLARTEXT Beziehungs-Check
 
 Im [Beziehungs-Check](/analysen/relationship-check/) beschreibst du eure Situation in deinen Worten. Die KI zeigt mögliche Kommunikationsmuster, mehrere Erklärungsansätze, Bedürfnisse auf beiden Seiten und konkrete Formulierungen für euer Gespräch. Die erste Einschätzung ist kostenlos – und auch die KI liest keine Gedanken. Sie zeigt Möglichkeiten, keine Gewissheiten.

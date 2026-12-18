@@ -5,7 +5,7 @@ Einmalzahlungen über Stripe, Gastkauf oder optionales Konto, PDF-Berichte und e
 
 > Eigenständige Anwendung im Unterordner `klartext/`. Sie hat keine Verbindung zur Ulbrich-Website im übrigen Repository.
 
-Dazu kommt ein Ratgeber unter `/ratgeber/` mit 12 SEO-Artikeln (`content/ratgeber/*.md`).
+Dazu kommt ein Ratgeber unter `/ratgeber/` mit 22 SEO-Artikeln (`content/ratgeber/*.md`).
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Motion · Three.js · Drizzle ORM · PostgreSQL (Supabase) / PGlite ·
 Anthropic API · Stripe · pdf-lib · Vitest · Playwright
@@ -57,7 +57,7 @@ Lokal: `stripe listen --forward-to localhost:3000/api/stripe/webhook/`.
 ## Tests
 
 ```bash
-npm test               # 62 Unit-/Integrationstests (Vitest, In-Memory-Postgres, KI und Stripe gemockt)
+npm test               # 92 Unit-/Integrationstests (Vitest, In-Memory-Postgres, KI und Stripe gemockt)
 npm run build && npm run test:e2e   # 8 Browser-Tests (Playwright) gegen den Produktions-Build im Testmodus
 npm run typecheck
 ```
@@ -73,4 +73,5 @@ Rate-Limits, KI-Fehlerbehandlung (Ablehnung, Abbruch, Netzwerkfehler), Kostenbre
 - [KI-Engine, Prompts, Kostenkontrolle](docs/ki.md)
 - [Datenschutz & Sicherheit (technisch)](docs/datenschutz-technik.md)
 - [Marketing, SEO, Themenrecherche, Ratgeber](docs/marketing.md)
+- [Themenplan Kommunikation (Cluster 2)](docs/themenplan-kommunikation.md)
 - [Deployment & Betrieb](docs/deployment.md)

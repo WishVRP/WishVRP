@@ -14,7 +14,8 @@ export type Block =
   | { type: "p"; inline: Inline[] }
   | { type: "ul"; items: Inline[][]; checklist: boolean }
   | { type: "ol"; items: Inline[][] }
-  | { type: "table"; head: Inline[][]; rows: Inline[][][] };
+  | { type: "table"; head: Inline[][]; rows: Inline[][][] }
+  | { type: "quote"; inline: Inline[] };
 
 export interface Post {
   slug: string;
@@ -95,6 +96,10 @@ export function parseMarkdown(body: string): Block[] {
       const text = m[2].trim();
       blocks.push({ type: m[1].length === 2 ? "h2" : "h3", text, id: slugify(text) });
       i++;
+    } else if (/^> /.test(line)) {
+      const q: string[] = [];
+      while (i < lines.length && /^> /.test(lines[i])) q.push(lines[i++].slice(2).trim());
+      blocks.push({ type: "quote", inline: parseInline(q.join(" ")) });
     } else if (/^\|.*\|\s*$/.test(line)) {
       const head = cells(line);
       i += 2; // Kopf + Trennzeile
@@ -119,7 +124,7 @@ export function parseMarkdown(body: string): Block[] {
       blocks.push({ type: "ol", items });
     } else {
       const para: string[] = [];
-      while (i < lines.length && lines[i].trim() && !/^(#{2,3}\s|- |\d+\. |\|)/.test(lines[i])) para.push(lines[i++].trim());
+      while (i < lines.length && lines[i].trim() && !/^(#{2,3}\s|- |\d+\. |\||> )/.test(lines[i])) para.push(lines[i++].trim());
       blocks.push({ type: "p", inline: parseInline(para.join(" ")) });
     }
   }

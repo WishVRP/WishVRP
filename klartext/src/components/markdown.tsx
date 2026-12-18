@@ -59,6 +59,12 @@ export function Markdown({ blocks }: { blocks: Block[] }) {
                 ))}
               </ol>
             );
+          case "quote":
+            return (
+              <blockquote key={i} className="rounded-2xl border-l-4 border-violet bg-violet/10 px-6 py-5 text-fg">
+                <InlineText parts={b.inline} />
+              </blockquote>
+            );
           case "table":
             return (
               <div key={i} className="glass overflow-x-auto p-2">

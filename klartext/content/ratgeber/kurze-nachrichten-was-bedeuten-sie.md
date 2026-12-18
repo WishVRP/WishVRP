@@ -64,6 +64,8 @@ Welche Variante passt, hängt davon ab, wie lange ihr euch kennt und was du erre
 
 Manchmal ist eine kurze Nachricht tatsächlich ein Zeichen, dass sich etwas verändert hat – etwa wenn jemand das Interesse verliert oder sich [aus der Beziehung zurückzieht](/ratgeber/partner-zieht-sich-zurueck-was-tun/). Dann hilft dir keine perfekte Antwort, sondern ein ehrliches Gespräch. Und wenn gar keine Antwort mehr kommt, lies weiter bei [Ghosting: Was tun, wenn er sich nicht mehr meldet?](/ratgeber/ghosting-was-tun/)
 
+Einen Überblick über alle Themen rund um Gespräche, Muster und Bedürfnisse findest du im Guide [Kommunikation in der Beziehung](/ratgeber/kommunikation-in-der-beziehung/).
+
 ## Nachrichten einordnen mit dem Message Decoder
 
 Im [Message Decoder](/analysen/message-decoder/) fügst du eine Nachricht oder einen kurzen Chatverlauf ein, den du teilen möchtest, und beschreibst den Kontext. Die KI zeigt dir mehrere mögliche Lesarten, Auffälligkeiten im Verlauf und drei Antwortvorschläge – locker, direkt und einfühlsam. Die erste Einschätzung ist kostenlos. Ersetze Namen und Telefonnummern am besten durch Platzhalter.

@@ -63,7 +63,7 @@ Freunde, die zuhören statt analysieren, helfen oft mehr als jede Theorie.
 
 ## Wenn Ghosting dich immer wieder trifft
 
-Wiederholt sich die Erfahrung, kann es sich lohnen, auf eigene Muster zu schauen – nicht um dir die Schuld zu geben, sondern um zu verstehen, welche Kontakte du wählst und wie schnell du dich bindest. Mehr dazu im Artikel [Warum gerate ich immer wieder in dieselben Situationen?](/ratgeber/eigene-muster-erkennen/)
+Wiederholt sich die Erfahrung, kann es sich lohnen, auf eigene Muster zu schauen – nicht um dir die Schuld zu geben, sondern um zu verstehen, welche Kontakte du wählst und wie schnell du dich bindest. Mehr dazu im Artikel [Warum gerate ich immer wieder in dieselben Situationen?](/ratgeber/eigene-muster-erkennen/) Und falls sich die Person nach langer Zeit doch wieder meldet: [Er meldet sich nach Wochen wieder – was antworten?](/ratgeber/er-meldet-sich-nach-wochen-wieder/)
 
 ## Funkstille einordnen mit KLARTEXT
 

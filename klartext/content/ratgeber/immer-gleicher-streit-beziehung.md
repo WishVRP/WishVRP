@@ -74,6 +74,8 @@ Ein guter Streit endet nicht mit einem Sieger, sondern mit einer Absprache: Wer 
 
 Wenn ihr trotz guter Vorsätze immer wieder an derselben Stelle landet, kann eine Paarberatung helfen. Sie ist kein Zeichen von Scheitern, sondern eine Möglichkeit, das Muster mit einer neutralen Person anzuschauen. Wenn Streits allerdings mit Angst, Drohungen oder Gewalt verbunden sind, lies bitte [Red Flags in der Beziehung erkennen](/ratgeber/red-flags-beziehung-erkennen/).
 
+Einen Überblick über alle Themen rund um Gespräche, Muster und Bedürfnisse findest du im Guide [Kommunikation in der Beziehung](/ratgeber/kommunikation-in-der-beziehung/).
+
 ## Euer Muster einordnen mit dem Beziehungs-Check
 
 Im [Beziehungs-Check](/analysen/relationship-check/) kannst du eure wiederkehrenden Konflikte beschreiben. Die KI zeigt mögliche Kommunikationsmuster, Bedürfnisse auf beiden Seiten und konkrete Gesprächsvorschläge – ohne zu behaupten, die Perspektive deines Partners zu kennen. Die erste Einschätzung ist kostenlos.

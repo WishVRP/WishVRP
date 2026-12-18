@@ -66,7 +66,7 @@ Datum und Produktbezug. Hooks, Captions und Skripte lassen sich mit einem Klick 
 
 ## Ratgeber (`/ratgeber/`)
 
-Zehn Artikel als Markdown in `content/ratgeber/*.md` (Frontmatter: `title`, `h1`, `description`, `keywords`, `date`, `product`).
+Artikel als Markdown in `content/ratgeber/*.md` (Frontmatter: `title`, `h1`, `description`, `keywords`, `date`, `product`).
 Die App rendert sie automatisch mit Inhaltsverzeichnis, FAQ (aus dem Abschnitt `## FAQ`), Article-, FAQPage- und Breadcrumb-Schema,
 Produkt-CTA (Kampagnen-Zuordnung `?lp=ratgeber/<slug>`), „Weiterlesen“-Links und Sitemap-Eintrag. Ein Unit-Test prüft für jeden Artikel
 Title-Länge, Description 140–160 Zeichen, mindestens drei FAQ und tote interne Links.
@@ -85,6 +85,18 @@ Title-Länge, Description 140–160 Zeichen, mindestens drei FAQ und tote intern
 | `welche-farben-stehen-mir` | GlowUp Analyzer |
 | `ziele-finden-die-zu-dir-passen` | Life Direction |
 | `neustart-30-tage-plan` | Life Direction |
+| `kommunikation-in-der-beziehung` (Pillar) | Relationship Check |
+| `ich-botschaften-beispiele` | Relationship Check |
+| `naehe-und-distanz-beziehung` | Relationship Check |
+| `mythen-streit-beziehung` | Relationship Check |
+| `schwieriges-gespraech-partner-vorlage` | Relationship Check |
+| `paarberatung-coaching-oder-ki` | Relationship Check |
+| `beziehungs-check-online` | Relationship Check |
+| `er-meldet-sich-nach-wochen-wieder` | Message Decoder |
+| `eifersucht-beziehung` | RedFlag Analyzer |
+| `bindungsangst-anzeichen` | Personality Discovery |
+
+Themenplan und Verlinkung des Clusters „Kommunikation“: [themenplan-kommunikation.md](themenplan-kommunikation.md).
 
 Neuer Artikel: Markdown-Datei anlegen, `npm test` ausführen (prüft SEO-Regeln und Links), fertig.
 Vor dem Veröffentlichen: Inhalte fachlich gegenlesen lassen, besonders die Artikel zu Red Flags und Love Bombing.
