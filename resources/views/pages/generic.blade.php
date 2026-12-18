@@ -71,7 +71,9 @@
         @include('pages.partials.shop-products', ['products' => \App\Models\Product::query()->visible()->where('category', 'ringe')->latest()->get(), 'title' => 'Ringe im Shop'])
     @endif
 
-    @if (! empty($page['inquiry']))
+    @if (! empty($page['company_inquiry']))
+        @include('pages.partials.company-inquiry')
+    @elseif (! empty($page['inquiry']))
         @include('pages.partials.inquiry', $page['inquiry'])
     @endif
 

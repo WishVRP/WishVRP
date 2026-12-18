@@ -29,7 +29,13 @@ class NoticeMail extends Mailable
         public ?string $footnote = null,
         public ?string $unsubscribeUrl = null,
         public string $kind = 'hinweis',
+        public array $files = [],   // [['data' => string, 'name' => string, 'mime' => string]]
     ) {}
+
+    public function attachments(): array
+    {
+        return array_map(fn (array $f) => \Illuminate\Mail\Mailables\Attachment::fromData(fn () => $f['data'], $f['name'])->withMime($f['mime'] ?? 'application/pdf'), $this->files);
+    }
 
     public function envelope(): Envelope
     {
