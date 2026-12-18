@@ -124,3 +124,17 @@ Artisan::command('ulbrich:mail-test {email}', function (string $email) {
     }
     $this->info("{$sent} Test-E-Mails an {$email} geschickt (Mailer: ".config('mail.default').').');
 })->purpose('Alle Kunden-, Markt- und Widerrufs-E-Mails mit Beispieldaten an eine Adresse schicken');
+
+// Mehr Buchungen: Gutschein-Erinnerungen, Folgeangebot nach dem Kurs, Warteliste (siehe App\Support\Marketing)
+Artisan::command('marketing:run', function () {
+    $v = \App\Support\Marketing::voucherReminders();
+    $f = \App\Support\Marketing::courseFollowups();
+    $w = \App\Support\Marketing::waitlist();
+    $this->info("Gutschein-Erinnerungen: {$v} · Folgeangebote: {$f} · Warteliste: {$w}");
+})->purpose('Erinnerungen, Folgeangebote und Wartelisten-Mails verschicken');
+\Illuminate\Support\Facades\Schedule::command('marketing:run')->dailyAt('10:15')->timezone('Europe/Berlin')->withoutOverlapping();
+// Warteliste zusätzlich stündlich: frei gewordene Tage sollen schnell gemeldet werden
+Artisan::command('marketing:waitlist', function () {
+    $this->info(\App\Support\Marketing::waitlist().' Wartelisten-Mail(s).');
+})->purpose('Warteliste: frei gewordene Tage melden');
+\Illuminate\Support\Facades\Schedule::command('marketing:waitlist')->hourly()->between('8:00', '21:00')->timezone('Europe/Berlin')->withoutOverlapping();

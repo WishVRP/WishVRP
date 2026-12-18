@@ -23,11 +23,11 @@ class DiscountCode extends Model
     ];
 
     protected $fillable = ['code', 'type', 'percent', 'amount', 'min_order', 'scope', 'max_uses', 'uses', 'email', 'email_key', 'source', 'label',
-        'newsletter_issue_id', 'valid_from', 'valid_until', 'redeemed_at', 'sent_at', 'order_id'];
+        'newsletter_issue_id', 'valid_from', 'valid_until', 'redeemed_at', 'sent_at', 'order_id', 'referrer_order_id', 'reward_sent_at'];
 
     protected function casts(): array
     {
-        return ['valid_from' => 'datetime', 'valid_until' => 'datetime', 'redeemed_at' => 'datetime', 'sent_at' => 'datetime',
+        return ['valid_from' => 'datetime', 'valid_until' => 'datetime', 'redeemed_at' => 'datetime', 'sent_at' => 'datetime', 'reward_sent_at' => 'datetime',
             'amount' => 'decimal:2', 'min_order' => 'decimal:2', 'max_uses' => 'integer', 'uses' => 'integer', 'percent' => 'integer'];
     }
 

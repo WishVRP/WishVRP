@@ -28,6 +28,8 @@ Route::get('/schmiedekurse/verfuegbarkeit/', [OrderController::class, 'availabil
 Route::post('/schmiedekurse/buchen/', [OrderController::class, 'booking'])->middleware('throttle:forms')->name('booking.store');
 Route::post('/warenkorb/hinzufuegen/', [\App\Http\Controllers\CartController::class, 'add'])->middleware('throttle:cart')->name('cart.add');
 Route::post('/warenkorb/aendern/', [\App\Http\Controllers\CartController::class, 'update'])->middleware('throttle:cart')->name('cart.update');
+Route::get('/mails/abbestellen/', [\App\Http\Controllers\MarketingController::class, 'optOut'])->middleware(['signed', 'throttle:events'])->name('mails.optout');
+Route::post('/schmiedekurse/warteliste/', [\App\Http\Controllers\MarketingController::class, 'waitlist'])->middleware('throttle:forms')->name('waitlist');
 Route::post('/warenkorb/upgrade/', [\App\Http\Controllers\CartController::class, 'upgrade'])->middleware('throttle:cart')->name('cart.upgrade');
 Route::post('/kasse/', [\App\Http\Controllers\CartController::class, 'checkout'])->middleware('throttle:forms')->name('cart.checkout');
 Route::post('/gutschein/kaufen/', [OrderController::class, 'voucher'])->middleware('throttle:forms')->name('voucher.buy');

@@ -13,6 +13,8 @@
                 <p class="lead">Danke! Deine Anmeldung ist bestätigt. Du bekommst ab jetzt unseren Newsletter – abmelden kannst du dich jederzeit über den Link in jeder E-Mail.</p>
             @elseif ($done === 'unsubscribed')
                 <p class="lead">Du bist abgemeldet und bekommst keinen Newsletter mehr von uns.</p>
+            @elseif ($done === 'mails_off')
+                <p class="lead">Erledigt: Du bekommst von uns keine Erinnerungen und Angebote mehr per E-Mail. E-Mails zu einer laufenden Bestellung oder Buchung erhältst du weiterhin.</p>
             @elseif ($done === 'invalid')
                 <p class="lead">Dieser Link ist ungültig oder abgelaufen.</p>
             @elseif ($sub)

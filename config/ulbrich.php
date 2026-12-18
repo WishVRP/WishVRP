@@ -211,6 +211,22 @@ return [
     ],
 
     /*
+    | Automatische Mails für mehr Buchungen (Inhaber, 18.12.2026; Prozente wie beim Upgrade). Änderbar unter Einstellungen.
+    | Abbestellen jederzeit über den Link in jeder dieser Mails (mail_opt_outs).
+    */
+    'marketing' => [
+        'voucher_reminders' => true,
+        'voucher_reminder_days' => 90,      // erste Erinnerung, wenn ein Gutschein so lange nach Zahlung noch nicht genutzt wurde
+        'voucher_expiry_days' => 60,        // zweite Erinnerung so viele Tage vor Ablauf (mit Restguthaben)
+        'course_followup' => true,
+        'followup_days' => 21,              // Folgeangebot so viele Tage nach dem (letzten) Kurstag
+        'followup_percent' => 5,            // persönlicher Code für den nächsten Kurs
+        'referral_percent' => 5,            // Freunde-werben: Rabatt für Freundinnen und Freunde
+        'referral_reward_percent' => 5,     // Dankeschön-Code für die werbende Person je erfolgreicher Empfehlung
+        'code_valid_months' => 6,
+    ],
+
+    /*
     | Gutscheine: gesetzliche Verjährung 3 Jahre zum Jahresende (§§ 195, 199 BGB) – vom Anwalt bestätigen.
     */
     'voucher_years' => 3,

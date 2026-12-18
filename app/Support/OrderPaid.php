@@ -38,6 +38,11 @@ final class OrderPaid
             self::mailVoucher($order);
         }
         try {
+            Marketing::rewardReferrer($order);   // Freunde-Code genutzt → Dankeschön an die werbende Person
+        } catch (\Throwable $e) {
+            report($e);
+        }
+        try {
             Invoice::assign($order->fresh());   // Rechnung (PDF) – hängt an der Zahlungsbestätigung
         } catch (\Throwable $e) {
             report($e);

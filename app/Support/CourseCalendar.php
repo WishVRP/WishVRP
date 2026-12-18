@@ -104,6 +104,48 @@ final class CourseCalendar
         return $out;
     }
 
+    /** Nächste freie Samstage (beliebtester Kurstag), ohne Kursbezug. @return array<int, string> */
+    public static function freeSaturdays(int $count = 3, int $range = 120): array
+    {
+        $from = self::first();
+        $to = $from->copy()->addDays($range);
+        $busy = self::busy($from, $to);
+        $out = [];
+        for ($d = $from->copy()->next(Carbon::SATURDAY)->subWeek(); $d->lte($to) && count($out) < $count; $d->addWeek()) {
+            if ($d->gte($from) && $d->lte(self::last()) && ! $busy->has($d->toDateString())) {
+                $out[] = $d->toDateString();
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Knappheit ehrlich aus dem Kalender: freie Samstage im aktuellen bzw. nächsten buchbaren Monat für einen Kurs.
+     * Nur wenn es wenige sind (Standard: höchstens 3), sonst null.
+     *
+     * @return array{month: string, free: int}|null
+     */
+    public static function scarcity(Course $course, int $max = 3): ?array
+    {
+        if (! self::bookable($course)) {
+            return null;
+        }
+        $first = self::first();
+        foreach ([$first->copy()->startOfMonth(), $first->copy()->startOfMonth()->addMonth()] as $m) {
+            $days = self::month($course, $m->year, $m->month);
+            $sats = collect($days)->filter(fn ($state, $iso) => Carbon::parse($iso)->isSaturday() && $state !== 'gesperrt');
+            if ($sats->isEmpty()) {
+                continue;
+            }
+            $free = $sats->filter(fn ($state) => $state === 'frei')->count();
+
+            return $free <= $max ? ['month' => $m->locale('de')->isoFormat('MMMM'), 'free' => $free] : null;
+        }
+
+        return null;
+    }
+
     /** Nächste freie Starttage (für Startseite/Newsletter). @return array<int, string> */
     public static function nextFree(Course $course, int $count = 5, ?int $ignoreOrderId = null, int $range = 120): array
     {

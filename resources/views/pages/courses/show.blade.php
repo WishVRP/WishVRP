@@ -12,6 +12,7 @@
             @if ($course->price_from)
                 <x-ui.button :href="$course->bookingUrl()" variant="straw" size="lg">Termin wählen</x-ui.button>
                 <x-ui.button href="/geschenke/schmiedekurs-gutschein/" variant="secondary" size="lg">Als Gutschein verschenken</x-ui.button>
+                @include('pages.partials.scarcity', ['course' => $course])
             @else
                 <x-ui.button href="tel:{{ $c['phone']['e164'] }}" variant="straw" size="lg" :arrow="false">Anfragen: {{ $c['phone']['display'] }}</x-ui.button>
                 <x-ui.button href="/erlebnisse/teamevent/" variant="secondary" size="lg">Teamevent</x-ui.button>

@@ -91,6 +91,18 @@ final class RuntimeSettings
             config(['ulbrich.booking.upgrade.percent' => (int) $s['upgrade_percent']]);
         }
 
+        // Automatische Mails (Erinnerungen, Folgeangebot, Freunde-werben)
+        foreach (['voucher_reminders', 'course_followup'] as $k) {
+            if (array_key_exists('mk_'.$k, $s) && $s['mk_'.$k] !== null) {
+                config(['ulbrich.marketing.'.$k => (bool) $s['mk_'.$k]]);
+            }
+        }
+        foreach (['followup_percent', 'referral_percent', 'referral_reward_percent'] as $k) {
+            if (array_key_exists('mk_'.$k, $s) && $s['mk_'.$k] !== null && $s['mk_'.$k] !== '') {
+                config(['ulbrich.marketing.'.$k => (int) $s['mk_'.$k]]);
+            }
+        }
+
         // Weihnachtsaktion
         if (array_key_exists('xmas_enabled', $s) && $s['xmas_enabled'] !== null) {
             config(['ulbrich.xmas.enabled' => (bool) $s['xmas_enabled']]);

@@ -56,6 +56,9 @@ class Settings extends Page
             'mail_from_name' => config('mail.from.name') ?: config('ulbrich.name'),
             'booking_opens_on' => config('ulbrich.booking.opens_on'),
             'upgrade_enabled' => (bool) config('ulbrich.booking.upgrade.enabled'), 'upgrade_percent' => (int) config('ulbrich.booking.upgrade.percent'),
+            'mk_voucher_reminders' => (bool) config('ulbrich.marketing.voucher_reminders'), 'mk_course_followup' => (bool) config('ulbrich.marketing.course_followup'),
+            'mk_followup_percent' => (int) config('ulbrich.marketing.followup_percent'), 'mk_referral_percent' => (int) config('ulbrich.marketing.referral_percent'),
+            'mk_referral_reward_percent' => (int) config('ulbrich.marketing.referral_reward_percent'),
             'xmas_enabled' => (bool) config('ulbrich.xmas.enabled'), 'xmas_starts_on' => config('ulbrich.xmas.starts_on'),
             'xmas_ends_on' => config('ulbrich.xmas.ends_on'), 'xmas_valid_until' => config('ulbrich.xmas.valid_until'),
             'xmas_min_age' => config('ulbrich.xmas.min_age'), 'xmas_countries' => config('ulbrich.xmas.countries'),
@@ -79,6 +82,16 @@ class Settings extends Page
                     Toggle::make('upgrade_enabled')->label('Upgrade-Angebot im Warenkorb')->inline(false)
                         ->helperText('Wer einen Kurs in den Warenkorb legt, bekommt den nächsthöheren Kurs am selben Tag günstiger angeboten (z. B. Klingenkurs → Klingenkurs Alternativ).'),
                     TextInput::make('upgrade_percent')->label('Rabatt auf den Upgrade-Kurs')->numeric()->integer()->minValue(1)->maxValue(50)->suffix('%')->required(),
+                ]),
+            Section::make('Automatische Mails für mehr Buchungen')->description('Jede dieser Mails hat einen Link zum Abbestellen. 0 % = ohne Rabattcode.')
+                ->columns(2)->schema([
+                    Toggle::make('mk_voucher_reminders')->label('Gutschein-Erinnerungen')->inline(false)
+                        ->helperText('Nach '.config('ulbrich.marketing.voucher_reminder_days').' Tagen ungenutzt und '.config('ulbrich.marketing.voucher_expiry_days').' Tage vor Ablauf.'),
+                    Toggle::make('mk_course_followup')->label('Folgeangebot nach dem Kurs')->inline(false)
+                        ->helperText(config('ulbrich.marketing.followup_days').' Tage nach dem Kurs: nächster Kurs mit persönlichem Code und Freunde-Code.'),
+                    TextInput::make('mk_followup_percent')->label('Persönlicher Code für den nächsten Kurs')->numeric()->integer()->minValue(0)->maxValue(50)->suffix('%')->required(),
+                    TextInput::make('mk_referral_percent')->label('Freunde-Code: Rabatt für Freunde')->numeric()->integer()->minValue(0)->maxValue(50)->suffix('%')->required(),
+                    TextInput::make('mk_referral_reward_percent')->label('Freunde-Code: Dankeschön für Werbende')->numeric()->integer()->minValue(0)->maxValue(50)->suffix('%')->required(),
                 ]),
             Section::make('Weihnachtsaktion (Schneeballschlacht)')->description('Spiel unter /weihnachtsaktion/ mit Hinweis auf der Startseite. Mindestalter und Länder erscheinen in den Teilnahmebedingungen – bitte ausfüllen, solange die Aktion läuft.')
                 ->columns(2)->schema([
@@ -149,6 +162,8 @@ class Settings extends Page
         $data['stripe_enabled'] = ! empty($data['stripe_enabled']);
         $data['xmas_enabled'] = ! empty($data['xmas_enabled']);
         $data['upgrade_enabled'] = ! empty($data['upgrade_enabled']);
+        $data['mk_voucher_reminders'] = ! empty($data['mk_voucher_reminders']);
+        $data['mk_course_followup'] = ! empty($data['mk_course_followup']);
         RuntimeSettings::save($data);
         foreach (RuntimeSettings::SECRETS as $k) {
             $this->data[$k] = null;

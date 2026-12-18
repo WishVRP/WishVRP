@@ -33,3 +33,4 @@
     <input type="checkbox" name="review_consent" value="1" @checked(old('review_consent'))>
     <span>Optional: Nach dem Kurs bzw. nach der Lieferung darf mich die {{ config('ulbrich.name') }} einmal per E-Mail um eine Bewertung bitten. Widerruf jederzeit per Antwort auf eine E-Mail.</span>
 </label>
+<p class="tech muted">Hinweis: Nach einem Kurs bzw. zu einem Gutschein schicken wir dir gelegentlich passende Angebote und Erinnerungen per E-Mail. Du kannst dem jederzeit widersprechen – per Link in jeder dieser E-Mails oder per Antwort, ohne dass dafür andere als die Übermittlungskosten nach den Basistarifen entstehen.</p>

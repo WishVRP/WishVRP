@@ -49,6 +49,7 @@
                     @if ($calendar::first()->gt(now()->startOfDay()->addDays((int) config('ulbrich.booking.min_days_ahead'))))
                         <p class="tech booking__opens">Kurstage sind ab <b>{{ $calendar::first()->locale('de')->isoFormat('D. MMMM YYYY') }}</b> buchbar – du kannst dir deinen Tag schon jetzt sichern.</p>
                     @endif
+                    @include('pages.partials.scarcity', ['course' => $selected])
                     <div class="cal" data-cal>
                         <div class="cal__head">
                             <button type="button" class="cal__nav" data-cal-prev aria-label="Vorheriger Monat">‹</button>
@@ -99,4 +100,6 @@
             </aside>
         </div>
     </section>
+
+    @include('pages.partials.waitlist', ['bookable' => $bookable, 'selected' => $selected])
 </x-layouts.site>

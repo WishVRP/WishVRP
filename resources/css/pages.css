@@ -994,3 +994,7 @@ button[type="submit"][data-export-locked] { opacity: 0.45; cursor: not-allowed; 
 .upgrade-offer__note { margin: 0; font-size: var(--text-xs, 0.75rem); }
 .checkout__lines li { flex-wrap: wrap; }
 .checkout__lines .upgrade-offer { flex-basis: 100%; }
+
+/* Knappheit (echte Kalenderdaten) */
+.scarcity { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-family: var(--font-tech); font-size: var(--text-sm); color: #8a3b12; }
+.scarcity__dot { flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #c2410c; box-shadow: 0 0 0 4px rgb(194 65 12 / 0.15); }
