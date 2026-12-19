@@ -10,6 +10,7 @@ import { AVAILABLE_MODELS } from "@/lib/ai/pricing";
 import { requireAdmin } from "@/lib/auth";
 import { log } from "@/lib/log";
 import { saveSettings } from "@/lib/settings";
+import { runVisibilityCheck, saveVisibilityConfig } from "@/lib/visibility";
 
 const lines = (v: FormDataEntryValue | null) =>
   String(v ?? "")
@@ -234,4 +235,25 @@ export async function deleteIdeaAction(id: number) {
   const db = await getDb();
   await db.delete(schema.contentIdeas).where(eq(schema.contentIdeas.id, id));
   revalidatePath("/admin/content/");
+}
+
+export async function saveVisibilityAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const prompts = lines(form.get("prompts")).filter((p) => p.length <= 400).slice(0, 12);
+  const competitors = lines(form.get("competitors")).filter((c) => c.length <= 60).slice(0, 20);
+  if (!prompts.length) return { error: "Mindestens ein Prompt ist nötig." };
+  await saveVisibilityConfig({ prompts, competitors });
+  revalidatePath("/admin/sichtbarkeit/");
+  return { ok: "Gespeichert." };
+}
+
+export async function runVisibilityAction(_: FormState): Promise<FormState> {
+  await requireAdmin();
+  try {
+    const r = await runVisibilityCheck();
+    revalidatePath("/admin/sichtbarkeit/");
+    return { ok: `${r.checked} Prompts geprüft, KLARTEXT in ${r.mentioned} Antwort(en) erwähnt.` };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Fehler" };
+  }
 }

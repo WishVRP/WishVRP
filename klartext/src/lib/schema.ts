@@ -17,6 +17,12 @@ export function organizationSchema(): Json {
     "@type": "Organization",
     "@id": ORG_ID(),
     name: SITE_NAME,
+    alternateName: ["KLARTEXT KI-Analysen", "KLARTEXT – Persönliche KI-Analysen"],
+    // Abgrenzung zum gleichlautenden deutschen Wort „Klartext“ (Entity-Disambiguierung für Such- und KI-Systeme)
+    disambiguatingDescription:
+      "KLARTEXT ist eine deutschsprachige Online-Plattform für KI-gestützte Einschätzungen zu Beziehung, Nachrichten, Persönlichkeit, Stil und Lebenszielen – mit kostenloser Vorschau und Einmalzahlung statt Abo.",
+    slogan: "Manchmal brauchst du einfach KLARTEXT.",
+    knowsLanguage: ["de", "en"],
     url: `${siteUrl()}/`,
     logo: { "@type": "ImageObject", url: abs("/logo.png"), width: 512, height: 512 },
     description: "KI-gestützte Einschätzungen zu Beziehung, Nachrichten, Persönlichkeit, Stil und Lebenszielen.",

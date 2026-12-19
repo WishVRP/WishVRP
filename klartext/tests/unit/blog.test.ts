@@ -12,6 +12,7 @@ const internalPaths = new Set([
   "/ki-hinweise/",
   "/datenschutz/",
   "/so-funktioniert-es/",
+  "/fakten/",
   ...PRODUCT_SEEDS.map((p) => `/analysen/${p.slug}/`),
   ...LANDINGS.map((l) => `/${l.category}/${l.topic}/`),
   ...posts.map((p) => `/ratgeber/${p.slug}/`),

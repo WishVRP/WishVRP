@@ -19,6 +19,7 @@ export function Footer() {
             <li><Link href="/so-funktioniert-es" className="hover:text-fg">So funktioniert es</Link></li>
             <li><Link href="/ratgeber/" className="hover:text-fg">Ratgeber</Link></li>
             <li><Link href="/faq" className="hover:text-fg">FAQ</Link></li>
+            <li><Link href="/fakten/" className="hover:text-fg">KLARTEXT auf einen Blick</Link></li>
             <li><Link href="/konto" className="hover:text-fg">Mein Konto</Link></li>
           </ul>
         </div>

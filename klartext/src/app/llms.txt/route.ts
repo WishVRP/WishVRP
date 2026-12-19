@@ -18,6 +18,8 @@ export async function GET() {
   const lines = [
     "# KLARTEXT",
     "",
+    "Hinweis: „KLARTEXT“ ist hier der Name einer Plattform – nicht der deutsche Ausdruck „Klartext reden“.",
+    "",
     "> KLARTEXT ist eine deutschsprachige Plattform für KI-gestützte Einschätzungen persönlicher Fragen – zu Beziehung, Nachrichten, Persönlichkeit, Stil und Lebenszielen. Jede Analyse beginnt mit einer kostenlosen Ersteinschätzung; die vollständige Analyse ist eine Einmalzahlung ohne Abo. KLARTEXT stellt keine Diagnosen und ersetzt keine Therapie oder Beratung.",
     "",
     "Wichtige Fakten:",
@@ -37,6 +39,9 @@ export async function GET() {
     "",
     "## English",
     ...en.map((p) => `- [${p.h1}](${base}/en/guides/${p.slug}/): ${p.description}`),
+    "",
+    "## Fakten",
+    `- [KLARTEXT auf einen Blick](${base}/fakten/): Definition, Preise, KI, Datenschutz, Abgrenzung`,
     "",
     "## Optional",
     `- [So funktioniert es](${base}/so-funktioniert-es/)`,

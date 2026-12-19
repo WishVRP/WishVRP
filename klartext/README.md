@@ -5,7 +5,7 @@ Einmalzahlungen über Stripe, Gastkauf oder optionales Konto, PDF-Berichte und e
 
 > Eigenständige Anwendung im Unterordner `klartext/`. Sie hat keine Verbindung zur Ulbrich-Website im übrigen Repository.
 
-Dazu kommt ein Ratgeber unter `/ratgeber/` mit 22 SEO-Artikeln (`content/ratgeber/*.md`) und englischen Guides unter `/en/guides/` (`content/en/guides/*.md`).
+Dazu kommt ein Ratgeber unter `/ratgeber/` mit 23 SEO-Artikeln (`content/ratgeber/*.md`) und englischen Guides unter `/en/guides/` (`content/en/guides/*.md`).
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Three.js · Drizzle ORM · PostgreSQL (Supabase) / PGlite ·
 Anthropic API · Stripe · pdf-lib · Vitest · Playwright
@@ -57,8 +57,8 @@ Lokal: `stripe listen --forward-to localhost:3000/api/stripe/webhook/`.
 ## Tests
 
 ```bash
-npm test               # 121 Unit-/Integrationstests (Vitest, In-Memory-Postgres, KI und Stripe gemockt)
-npm run build && npm run test:e2e   # 12 Browser-Tests (Playwright) gegen den Produktions-Build im Testmodus
+npm test               # 128 Unit-/Integrationstests (Vitest, In-Memory-Postgres, KI und Stripe gemockt)
+npm run build && npm run test:e2e   # 13 Browser-Tests (Playwright) gegen den Produktions-Build im Testmodus
 npm run typecheck
 ```
 
@@ -78,4 +78,5 @@ Rate-Limits, KI-Fehlerbehandlung (Ablehnung, Abbruch, Netzwerkfehler), Kostenbre
 - [Strukturierte Daten (JSON-LD), OG-Bilder](docs/strukturierte-daten.md)
 - [Mehrsprachigkeit (Englisch), hreflang](docs/mehrsprachigkeit.md)
 - [SEO-/GEO-Audit mit Lighthouse-Messwerten](docs/seo-audit.md)
+- [KI-Sichtbarkeit (GEO): Bericht, Monitor, Aktionsplan](docs/ki-sichtbarkeit.md)
 - [Deployment & Betrieb](docs/deployment.md)

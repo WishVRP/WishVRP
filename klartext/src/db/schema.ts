@@ -189,7 +189,7 @@ export const aiCalls = pgTable(
     id: bigserial("id", { mode: "number" }).primaryKey(),
     analysisId: uuid("analysis_id").references(() => analyses.id, { onDelete: "set null" }),
     productSlug: text("product_slug").notNull(),
-    kind: text("kind", { enum: ["preview", "full"] }).notNull(),
+    kind: text("kind", { enum: ["preview", "full", "visibility"] }).notNull(),
     model: text("model").notNull(),
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
@@ -249,6 +249,28 @@ export const contentIdeas = pgTable("content_ideas", {
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/* --------------------------------------------------- KI-Sichtbarkeit (GEO) */
+
+export const visibilityChecks = pgTable(
+  "visibility_checks",
+  {
+    id: serial("id").primaryKey(),
+    runId: text("run_id").notNull(),
+    prompt: text("prompt").notNull(),
+    model: text("model").notNull(),
+    mentioned: boolean("mentioned").notNull(),
+    cited: boolean("cited").notNull(),
+    // Rang unter allen genannten Marken (1 = zuerst genannt), null = nicht genannt
+    position: integer("position"),
+    competitors: jsonb("competitors").$type<string[]>().notNull().default([]),
+    sources: jsonb("sources").$type<string[]>().notNull().default([]),
+    excerpt: text("excerpt").notNull().default(""),
+    error: text("error"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("visibility_checks_created_idx").on(t.createdAt)],
+);
 
 /* ---------------------------------------------------------------- Schutz */
 

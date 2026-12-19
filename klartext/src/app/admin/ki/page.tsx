@@ -38,7 +38,7 @@ export default async function AdminAi() {
           <tbody>
             {u.byProduct.map((r) => (
               <tr key={`${r.product}-${r.kind}`}>
-                <td>{r.product}</td><td>{r.kind === "preview" ? "Vorschau" : "Vollanalyse"}</td><td>{r.calls}</td>
+                <td>{r.product}</td><td>{r.kind === "preview" ? "Vorschau" : r.kind === "visibility" ? "Sichtbarkeits-Check" : "Vollanalyse"}</td><td>{r.calls}</td>
                 <td>{Number(r.tokens).toLocaleString("de-DE")}</td><td>{usd(Number(r.cost))}</td><td>{(r.avgMs / 1000).toFixed(1)} s</td>
               </tr>
             ))}

@@ -315,3 +315,25 @@ test("Technik: Rechtsseiten noindex, Favicons, Manifest, llms.txt, sichtbare Bre
   await page.goto("/analysen/relationship-check/");
   expect(await page.locator("#mehr-zum-thema ~ * a, section[aria-labelledby='mehr-zum-thema'] a").count()).toBeGreaterThanOrEqual(3);
 });
+
+test("GEO: Faktenseite, robots für KI-Crawler, Admin KI-Sichtbarkeit (Testmodus)", async ({ page, request }) => {
+  await page.goto("/fakten/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("KLARTEXT auf einen Blick");
+  await expect(page.getByText("Nicht zu verwechseln mit dem Ausdruck „Klartext reden“.")).toBeVisible();
+  const robots = await (await request.get("/robots.txt")).text();
+  for (const bot of ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) expect(robots).toContain(bot);
+  expect(robots).toContain("Disallow: /konto/");
+  await page.goto("/");
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("");
+  expect(ld).toContain("disambiguatingDescription");
+
+  await page.goto("/konto/anmelden/?weiter=/admin/sichtbarkeit/");
+  await page.getByLabel("E-Mail").fill("admin@klartext.test");
+  await page.getByLabel("Passwort").fill("admin-passwort-123");
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await page.waitForURL(/\/admin\/sichtbarkeit\/$/);
+  await page.getByRole("button", { name: "Jetzt prüfen" }).click();
+  await expect(page.getByText(/Prompts geprüft, KLARTEXT in 0 Antwort/)).toBeVisible({ timeout: 30000 });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Ergebnisse des letzten Laufs" })).toBeVisible();
+});

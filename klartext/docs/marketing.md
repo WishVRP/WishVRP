@@ -95,6 +95,7 @@ Title-Länge, Description 140–160 Zeichen, mindestens drei FAQ und tote intern
 | `er-meldet-sich-nach-wochen-wieder` | Message Decoder |
 | `eifersucht-beziehung` | RedFlag Analyzer |
 | `bindungsangst-anzeichen` | Personality Discovery |
+| `chat-analyse-ki-worauf-achten` | Message Decoder |
 
 Themenplan und Verlinkung des Clusters „Kommunikation“: [themenplan-kommunikation.md](themenplan-kommunikation.md).
 
