@@ -27,7 +27,10 @@ export default function FaqPage() {
           </details>
         ))}
         <p className="pt-6 text-muted">
-          Noch Fragen? Schau dir an, <Link href="/so-funktioniert-es/" className="text-violet-soft underline">wie KLARTEXT funktioniert</Link>.
+          Noch Fragen? Schau dir an, <Link href="/so-funktioniert-es/" className="text-violet-soft underline">wie KLARTEXT funktioniert</Link>, lies die{" "}
+          <Link href="/ki-hinweise/" className="text-violet-soft underline">Hinweise zur KI</Link> oder alle{" "}
+          <Link href="/fakten/" className="text-violet-soft underline">Fakten auf einen Blick</Link>. Direkt loslegen:{" "}
+          <Link href="/analysen/" className="text-violet-soft underline">alle Analysen</Link>.
         </p>
       </div>
     </>

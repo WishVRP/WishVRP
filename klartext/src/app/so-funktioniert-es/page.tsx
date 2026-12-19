@@ -55,6 +55,12 @@ export default function HowPage() {
         </div>
         <div className="mt-12 text-center">
           <Link href="/analysen/" className="btn-primary">Analyse auswählen</Link>
+          <p className="mt-6 text-sm text-muted">
+            Noch Fragen? <Link href="/faq/" className="text-violet-soft underline underline-offset-4">Häufige Fragen</Link> ·{" "}
+            <Link href="/ki-hinweise/" className="text-violet-soft underline underline-offset-4">Hinweise zur KI-Verarbeitung</Link> ·{" "}
+            <Link href="/fakten/" className="text-violet-soft underline underline-offset-4">Alle Fakten auf einen Blick</Link> ·{" "}
+            <Link href="/ueber-uns/" className="text-violet-soft underline underline-offset-4">Über uns</Link>
+          </p>
         </div>
       </div>
     </>

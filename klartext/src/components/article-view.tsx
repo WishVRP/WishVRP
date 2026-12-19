@@ -4,6 +4,7 @@ import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { ProductIcon } from "@/components/ui/product-card";
+import { LANDINGS } from "@/content/landings";
 import { getAllPosts, hreflangFor, postPath, translationsOf, type Locale, type Post } from "@/lib/blog";
 import { euro } from "@/lib/format";
 import { getProduct } from "@/lib/products";
@@ -66,6 +67,8 @@ export async function ArticleView({ post }: { post: Post }) {
   const toc = post.blocks.filter((b) => b.type === "h2");
   const short = post.title.split(":")[0];
   const other = translationsOf(post)[t.other.lang as Locale];
+  // Rückverweis auf Themenseiten, die diesen Artikel als Hintergrund verlinken (beidseitige Verlinkung)
+  const topics = post.locale === "de" ? LANDINGS.filter((l) => l.guide === post.slug) : [];
   const related = getAllPosts(post.locale)
     .filter((p) => p.slug !== post.slug)
     .sort((a, b) => Number(b.product === post.product) - Number(a.product === post.product))
@@ -151,6 +154,19 @@ export async function ArticleView({ post }: { post: Post }) {
             })()}
           </div>
         </aside>
+      )}
+
+      {topics.length > 0 && (
+        <nav aria-label="Passende Themenseiten" className="mt-10">
+          <h2 className="mb-3 text-lg font-semibold">Direkt zur passenden Analyse</h2>
+          <ul className="flex flex-wrap gap-2">
+            {topics.map((l) => (
+              <li key={l.topic}>
+                <Link href={`/${l.category}/${l.topic}/`} className="chip hover:border-violet/50 hover:text-fg">{l.title.replace(/ \| KLARTEXT$/, "")}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
 
       <p className="mt-10 text-xs leading-relaxed text-subtle">{t.disclaimer}</p>

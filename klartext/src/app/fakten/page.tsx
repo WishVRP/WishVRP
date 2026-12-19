@@ -140,7 +140,8 @@ export default async function FactsPage() {
         <p className="text-sm text-subtle">
           Weitere Details: <Link href="/so-funktioniert-es/" className="text-violet-soft underline">So funktioniert es</Link> ·{" "}
           <Link href="/ki-hinweise/" className="text-violet-soft underline">Hinweise zur KI</Link> ·{" "}
-          <Link href="/faq/" className="text-violet-soft underline">FAQ</Link>
+          <Link href="/faq/" className="text-violet-soft underline">FAQ</Link> ·{" "}
+          <Link href="/ueber-uns/" className="text-violet-soft underline">Warum es KLARTEXT gibt</Link>
         </p>
       </div>
     </>

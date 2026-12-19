@@ -43,7 +43,7 @@ Manches ist kein Alarmsignal, verdient aber Aufmerksamkeit:
 - Unterschiedliche Vorstellungen von Nähe und Freiraum
 - Konflikte, die immer gleich verlaufen
 
-Hier hilft häufig ein offenes Gespräch. Entscheidend ist, **wie die andere Person reagiert**: Hört sie zu? Übernimmt sie Verantwortung? Verändert sich etwas?
+Hier hilft häufig ein offenes Gespräch – wie das gelingt, erklärt der Guide [Kommunikation in der Beziehung](/ratgeber/kommunikation-in-der-beziehung/). Entscheidend ist, **wie die andere Person reagiert**: Hört sie zu? Übernimmt sie Verantwortung? Verändert sich etwas?
 
 ## Missverständnisse: Wenn es eher an der Kommunikation liegt
 

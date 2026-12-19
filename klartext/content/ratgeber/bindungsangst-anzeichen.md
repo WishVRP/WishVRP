@@ -60,7 +60,7 @@ Wenn du dich in den Beschreibungen wiedererkennst:
 4. **Kleine Schritte üben:** Nähe in kleinen Dosen zulassen, statt sie ganz zu vermeiden.
 5. **Unterstützung suchen:** Psychotherapie oder Beratung kann helfen, Muster zu verstehen und zu verändern.
 
-Mehr zur Arbeit an wiederkehrenden Mustern findest du in [Eigene Muster erkennen](/ratgeber/eigene-muster-erkennen/).
+Mehr zur Arbeit an wiederkehrenden Mustern findest du in [Eigene Muster erkennen](/ratgeber/eigene-muster-erkennen/), wie Paare Nähe und Rückzug gemeinsam besprechen können im Guide [Kommunikation in der Beziehung](/ratgeber/kommunikation-in-der-beziehung/).
 
 ## Eigene Tendenzen entdecken
 

@@ -62,6 +62,7 @@ Für besonders schwierige Themen gibt es eine ausführliche [Gesprächsvorlage z
 - **Eifersucht**, die in Kontrolle kippt – siehe [Eifersucht in der Beziehung](/ratgeber/eifersucht-beziehung/).
 - **Vorschnelle Etiketten** wie „bindungsängstlich“ oder „toxisch“ – siehe [Bindungsangst ohne Schubladen](/ratgeber/bindungsangst-anzeichen/).
 - **Falsche Annahmen über Streit** – siehe [7 Mythen über Streit](/ratgeber/mythen-streit-beziehung/).
+- **Funkstille und Comebacks**, wenn sich jemand nach Wochen wieder meldet – siehe [Er meldet sich nach Wochen wieder](/ratgeber/er-meldet-sich-nach-wochen-wieder/).
 
 ## Wann Hilfe von außen sinnvoll ist
 

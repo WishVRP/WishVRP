@@ -36,6 +36,13 @@ export default function AboutPage() {
         <p>
           <Missing>Angaben zum Team / Betreiber, Gründungsgeschichte – vom Betreiber zu liefern, nichts erfinden</Missing>
         </p>
+        <h2>Weiterlesen</h2>
+        <ul>
+          <li><Link href="/fakten/">KLARTEXT auf einen Blick</Link> – Preise, KI, Datenschutz in Kürze</li>
+          <li><Link href="/so-funktioniert-es/">So funktioniert eine Analyse</Link></li>
+          <li><Link href="/analysen/">Alle Analysen im Überblick</Link></li>
+          <li><Link href="/ratgeber/">Ratgeber zu Beziehung, Persönlichkeit und Zielen</Link></li>
+        </ul>
         <p>
           Fragen oder Feedback? Die Kontaktdaten findest du im <Link href="/impressum/">Impressum</Link>.
         </p>

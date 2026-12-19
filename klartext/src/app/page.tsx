@@ -202,6 +202,11 @@ export default async function Home() {
               KLARTEXT liest keine Gedanken und stellt keine Diagnosen. Unsere KI ordnet ein, was du beschreibst, zeigt mehrere Perspektiven und
               sagt offen, wo sie unsicher ist. Das ist manchmal weniger spektakulär – aber hilfreicher.
             </p>
+            <p className="mt-4 text-sm text-muted">
+              Mehr dazu: <Link href="/ueber-uns/" className="text-violet-soft underline underline-offset-4">Warum es KLARTEXT gibt</Link> ·{" "}
+              <Link href="/ki-hinweise/" className="text-violet-soft underline underline-offset-4">Wie die KI arbeitet</Link> ·{" "}
+              <Link href="/fakten/" className="text-violet-soft underline underline-offset-4">KLARTEXT auf einen Blick</Link>
+            </p>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2">
             {[

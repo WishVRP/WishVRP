@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LANDINGS } from "@/content/landings";
 import { ProductCard } from "@/components/ui/product-card";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/ui/section";
@@ -66,6 +67,17 @@ export default async function AnalysesPage() {
             </div>
           </section>
         )}
+        <section aria-labelledby="situationen">
+          <h2 id="situationen" className="text-2xl font-semibold">Typische Situationen</h2>
+          <p className="mt-1 text-muted">Du erkennst dich in einer dieser Fragen wieder? Hier findest du die passende Analyse.</p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {LANDINGS.map((l) => (
+              <li key={l.topic}>
+                <Link href={`/${l.category}/${l.topic}/`} className="glass glass-hover block h-full p-5 text-sm font-medium">{l.title.replace(/ \| KLARTEXT$/, "")}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
         <p className="text-sm text-subtle">
           Unsicher, welche Analyse passt? Lies <Link href="/so-funktioniert-es/" className="text-violet-soft underline underline-offset-4">So funktioniert es</Link> oder die{" "}
           <Link href="/faq/" className="text-violet-soft underline underline-offset-4">häufigen Fragen</Link>.

@@ -65,7 +65,7 @@ Wenn Eifersucht dich häufig und stark belastet, kann es helfen, die Wurzeln zu 
 
 ## Gemeinsam an Vertrauen arbeiten
 
-Vertrauen entsteht durch Verlässlichkeit über Zeit. Hilfreich sind klare Absprachen, regelmäßige Gespräche und das Gefühl, dass Sorgen angesprochen werden dürfen, ohne dass sofort ein Streit daraus wird. Wie ihr Nähe und Freiraum ausbalanciert, zeigt [Nähe und Distanz in der Beziehung](/ratgeber/naehe-und-distanz-beziehung/).
+Vertrauen entsteht durch Verlässlichkeit über Zeit. Hilfreich sind klare Absprachen, regelmäßige Gespräche und das Gefühl, dass Sorgen angesprochen werden dürfen, ohne dass sofort ein Streit daraus wird. Wie ihr Nähe und Freiraum ausbalanciert, zeigt [Nähe und Distanz in der Beziehung](/ratgeber/naehe-und-distanz-beziehung/). Wie ihr allgemein besser miteinander sprecht, erklärt der Guide [Kommunikation in der Beziehung](/ratgeber/kommunikation-in-der-beziehung/).
 
 ## Situation einordnen mit dem RedFlag Analyzer
 

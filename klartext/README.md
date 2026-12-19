@@ -58,7 +58,7 @@ Lokal: `stripe listen --forward-to localhost:3000/api/stripe/webhook/`.
 
 ```bash
 npm test               # 128 Unit-/Integrationstests (Vitest, In-Memory-Postgres, KI und Stripe gemockt)
-npm run build && npm run test:e2e   # 14 Browser-Tests (Playwright) gegen den Produktions-Build im Testmodus
+npm run build && npm run test:e2e   # 15 Browser-Tests (Playwright) gegen den Produktions-Build im Testmodus
 npm run typecheck
 ```
 
@@ -79,4 +79,5 @@ Rate-Limits, KI-Fehlerbehandlung (Ablehnung, Abbruch, Netzwerkfehler), Kostenbre
 - [Mehrsprachigkeit (Englisch), hreflang](docs/mehrsprachigkeit.md)
 - [SEO-/GEO-Audit mit Lighthouse-Messwerten](docs/seo-audit.md)
 - [KI-Sichtbarkeit (GEO): Bericht, Monitor, Aktionsplan](docs/ki-sichtbarkeit.md)
+- [Interne Verlinkung (Hub & Spoke, Kennzahlen)](docs/interne-verlinkung.md)
 - [Deployment & Betrieb](docs/deployment.md)

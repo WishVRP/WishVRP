@@ -377,3 +377,41 @@ test("Links: Crawl ab Startseite – keine 404, keine Redirect-Ketten, Sprungmar
   expect(seen.size).toBeGreaterThan(45);
   expect(problems).toEqual([]);
 });
+
+test("Interne Verlinkung: Inhaltslinks, Klicktiefe, Cluster in beide Richtungen", async ({ page, request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  const pages = [...xml.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  const out = new Map<string, Set<string>>();
+  const all = new Map<string, Set<string>>();
+  for (const p of pages) {
+    await page.goto(p);
+    const norm = (hs: string[]) => new Set(hs.map((h) => h.split(/[#?]/)[0]).filter((h) => h.startsWith("/") && h !== p));
+    out.set(p, norm(await page.locator("main a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")!))));
+    all.set(p, norm(await page.locator("a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")!))));
+  }
+  const inbound = new Map<string, number>();
+  for (const ls of out.values()) for (const l of ls) inbound.set(l, (inbound.get(l) ?? 0) + 1);
+  const problems: string[] = [];
+  for (const p of pages) {
+    if (p.startsWith("/en/")) continue; // englischer Bereich hat bisher nur einen Artikel
+    if ((inbound.get(p) ?? 0) < 2) problems.push(`${p}: nur ${inbound.get(p) ?? 0} eingehende Inhaltslinks`);
+    if (p !== "/" && out.get(p)!.size < 3) problems.push(`${p}: nur ${out.get(p)!.size} ausgehende Inhaltslinks`);
+  }
+  // Klicktiefe ab Startseite (inkl. Navigation) höchstens 3
+  const depth = new Map([["/", 0]]);
+  const q = ["/"];
+  while (q.length) {
+    const u = q.shift()!;
+    for (const v of all.get(u) ?? []) if (pages.includes(v) && !depth.has(v)) (depth.set(v, depth.get(u)! + 1), q.push(v));
+  }
+  for (const p of pages) if ((depth.get(p) ?? 99) > 3) problems.push(`${p}: Klicktiefe ${depth.get(p) ?? "∞"}`);
+  // Pillar ↔ Spokes und Themenseite ↔ Ratgeber in beide Richtungen
+  const pillar = "/ratgeber/kommunikation-in-der-beziehung/";
+  for (const s of out.get(pillar)!) if (s.startsWith("/ratgeber/") && s !== "/ratgeber/" && !out.get(s)?.has(pillar)) problems.push(`${s} verlinkt nicht zurück auf den Pillar`);
+  for (const p of pages.filter((x) => /^\/(beziehung|dating|persoenlichkeit|glowup|leben)\//.test(x))) {
+    for (const g of [...out.get(p)!].filter((l) => l.startsWith("/ratgeber/") && l !== "/ratgeber/")) {
+      if (!out.get(g)?.has(p)) problems.push(`${g} verlinkt nicht zurück auf ${p}`);
+    }
+  }
+  expect(problems).toEqual([]);
+});

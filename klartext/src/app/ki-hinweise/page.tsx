@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LegalDraftNotice } from "@/components/ui/missing";
 import { PageHero } from "@/components/ui/section";
 import { JsonLd } from "@/components/json-ld";
@@ -35,6 +36,13 @@ export default function AiNoticePage() {
         </ul>
         <h2>Ab 18</h2>
         <p>Die Analysen richten sich an Erwachsene.</p>
+        <h2>Mehr erfahren</h2>
+        <ul>
+          <li><Link href="/so-funktioniert-es/">So funktioniert eine Analyse – Schritt für Schritt</Link></li>
+          <li><Link href="/faq/">Häufige Fragen zu Preisen, Daten und KI</Link></li>
+          <li><Link href="/fakten/">KLARTEXT auf einen Blick</Link></li>
+          <li><Link href="/datenschutz/">Datenschutzerklärung</Link></li>
+        </ul>
       </div>
     </>
   );

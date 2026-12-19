@@ -77,7 +77,7 @@ Wenn sich das Muster – melden, verschwinden, wieder melden – öfter wiederho
 
 ## Die Nachricht einordnen mit dem Message Decoder
 
-Im [Message Decoder](/analysen/message-decoder/) fügst du die neue Nachricht und den letzten Verlauf vor der Funkstille ein. Die KI beschreibt Tonfall und Veränderungen, zeigt mögliche Lesarten und schlägt drei Antworten vor – locker, direkt und einfühlsam. Die erste Einschätzung ist kostenlos. Tipps zu klaren Formulierungen findest du auch in [Ich-Botschaften: 30 Beispiele](/ratgeber/ich-botschaften-beispiele/).
+Im [Message Decoder](/analysen/message-decoder/) fügst du die neue Nachricht und den letzten Verlauf vor der Funkstille ein. Die KI beschreibt Tonfall und Veränderungen, zeigt mögliche Lesarten und schlägt drei Antworten vor – locker, direkt und einfühlsam. Die erste Einschätzung ist kostenlos. Tipps zu klaren Formulierungen findest du auch in [Ich-Botschaften: 30 Beispiele](/ratgeber/ich-botschaften-beispiele/) und im Guide [Kommunikation in der Beziehung](/ratgeber/kommunikation-in-der-beziehung/).
 
 ## FAQ
 
