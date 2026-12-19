@@ -17,16 +17,24 @@ export function Globe() {
     let disposed = false;
     let cleanup = () => {};
 
-    (async () => {
-      const THREE = await import("three");
-      if (disposed) return;
-
+    const start = async () => {
       const canvas = document.createElement("canvas");
       const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
       if (!gl) {
         setFallback(true);
         return;
       }
+      // Software-Rendering (keine GPU, z. B. SwiftShader/llvmpipe) würde den Main-Thread blockieren → leichte CSS-Kugel
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      const gpuName = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      const forced = new URLSearchParams(window.location.search).get("globe") === "webgl"; // QA: Erkennung umgehen
+      if (!forced && /swiftshader|llvmpipe|software|basic render/i.test(gpuName)) {
+        setFallback(true);
+        return;
+      }
+
+      const THREE = await import("three");
+      if (disposed) return;
 
       const small = window.matchMedia("(max-width: 768px)").matches;
       const weak = (navigator.hardwareConcurrency ?? 4) <= 4;
@@ -237,12 +245,15 @@ export function Globe() {
 
       let raf = 0;
       let last = performance.now();
+      // Schwache Geräte: höchstens ~30 Bilder pro Sekunde
+      const minFrame = small || weak ? 1000 / 30 : 0;
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
         if (!visible || document.hidden) {
           last = now;
           return;
         }
+        if (now - last < minFrame) return;
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
         uniforms.uTime.value += dt;
@@ -268,10 +279,24 @@ export function Globe() {
         renderer.dispose();
         canvas.remove();
       };
-    })().catch(() => setFallback(true));
+    };
+
+    // Erst nach dem Laden im Leerlauf starten → Hydration und Interaktion haben Vorrang
+    let idleId: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      const run = () => void start().catch(() => setFallback(true));
+      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(run, { timeout: 2500 });
+      else timer = setTimeout(run, 600);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
 
     return () => {
       disposed = true;
+      window.removeEventListener("load", schedule);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timer) clearTimeout(timer);
       cleanup();
     };
   }, []);
@@ -286,7 +311,7 @@ export function Globe() {
         className="absolute left-1/2 top-[44%] h-[min(110vw,52rem)] w-[min(110vw,52rem)] -translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity duration-[1500ms] data-[ready=1]:opacity-100"
       />
       {fallback && (
-        <div className="absolute left-1/2 top-[44%] h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgb(84_139_255/0.55),rgb(134_87_255/0.35)_45%,rgb(231_107_206/0.25)_70%,transparent_72%)] blur-[2px]" />
+        <div data-globe-fallback className="absolute left-1/2 top-[44%] h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgb(84_139_255/0.55),rgb(134_87_255/0.35)_45%,rgb(231_107_206/0.25)_70%,transparent_72%)] blur-[2px]" />
       )}
       {/* Abdunklung für Lesbarkeit des Textes */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(8_8_16/0.45),rgb(8_8_16/0.2)_45%,rgb(8_8_16/0.9)_95%)]" />

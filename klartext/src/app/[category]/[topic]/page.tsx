@@ -7,7 +7,8 @@ import { LANDINGS, findLanding } from "@/content/landings";
 import { euro } from "@/lib/format";
 import { getPost } from "@/lib/blog";
 import { getProduct } from "@/lib/products";
-import { breadcrumbSchema, compact, faqSchema } from "@/lib/schema";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { compact, faqSchema, webPageSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -32,12 +33,13 @@ export default async function LandingPage({ params }: Props) {
 
   return (
     <>
-      <JsonLd data={compact([faqSchema(l.faqs), breadcrumbSchema([{ name: l.cta, path: `/${l.category}/${l.topic}/` }])])} />
+      <JsonLd data={compact([faqSchema(l.faqs), webPageSchema({ name: l.title, description: l.description, path: `/${l.category}/${l.topic}/` })])} />
       <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40">
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-96 w-[52rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-blue/20 via-violet/25 to-pink/20 blur-[120px]" />
         <div className="container-x relative max-w-4xl">
-          <h1 className="text-4xl font-semibold leading-tight sm:text-5xl animate-fade-up">{l.h1}</h1>
-          <p className="mt-6 text-xl leading-relaxed text-muted animate-fade-up">{l.intro}</p>
+          <Breadcrumbs items={[{ name: l.keyword, path: `/${l.category}/${l.topic}/` }]} />
+          <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">{l.h1}</h1>
+          <p className="mt-6 text-xl leading-relaxed text-muted">{l.intro}</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center animate-fade-up">
             <Link href={cta} className="btn-primary px-8 py-4 text-base">
               {l.cta} – kostenlos starten <Icon name="arrow" className="h-4 w-4" />

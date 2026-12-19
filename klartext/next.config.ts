@@ -22,7 +22,11 @@ const nextConfig: NextConfig = {
     "/[category]/[topic]": ["./content/**"],
   },
   serverExternalPackages: ["@electric-sql/pglite", "pdf-lib"],
-  experimental: { serverActions: { bodySizeLimit: "1mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "1mb" },
+    // Kritisches CSS direkt ins HTML → keine render-blockierende CSS-Anfrage (besserer LCP auf Mobilgeräten)
+    inlineCss: true,
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

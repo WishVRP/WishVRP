@@ -1,5 +1,7 @@
 import { LegalDraftNotice } from "@/components/ui/missing";
 import { PageHero } from "@/components/ui/section";
+import { JsonLd } from "@/components/json-ld";
+import { webPageSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "Hinweise zur KI-Verarbeitung | KLARTEXT", description: "Transparenz bei KLARTEXT: Welche KI unsere Analysen erstellt, was sie kann, wo ihre Grenzen liegen und wie deine Eingaben verarbeitet und gelöscht werden.", path: "/ki-hinweise/" });
@@ -7,7 +9,8 @@ export const metadata = pageMeta({ title: "Hinweise zur KI-Verarbeitung | KLARTE
 export default function AiNoticePage() {
   return (
     <>
-      <PageHero title="Hinweise zur KI-Verarbeitung" text="Damit du genau weißt, woher deine Analyse kommt." />
+      <JsonLd data={webPageSchema({ name: String(metadata.title), description: String(metadata.description), path: "/ki-hinweise/", type: "WebPage" })} />
+      <PageHero crumbs={[{ name: "Hinweise zur KI", path: "/ki-hinweise/" }]} title="Hinweise zur KI-Verarbeitung" text="Damit du genau weißt, woher deine Analyse kommt." />
       <div className="container-x max-w-3xl prose-kt">
         <LegalDraftNotice />
         <h2>KLARTEXT nutzt künstliche Intelligenz</h2>

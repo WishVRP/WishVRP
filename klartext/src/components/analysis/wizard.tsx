@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -167,8 +166,8 @@ export function Wizard({ productSlug, productName, questions, landing }: Props) 
         noValidate
       >
         <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
+        {/* Schrittwechsel per CSS-Animation (kein JS-Animationspaket nötig); erster Schritt ohne Animation */}
+        <div key={step} className={step > 0 ? "animate-step-in" : undefined}>
             {current ? (
               <div className="space-y-8">
                 {current.title && <p className="eyebrow">{current.title}</p>}
@@ -199,8 +198,7 @@ export function Wizard({ productSlug, productName, questions, landing }: Props) 
                 </label>
               </div>
             )}
-          </motion.div>
-        </AnimatePresence>
+        </div>
 
         {formError && (
           <p className="mt-6 flex items-start gap-2 rounded-2xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger" role="alert">
@@ -328,7 +326,7 @@ function Field({
           {[1, 2, 3, 4, 5].map((n) => (
             <label
               key={n}
-              className={`grid h-12 cursor-pointer place-items-center rounded-2xl border text-sm font-semibold transition ${value === n ? "border-transparent bg-gradient-to-br from-violet to-pink text-white shadow-[0_8px_24px_-8px_rgb(134_87_255/0.8)]" : "border-white/10 bg-white/[0.02] text-muted hover:border-white/25"}`}
+              className={`grid h-12 cursor-pointer place-items-center rounded-2xl border text-sm font-semibold transition ${value === n ? "border-transparent bg-cta-gradient text-white shadow-[0_8px_24px_-8px_rgb(134_87_255/0.8)]" : "border-white/10 bg-white/[0.02] text-muted hover:border-white/25"}`}
             >
               <input type="radio" name={id} value={n} className="sr-only" checked={value === n} onChange={() => onChange(n)} aria-label={`${n} von 5`} />
               {n}

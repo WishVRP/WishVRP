@@ -5,8 +5,11 @@ import { BuyButton } from "@/components/analysis/buy-button";
 import { Wizard } from "@/components/analysis/wizard";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ProductIcon } from "@/components/ui/product-card";
+import { LANDINGS } from "@/content/landings";
 import { getCurrentUser } from "@/lib/auth";
+import { getAllPosts } from "@/lib/blog";
 import { euro } from "@/lib/format";
 import { getProduct } from "@/lib/products";
 import { breadcrumbSchema, productSchema } from "@/lib/schema";
@@ -34,13 +37,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!product) notFound();
   const user = await getCurrentUser();
   const isBundle = product.kind === "bundle";
+  // Interne Verlinkung: passende Themenseiten und Ratgeber zum Produkt
+  const topics = LANDINGS.filter((l) => l.product === product.slug);
+  const guides = getAllPosts().filter((p) => p.product === product.slug).slice(0, 6);
 
   return (
     <div className="container-x pt-28 sm:pt-36">
       <JsonLd data={[productSchema(product), breadcrumbSchema([{ name: "Alle Analysen", path: "/analysen/" }, { name: product.name, path: `/analysen/${product.slug}/` }])]} />
-      <nav aria-label="Brotkrumen" className="mb-8 text-sm text-subtle">
-        <Link href="/analysen/" className="hover:text-fg">Alle Analysen</Link> <span aria-hidden>/</span> <span className="text-muted">{product.name}</span>
-      </nav>
+      <Breadcrumbs withSchema={false} items={[{ name: "Alle Analysen", path: "/analysen/" }, { name: product.name, path: `/analysen/${product.slug}/` }]} />
       <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <ProductIcon icon={product.icon} />
@@ -107,6 +111,39 @@ export default async function ProductPage({ params, searchParams }: Props) {
           )}
         </section>
       </div>
+
+      {(topics.length > 0 || guides.length > 0) && (
+        <section aria-labelledby="mehr-zum-thema" className="mt-20">
+          <h2 id="mehr-zum-thema" className="text-2xl font-semibold">Mehr zum Thema</h2>
+          <p className="mt-1 text-muted">Hintergründe und typische Situationen, bei denen {product.name} helfen kann.</p>
+          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_2fr]">
+            {topics.length > 0 && (
+              <ul className="space-y-3">
+                {topics.map((l) => (
+                  <li key={l.topic}>
+                    <Link href={`/${l.category}/${l.topic}/`} className="glass glass-hover flex items-center justify-between gap-3 p-5 text-sm">
+                      <span>{l.h1}</span>
+                      <Icon name="arrow" className="h-4 w-4 shrink-0 text-violet-soft" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {guides.length > 0 && (
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {guides.map((g) => (
+                  <li key={g.slug}>
+                    <Link href={`/ratgeber/${g.slug}/`} className="glass glass-hover block h-full p-5">
+                      <span className="eyebrow block">Ratgeber · {g.readingMinutes} Min.</span>
+                      <span className="mt-2 block text-sm font-semibold leading-snug">{g.h1}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

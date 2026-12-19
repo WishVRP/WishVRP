@@ -2,7 +2,7 @@ import { LegalDraftNotice, Missing } from "@/components/ui/missing";
 import { PageHero } from "@/components/ui/section";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Widerrufsbelehrung für digitale Inhalte | KLARTEXT", description: "Widerrufsbelehrung von KLARTEXT für digitale Inhalte: Hinweise zum Widerrufsrecht und zu seinem Erlöschen bei sofortiger Bereitstellung der Analyse.", path: "/widerruf/" });
+export const metadata = pageMeta({ title: "Widerrufsbelehrung für digitale Inhalte | KLARTEXT", description: "Widerrufsbelehrung von KLARTEXT für digitale Inhalte: Hinweise zum Widerrufsrecht und zu seinem Erlöschen bei sofortiger Bereitstellung der Analyse.", path: "/widerruf/", noindex: true });
 
 export default function WithdrawalPage() {
   return (

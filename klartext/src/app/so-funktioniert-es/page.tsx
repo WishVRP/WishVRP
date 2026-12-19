@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { PageHero } from "@/components/ui/section";
+import { JsonLd } from "@/components/json-ld";
+import { webPageSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -21,12 +23,13 @@ const STEPS = [
 export default function HowPage() {
   return (
     <>
-      <PageHero eyebrow="So funktioniert es" title="Von deiner Frage zu mehr Klarheit" text="Transparent in sechs Schritten – und an keiner Stelle musst du etwas kaufen, um eine erste Antwort zu bekommen." />
+      <JsonLd data={webPageSchema({ name: String(metadata.title), description: String(metadata.description), path: "/so-funktioniert-es/", type: "WebPage" })} />
+      <PageHero crumbs={[{ name: "So funktioniert es", path: "/so-funktioniert-es/" }]} eyebrow="So funktioniert es" title="Von deiner Frage zu mehr Klarheit" text="Transparent in sechs Schritten – und an keiner Stelle musst du etwas kaufen, um eine erste Antwort zu bekommen." />
       <div className="container-x max-w-4xl">
         <ol className="relative space-y-5 border-l border-line pl-8">
           {STEPS.map((s, i) => (
             <li key={s.t} className="glass relative p-6">
-              <span className="absolute -left-[2.85rem] top-6 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-violet to-pink text-sm font-bold">{i + 1}</span>
+              <span className="absolute -left-[2.85rem] top-6 grid h-8 w-8 place-items-center rounded-full bg-cta-gradient text-sm font-bold">{i + 1}</span>
               <h2 className="text-xl font-semibold">{s.t}</h2>
               <p className="mt-2 leading-relaxed text-muted">{s.d}</p>
             </li>

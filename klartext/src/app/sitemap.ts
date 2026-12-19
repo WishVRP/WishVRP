@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const staticPaths = ["/", "/analysen/", "/so-funktioniert-es/", "/ueber-uns/", "/faq/", "/ratgeber/", "/ki-hinweise/", "/datenschutz/", "/impressum/", "/agb/", "/widerruf/"];
+  const staticPaths = ["/", "/analysen/", "/so-funktioniert-es/", "/ueber-uns/", "/faq/", "/ratgeber/", "/ki-hinweise/"]; // Rechtsseiten: noindex, nicht in der Sitemap
   const products = await listProducts();
   return [
     ...staticPaths.map((p) => ({ url: `${base}${p}`, changeFrequency: "weekly" as const, priority: p === "/" ? 1 : 0.6 })),

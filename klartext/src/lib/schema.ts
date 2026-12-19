@@ -122,4 +122,18 @@ export function itemListSchema(name: string, items: { name: string; path: string
   };
 }
 
+export function webPageSchema(p: { name: string; description: string; path: string; type?: "WebPage" | "AboutPage" | "CollectionPage" }): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": p.type ?? "WebPage",
+    "@id": `${abs(p.path)}#webpage`,
+    url: abs(p.path),
+    name: p.name,
+    description: p.description,
+    inLanguage: "de-DE",
+    isPartOf: { "@id": WEBSITE_ID() },
+    publisher: { "@id": ORG_ID() },
+  };
+}
+
 export const compact = (list: (Json | null)[]) => list.filter((x): x is Json => x !== null);

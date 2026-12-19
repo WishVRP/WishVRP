@@ -2,7 +2,7 @@ import { LegalDraftNotice, Missing } from "@/components/ui/missing";
 import { PageHero } from "@/components/ui/section";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Datenschutzerklärung | KLARTEXT", description: "Datenschutz bei KLARTEXT: welche Daten wir verarbeiten, wofür, wie lange, an welche Dienstleister (KI, Zahlung, Hosting) sie gehen und welche Rechte du hast.", path: "/datenschutz/" });
+export const metadata = pageMeta({ title: "Datenschutzerklärung | KLARTEXT", description: "Datenschutz bei KLARTEXT: welche Daten wir verarbeiten, wofür, wie lange, an welche Dienstleister (KI, Zahlung, Hosting) sie gehen und welche Rechte du hast.", path: "/datenschutz/", noindex: true });
 
 export default function PrivacyPage() {
   return (

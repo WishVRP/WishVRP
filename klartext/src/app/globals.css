@@ -12,7 +12,7 @@
   --color-blue: #548bff;
   --color-fg: #f5f4fb;
   --color-muted: #a7a5bd;
-  --color-subtle: #6f6c88;
+  --color-subtle: #8d8aa6; /* ≥ 5,6:1 auf ink/night (WCAG AA) */
   --color-line: rgb(255 255 255 / 0.08);
   --color-danger: #ff7a90;
   --color-ok: #5ee0a6;
@@ -26,6 +26,12 @@
   --animate-shimmer: shimmer 2.2s linear infinite;
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-pulse-glow: pulse-glow 3.5s ease-in-out infinite;
+  --animate-step-in: step-in 0.25s ease-out both;
+
+  @keyframes step-in {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: none; }
+  }
 
   @keyframes float {
     0%, 100% { transform: translateY(0); }
@@ -107,7 +113,8 @@
   }
   .btn-primary {
     @apply btn text-white;
-    background: linear-gradient(110deg, var(--color-violet), var(--color-pink));
+    /* dunklere Verlaufsfarben: weiße Schrift ≥ 5:1 über den ganzen Button (WCAG AA) */
+    background: linear-gradient(110deg, #7246e8, #b63f9c);
     box-shadow: 0 10px 30px -10px rgb(134 87 255 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.12) inset;
   }
   .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 14px 40px -10px rgb(231 107 206 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.18) inset; }
@@ -157,3 +164,8 @@
 .kt-progress::-webkit-progress-bar { background: rgb(255 255 255 / 0.06); border-radius: 999px; }
 .kt-progress::-webkit-progress-value { background: linear-gradient(90deg, var(--color-blue), var(--color-violet), var(--color-pink)); border-radius: 999px; transition: width 0.5s; }
 .kt-progress::-moz-progress-bar { background: linear-gradient(90deg, var(--color-blue), var(--color-violet), var(--color-pink)); border-radius: 999px; }
+
+/* Verlauf für Flächen mit weißer Schrift (Nummern, gewählte Skalenwerte) – Kontrast ≥ 5:1 */
+@utility bg-cta-gradient {
+  background-image: linear-gradient(135deg, #7246e8, #b63f9c);
+}

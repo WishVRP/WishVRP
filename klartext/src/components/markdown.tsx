@@ -60,7 +60,7 @@ export function Markdown({ blocks, locale = "de" }: { blocks: Block[]; locale?: 
               <ol key={i} className="space-y-3">
                 {b.items.map((it, j) => (
                   <li key={j} className="flex gap-4">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet to-pink text-xs font-bold text-white">{j + 1}</span>
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-cta-gradient text-xs font-bold text-white">{j + 1}</span>
                     <span className="pt-0.5"><InlineText locale={locale} parts={it} /></span>
                   </li>
                 ))}

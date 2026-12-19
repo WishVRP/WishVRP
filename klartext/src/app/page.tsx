@@ -4,6 +4,8 @@ import { Icon } from "@/components/icons";
 import { ProductCard } from "@/components/ui/product-card";
 import { SectionHeading } from "@/components/ui/section";
 import { listProducts } from "@/lib/products";
+import { JsonLd } from "@/components/json-ld";
+import { webPageSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { euro } from "@/lib/format";
 
@@ -90,6 +92,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={webPageSchema({ name: String(metadata.title), description: String(metadata.description), path: "/", type: "WebPage" })} />
       {/* HERO */}
       <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-24 pb-16">
         <Globe />
@@ -97,10 +100,10 @@ export default async function Home() {
           <p className="chip mx-auto mb-7 animate-fade-up">
             <span className="h-1.5 w-1.5 rounded-full bg-pink shadow-[0_0_10px_#e76bce]" /> Persönliche Einschätzungen durch künstliche Intelligenz
           </p>
-          <h1 className="mx-auto max-w-4xl text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl animate-fade-up">
+          <h1 className="mx-auto max-w-4xl text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">
             Manchmal brauchst du einfach <span className="text-gradient">KLARTEXT.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl animate-fade-up">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
             Finde heraus, was hinter deinen Fragen steckt. Entdecke neue Perspektiven, verstehe Situationen besser und erhalte persönliche
             Einschätzungen durch künstliche Intelligenz.
           </p>

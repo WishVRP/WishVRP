@@ -34,7 +34,8 @@ test("Startseite: Navigation, Weltkugel, alle Buttons verlinkt", async ({ page }
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Manchmal brauchst du einfach");
-  await expect(page.locator("[data-ready='1']")).toHaveCount(1, { timeout: 15000 }); // WebGL-Kugel geladen
+  // WebGL-Kugel geladen – oder (ohne GPU, z. B. Software-Rendering im Testbrowser) die CSS-Ersatzkugel
+  await expect(page.locator("[data-ready='1'], [data-globe-fallback]")).toHaveCount(1, { timeout: 15000 });
   for (const link of await page.locator("main a").all()) {
     const href = await link.getAttribute("href");
     expect(href, "Jeder Link braucht ein Ziel").toBeTruthy();
@@ -286,4 +287,31 @@ test("Englisch: lang-Attribut, hreflang in beide Richtungen, englische Navigatio
   expect(sitemap).toContain(enPath);
   expect(sitemap).toMatch(/hreflang="en"/);
   expect((await request.get("/og/en/guides/how-to-improve-communication-in-a-relationship.png")).headers()["content-type"]).toBe("image/png");
+});
+
+test("Technik: Rechtsseiten noindex, Favicons, Manifest, llms.txt, sichtbare Breadcrumbs, interne Links", async ({ page, request }) => {
+  for (const p of ["/impressum/", "/datenschutz/", "/agb/", "/widerruf/"]) {
+    await page.goto(p);
+    expect(await page.locator('meta[name="robots"]').getAttribute("content"), p).toContain("noindex");
+  }
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).not.toContain("/impressum/");
+  for (const f of ["/favicon.ico", "/apple-touch-icon.png", "/icon-192.png", "/manifest.webmanifest", "/llms.txt"]) {
+    expect((await request.get(f)).status(), f).toBe(200);
+  }
+  const llms = await (await request.get("/llms.txt")).text();
+  expect(llms).toContain("# KLARTEXT");
+  expect(llms).toContain("/analysen/relationship-check/");
+  expect(llms).not.toMatch(/\d+\s*(Nutzer|Kunden|Bewertungen)/); // keine erfundenen Zahlen
+
+  // Sichtbare Breadcrumbs, wo BreadcrumbList-Schema ausgegeben wird
+  for (const p of ["/analysen/", "/analysen/message-decoder/", "/ratgeber/", "/ratgeber/ghosting-was-tun/", "/faq/", "/so-funktioniert-es/", "/beziehung/red-flags-erkennen/"]) {
+    await page.goto(p);
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("");
+    expect(ld, p).toContain("BreadcrumbList");
+    await expect(page.locator('nav[aria-label="Brotkrumen"]'), p).toBeVisible();
+  }
+  // Produktseiten verlinken auf Themenseiten und Ratgeber
+  await page.goto("/analysen/relationship-check/");
+  expect(await page.locator("#mehr-zum-thema ~ * a, section[aria-labelledby='mehr-zum-thema'] a").count()).toBeGreaterThanOrEqual(3);
 });

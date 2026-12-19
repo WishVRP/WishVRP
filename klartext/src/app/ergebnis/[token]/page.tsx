@@ -203,7 +203,7 @@ function ReportView({ report, token }: { report: Report; token: string }) {
         <ol className="mt-5 space-y-3">
           {report.nextSteps.map((s, i) => (
             <li key={i} className="flex gap-4">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet to-pink text-xs font-bold">{i + 1}</span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-cta-gradient text-xs font-bold">{i + 1}</span>
               <span className="pt-0.5 leading-relaxed">{s}</span>
             </li>
           ))}

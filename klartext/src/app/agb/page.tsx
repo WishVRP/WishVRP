@@ -2,7 +2,7 @@ import { LegalDraftNotice, Missing } from "@/components/ui/missing";
 import { PageHero } from "@/components/ui/section";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Allgemeine Geschäftsbedingungen | KLARTEXT", description: "Allgemeine Geschäftsbedingungen von KLARTEXT für KI-gestützte Analysen, Einmalzahlungen und Analysepakete. Entwurf, wird vor dem Livegang rechtlich geprüft.", path: "/agb/" });
+export const metadata = pageMeta({ title: "Allgemeine Geschäftsbedingungen | KLARTEXT", description: "Allgemeine Geschäftsbedingungen von KLARTEXT für KI-gestützte Analysen, Einmalzahlungen und Analysepakete. Entwurf, wird vor dem Livegang rechtlich geprüft.", path: "/agb/", noindex: true });
 
 export default function TermsPage() {
   return (

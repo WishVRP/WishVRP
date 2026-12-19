@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/ui/section";
-import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
+import { itemListSchema } from "@/lib/schema";
 import { getAllPosts } from "@/lib/blog";
 import { dateDe } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
@@ -18,8 +18,9 @@ export default function BlogIndex() {
   const posts = getAllPosts();
   return (
     <>
-      <JsonLd data={[itemListSchema("KLARTEXT Ratgeber", posts.map((p) => ({ name: p.h1, path: `/ratgeber/${p.slug}/` }))), breadcrumbSchema([{ name: "Ratgeber", path: "/ratgeber/" }])]} />
+      <JsonLd data={itemListSchema("KLARTEXT Ratgeber", posts.map((p) => ({ name: p.h1, path: `/ratgeber/${p.slug}/` })))} />
       <PageHero
+        crumbs={[{ name: "Ratgeber", path: "/ratgeber/" }]}
         eyebrow="Ratgeber"
         title="Fragen, die dich beschäftigen – ehrlich beantwortet."
         text="Einordnungen und konkrete Schritte zu Beziehung, Nachrichten, Persönlichkeit, Stil und Lebenszielen. Ohne erfundene Zahlen, ohne Drama."

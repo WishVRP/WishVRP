@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/ui/product-card";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/ui/section";
-import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
+import { itemListSchema } from "@/lib/schema";
 import { listCategories, listProducts } from "@/lib/products";
 import { pageMeta } from "@/lib/seo";
 
@@ -26,8 +26,9 @@ export default async function AnalysesPage() {
 
   return (
     <>
-      <JsonLd data={[itemListSchema("KLARTEXT Analysen", products.map((p) => ({ name: p.name, path: `/analysen/${p.slug}/` }))), breadcrumbSchema([{ name: "Alle Analysen", path: "/analysen/" }])]} />
+      <JsonLd data={itemListSchema("KLARTEXT Analysen", products.map((p) => ({ name: p.name, path: `/analysen/${p.slug}/` })))} />
       <PageHero
+        crumbs={[{ name: "Alle Analysen", path: "/analysen/" }]}
         eyebrow="Alle Analysen"
         title="Welche Frage möchtest du klären?"
         text="Jede Analyse beginnt mit einer kostenlosen Ersteinschätzung. Den Preis für die vollständige Auswertung siehst du immer vorher – Einmalzahlung, kein Abo."

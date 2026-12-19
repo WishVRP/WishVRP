@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Missing } from "@/components/ui/missing";
 import { PageHero } from "@/components/ui/section";
+import { JsonLd } from "@/components/json-ld";
+import { webPageSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -12,7 +14,8 @@ export const metadata = pageMeta({
 export default function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="Über uns" title="Klarheit sollte nicht kompliziert sein." />
+      <JsonLd data={webPageSchema({ name: String(metadata.title), description: String(metadata.description), path: "/ueber-uns/", type: "AboutPage" })} />
+      <PageHero crumbs={[{ name: "Über uns", path: "/ueber-uns/" }]} eyebrow="Über uns" title="Klarheit sollte nicht kompliziert sein." />
       <div className="container-x max-w-3xl prose-kt text-lg">
         <p>
           Jeder kennt diese Fragen, die nachts im Kopf kreisen: Wie hat er das gemeint? Warum passiert mir das immer wieder? Wohin will ich eigentlich?
