@@ -26,16 +26,24 @@ export function fitDescription(main: string, extras: string[]): string {
   return out;
 }
 
-export function pageMeta(opts: { title: string; description: string; path: string; noindex?: boolean; image?: string }): Metadata {
+export function pageMeta(opts: {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  image?: string;
+  locale?: "de" | "en";
+  languages?: Record<string, string>;
+}): Metadata {
   const path = opts.path.endsWith("/") ? opts.path : `${opts.path}/`;
   opts = { ...opts, title: fitTitle(opts.title) };
   const image = { url: opts.image ?? "/og/default.png", width: 1200, height: 630, alt: opts.title };
   return {
     title: opts.title,
     description: opts.description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(opts.languages ? { languages: opts.languages } : {}) },
     robots: opts.noindex ? { index: false, follow: false } : undefined,
-    openGraph: { title: opts.title, description: opts.description, url: path, siteName: SITE_NAME, locale: "de_DE", type: "website", images: [image] },
+    openGraph: { title: opts.title, description: opts.description, url: path, siteName: SITE_NAME, locale: opts.locale === "en" ? "en_US" : "de_DE", type: "website", images: [image] },
     twitter: { card: "summary_large_image", title: opts.title, description: opts.description, images: [image.url] },
   };
 }

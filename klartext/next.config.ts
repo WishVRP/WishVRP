@@ -14,7 +14,13 @@ const nextConfig: NextConfig = {
   turbopack: { root: import.meta.dirname },
   poweredByHeader: false,
   // Ratgeber-Artikel werden zur Laufzeit gelesen → beim Deployment mitliefern
-  outputFileTracingIncludes: { "/ratgeber/**": ["./content/ratgeber/**"], "/sitemap.xml": ["./content/ratgeber/**"] },
+  outputFileTracingIncludes: {
+    "/ratgeber/**": ["./content/**"],
+    "/en/**": ["./content/**"],
+    "/og/**": ["./content/**"],
+    "/sitemap.xml": ["./content/**"],
+    "/[category]/[topic]": ["./content/**"],
+  },
   serverExternalPackages: ["@electric-sql/pglite", "pdf-lib"],
   experimental: { serverActions: { bodySizeLimit: "1mb" } },
   async headers() {

@@ -1,5 +1,6 @@
-export function euro(cents: number): string {
-  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
+export function euro(cents: number, locale: "de" | "en" = "de"): string {
+  // en-IE: englische Schreibweise mit Euro („€2.99“)
+  return new Intl.NumberFormat(locale === "en" ? "en-IE" : "de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
 }
 
 export function dateDe(d: Date | string | null | undefined, withTime = false): string {

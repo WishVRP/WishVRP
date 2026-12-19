@@ -17,8 +17,13 @@ export type Block =
   | { type: "table"; head: Inline[][]; rows: Inline[][][] }
   | { type: "quote"; inline: Inline[] };
 
+export type Locale = "de" | "en";
+
 export interface Post {
   slug: string;
+  locale: Locale;
+  /** Bei Übersetzungen: Slug des deutschen Originals */
+  translationOf: string | null;
   title: string;
   h1: string;
   description: string;
@@ -32,7 +37,16 @@ export interface Post {
   excerpt: string;
 }
 
-const DIR = path.join(process.cwd(), "content", "ratgeber");
+const DIRS: Record<Locale, string> = {
+  // turbopackIgnore: Inhalte werden über outputFileTracingIncludes gezielt mitgeliefert
+  de: path.join(/* turbopackIgnore: true */ process.cwd(), "content", "ratgeber"),
+  en: path.join(/* turbopackIgnore: true */ process.cwd(), "content", "en", "guides"),
+};
+
+/** Öffentlicher Pfad eines Artikels je Sprache */
+export function postPath(p: Pick<Post, "slug" | "locale">): string {
+  return p.locale === "en" ? `/en/guides/${p.slug}/` : `/ratgeber/${p.slug}/`;
+}
 
 export function slugify(s: string): string {
   return s
@@ -147,14 +161,16 @@ function extractFaq(blocks: Block[]): { blocks: Block[]; faq: { q: string; a: st
   return { blocks: [...blocks.slice(0, start), ...blocks.slice(end)], faq };
 }
 
-function load(file: string): Post {
-  const raw = fs.readFileSync(path.join(DIR, file), "utf8").replace(/\r\n/g, "\n");
+function load(file: string, locale: Locale): Post {
+  const raw = fs.readFileSync(path.join(DIRS[locale], file), "utf8").replace(/\r\n/g, "\n");
   const { meta, body } = parseFrontmatter(raw);
   const { blocks, faq } = extractFaq(parseMarkdown(body));
   const words = body.split(/\s+/).filter(Boolean).length;
   const firstP = blocks.find((b) => b.type === "p");
   return {
     slug: file.replace(/\.md$/, ""),
+    locale,
+    translationOf: meta.translationOf ? String(meta.translationOf) : null,
     title: String(meta.title),
     h1: String(meta.h1 ?? meta.title),
     description: String(meta.description),
@@ -169,15 +185,39 @@ function load(file: string): Post {
   };
 }
 
-export const getAllPosts = cache((): Post[] => {
-  if (!fs.existsSync(DIR)) return [];
+export const getAllPosts = cache((locale: Locale = "de"): Post[] => {
+  const dir = DIRS[locale];
+  if (!fs.existsSync(dir)) return [];
   return fs
-    .readdirSync(DIR)
+    .readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
-    .map(load)
+    .map((f) => load(f, locale))
     .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 });
 
-export function getPost(slug: string): Post | null {
-  return getAllPosts().find((p) => p.slug === slug) ?? null;
+export function getPost(slug: string, locale: Locale = "de"): Post | null {
+  return getAllPosts(locale).find((p) => p.slug === slug) ?? null;
+}
+
+/** Alle Sprachfassungen eines Artikels (inkl. sich selbst), z. B. für hreflang */
+export function translationsOf(post: Post): Partial<Record<Locale, Post>> {
+  const deSlug = post.locale === "de" ? post.slug : post.translationOf;
+  const out: Partial<Record<Locale, Post>> = {};
+  const de = deSlug ? getPost(deSlug, "de") : null;
+  if (de) out.de = de;
+  const en = getAllPosts("en").find((p) => p.translationOf === deSlug);
+  if (en) out.en = en;
+  out[post.locale] = post;
+  return out;
+}
+
+/** hreflang-Map (Pfade); x-default zeigt auf die deutsche Fassung */
+export function hreflangFor(post: Post): Record<string, string> | undefined {
+  const t = translationsOf(post);
+  if (Object.keys(t).length < 2) return undefined;
+  const langs: Record<string, string> = {};
+  if (t.de) langs["de"] = postPath(t.de);
+  if (t.en) langs["en"] = postPath(t.en);
+  langs["x-default"] = t.de ? postPath(t.de) : postPath(post);
+  return langs;
 }

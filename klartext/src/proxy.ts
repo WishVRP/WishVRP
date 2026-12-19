@@ -21,6 +21,8 @@ export function proxy(request: NextRequest) {
 
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
+  // Für <html lang> und sprachabhängige Navigation im Root-Layout
+  headers.set("x-pathname", request.nextUrl.pathname);
   headers.set("Content-Security-Policy", csp);
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", csp);

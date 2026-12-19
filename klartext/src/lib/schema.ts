@@ -36,11 +36,11 @@ export function websiteSchema(): Json {
   };
 }
 
-export function breadcrumbSchema(items: { name: string; path: string }[]): Json {
+export function breadcrumbSchema(items: { name: string; path: string }[], home = "Startseite"): Json {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [{ name: "Startseite", path: "/" }, ...items].map((it, i) => ({
+    itemListElement: [{ name: home, path: "/" }, ...items].map((it, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: it.name,
@@ -58,16 +58,25 @@ export function faqSchema(faq: { q: string; a: string }[]): Json | null {
   };
 }
 
-export function articleSchema(post: { slug: string; h1: string; description: string; date: string; keywords: string[]; wordCount: number }): Json {
-  const url = abs(`/ratgeber/${post.slug}/`);
+export function articleSchema(post: {
+  slug: string;
+  h1: string;
+  description: string;
+  date: string;
+  keywords: string[];
+  wordCount: number;
+  locale?: "de" | "en";
+}): Json {
+  const en = post.locale === "en";
+  const url = abs(en ? `/en/guides/${post.slug}/` : `/ratgeber/${post.slug}/`);
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     "@id": `${url}#article`,
     headline: post.h1.slice(0, 110),
     description: post.description,
-    image: [abs(`/og/ratgeber/${post.slug}.png`)],
-    inLanguage: "de-DE",
+    image: [abs(en ? `/og/en/guides/${post.slug}.png` : `/og/ratgeber/${post.slug}.png`)],
+    inLanguage: en ? "en" : "de-DE",
     datePublished: post.date,
     dateModified: post.date,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },

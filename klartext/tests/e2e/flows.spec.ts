@@ -258,3 +258,32 @@ test("SEO-Check aller Seiten aus der Sitemap", async ({ page, request }) => {
   }
   expect(problems).toEqual([]);
 });
+
+test("Englisch: lang-Attribut, hreflang in beide Richtungen, englische Navigation", async ({ page, request }) => {
+  const enPath = "/en/guides/how-to-improve-communication-in-a-relationship/";
+  const dePath = "/ratgeber/kommunikation-in-der-beziehung/";
+  await page.goto(enPath);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("How to Improve Communication");
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Startseite" })).toHaveCount(0); // keine deutsche Navigation
+  await expect(page.getByRole("heading", { name: "Frequently asked questions" })).toBeVisible();
+  const alt = async (lang: string) => page.locator(`link[rel="alternate"][hreflang="${lang}"]`).getAttribute("href");
+  expect(await alt("de")).toMatch(new RegExp(`${dePath}$`));
+  expect(await alt("en")).toMatch(new RegExp(`${enPath}$`));
+  expect(await alt("x-default")).toMatch(new RegExp(`${dePath}$`));
+  expect(await page.locator('meta[property="og:locale"]').getAttribute("content")).toBe("en_US");
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("");
+  expect(ld).toContain('"inLanguage":"en"');
+
+  await page.getByRole("link", { name: /Auch auf Deutsch lesen/ }).click();
+  await expect(page).toHaveURL(new RegExp(`${dePath}$`));
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  expect(await alt("en")).toMatch(new RegExp(`${enPath}$`));
+  await expect(page.getByRole("link", { name: /Also available in English/ })).toBeVisible();
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain(enPath);
+  expect(sitemap).toMatch(/hreflang="en"/);
+  expect((await request.get("/og/en/guides/how-to-improve-communication-in-a-relationship.png")).headers()["content-type"]).toBe("image/png");
+});

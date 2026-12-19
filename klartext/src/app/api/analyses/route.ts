@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   }
 
   const lp = String(form.get("lp") ?? "");
-  const landingSlug = LANDINGS.some((l) => `${l.category}/${l.topic}` === lp) || /^ratgeber\/[a-z0-9-]{3,80}$/.test(lp) ? lp : null;
+  const landingSlug = LANDINGS.some((l) => `${l.category}/${l.topic}` === lp) || /^(en\/)?ratgeber\/[a-z0-9-]{3,80}$/.test(lp) ? lp : null;
   const user = await getCurrentUser();
 
   try {

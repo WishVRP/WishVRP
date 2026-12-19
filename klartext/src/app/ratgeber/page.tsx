@@ -11,6 +11,7 @@ export const metadata = pageMeta({
   title: "Ratgeber: Beziehung, Dating, Persönlichkeit & Ziele | KLARTEXT",
   description: "Ehrliche Ratgeber zu Beziehung, Nachrichten, Dating, Red Flags, Persönlichkeit, Glow-up und Lebenszielen – mit konkreten Schritten statt leerer Versprechen.",
   path: "/ratgeber/",
+  languages: { de: "/ratgeber/", en: "/en/guides/", "x-default": "/ratgeber/" },
 });
 
 export default function BlogIndex() {
