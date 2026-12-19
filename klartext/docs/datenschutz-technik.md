@@ -9,6 +9,8 @@
 - Zugangstoken werden nur als SHA-256-Hash gespeichert (plus eine verschlüsselte Kopie für den Bestätigungslink).
 - Fotos werden im Browser verkleinert, als JPEG neu kodiert (dabei fallen EXIF- und GPS-Daten weg), serverseitig per Magic Bytes geprüft und
   verschlüsselt mit den Eingaben gespeichert. Sie werden zusammen mit den Eingaben gelöscht.
+- Nachfragen (Frage und Antwort) und Geschenkangaben werden ebenfalls verschlüsselt gespeichert. Für die Antwort auf eine Nachfrage
+  nutzt die KI nur den fertigen Bericht, nicht die ursprünglichen Eingaben, die zu diesem Zeitpunkt schon gelöscht sind.
 - Schlägt eine Vorschau fehl, wird die Analyse sofort gelöscht.
 - KI-Protokoll, Logs und Admin-Ansichten enthalten **keine** Nutzerinhalte. E-Mail-Adressen erscheinen im Admin nur maskiert.
 
@@ -20,7 +22,8 @@
 | Eingaben und Foto gekaufter Analysen | sofort nach Erstellung des Berichts, spätestens nach 72 Stunden |
 | Berichte von Gästen | 90 Tage |
 | Berichte mit Konto | bis zur Löschung durch den Nutzer, höchstens 365 Tage |
-| E-Mail-Adresse und Paket-Code in Bestellungen | 90 Tage (Belegdaten selbst: gesetzliche Aufbewahrung) |
+| E-Mail-Adresse, Paket-Code und Geschenkangaben (Name, Absender, Nachricht) in Bestellungen | 90 Tage (Belegdaten selbst: gesetzliche Aufbewahrung) |
+| Nachfragen zum Bericht | zusammen mit dem Bericht; nicht bezahlte Entwürfe nach 24 Stunden |
 | KI-Protokoll (ohne Inhalte) | 180 Tage |
 | Seitenaufrufe (ohne Personenbezug) | ca. 13 Monate |
 | Sitzungen, Reset-Tokens, Rate-Limit-Einträge | nach Ablauf bzw. 24 Stunden |

@@ -22,6 +22,13 @@
       "when": 1797670997337,
       "tag": "0002_visibility_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797709387477,
+      "tag": "0003_followups_gifts",
+      "breakpoints": true
     }
   ]
 }

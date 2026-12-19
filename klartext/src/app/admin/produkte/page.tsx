@@ -19,7 +19,7 @@ export default async function AdminProducts() {
             {products.map((p) => (
               <tr key={p.id}>
                 <td><span className="font-medium text-fg">{p.name}</span><br /><span className="text-xs">/{p.slug}/</span></td>
-                <td>{p.kind === "bundle" ? "Paket" : "Analyse"}</td>
+                <td>{p.kind === "bundle" ? "Paket" : p.kind === "followup" ? "Nachfrage" : "Analyse"}</td>
                 <td>{categories.find((c) => c.id === p.categoryId)?.name ?? "–"}</td>
                 <td>{euro(p.priceCents)}</td>
                 <td>

@@ -34,8 +34,9 @@ async function create(): Promise<DB> {
     // Lokale Datenbank wird automatisch migriert
     await migrate(db, { migrationsFolder: MIGRATIONS });
     // Lokale Datenbank wird beim ersten Start mit dem Produktkatalog befüllt
-    const { seed, isSeeded } = await import("./seed");
-    if (!(await isSeeded(db as unknown as DB))) await seed(db as unknown as DB);
+    // Fehlende Kategorien/Produkte ergänzen; bestehende Einträge (auch Admin-Änderungen) bleiben unangetastet
+    const { seed } = await import("./seed");
+    await seed(db as unknown as DB);
     return db as unknown as DB;
   }
   const postgres = (await import("postgres")).default;

@@ -12,6 +12,12 @@ import { getCurrentUser } from "@/lib/auth";
 import { dateDe, euro } from "@/lib/format";
 import { userCredits } from "@/lib/payments/credits";
 import { pageMeta } from "@/lib/seo";
+import { FollowupForm } from "@/components/analysis/followup-form";
+import { FollowupPoller } from "@/components/analysis/followup-poller";
+import { listFollowups, type FollowupView } from "@/lib/followups";
+import { getProduct } from "@/lib/products";
+import { CROSS_SELL } from "@/products/cross-sell";
+import type { Product } from "@/db/schema";
 import { claimAction, deleteAction, redeemAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +35,12 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
   const user = await getCurrentUser();
   const credits = user ? (await userCredits(user.id)).filter((c) => c.productSlugs.includes(product.slug)) : [];
   const locked = analysis.fullStatus === "locked";
+  // Nach fertigem Bericht: Nachfragen und passende Zusatz-Analysen
+  const followupProduct = report ? await getProduct("nachfrage") : null;
+  const followups = report ? await listFollowups(analysis.id) : [];
+  const crossSell = report
+    ? (await Promise.all((CROSS_SELL[product.slug] ?? []).map(async (c) => ({ c, p: await getProduct(c.target) })))).filter((x): x is { c: (typeof x)["c"]; p: Product } => !!x.p)
+    : [];
 
   return (
     <div className="container-x max-w-4xl pt-28 sm:pt-36">
@@ -41,7 +53,13 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
       </div>
 
       {report ? (
-        <ReportView report={report} token={token} />
+        <>
+          <ReportView report={report} token={token} />
+          {(followupProduct || followups.length > 0) && (
+            <Followups token={token} items={followups} product={followupProduct} askEmail={!user} defaultEmail={user?.email} />
+          )}
+          {crossSell.length > 0 && <CrossSellBox token={token} items={crossSell} />}
+        </>
       ) : (
         <>
           {preview && <PreviewView preview={preview} />}
@@ -262,5 +280,71 @@ function AccessBox({ token, paid, expiresAt, canClaim, loggedIn }: { token: stri
         </form>
       </div>
     </aside>
+  );
+}
+
+function Followups({ token, items, product, askEmail, defaultEmail }: { token: string; items: FollowupView[]; product: Product | null; askEmail: boolean; defaultEmail?: string | null }) {
+  const pending = items.some((f) => f.status !== "ready");
+  return (
+    <section id="nachfragen" aria-labelledby="nachfragen-titel" className="mt-6 scroll-mt-24 space-y-5">
+      {items.map((f) => (
+        <article key={f.id} className="glass p-7 sm:p-9">
+          <p className="eyebrow">Deine Nachfrage</p>
+          <p className="mt-2 text-lg font-semibold">„{f.question}“</p>
+          {f.answer ? (
+            <div className="mt-5 space-y-4 leading-relaxed text-muted">
+              {f.answer.safetyNote && <p className="rounded-2xl border border-pink/40 bg-pink/10 p-4 text-fg">{f.answer.safetyNote}</p>}
+              {f.answer.answer.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+              {f.answer.nextSteps.length > 0 && (
+                <ul className="space-y-2">
+                  {f.answer.nextSteps.map((s, i) => (
+                    <li key={i} className="flex gap-3"><Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-violet-soft" /><span className="text-fg/90">{s}</span></li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-xs text-subtle">{f.answer.limits}</p>
+            </div>
+          ) : (
+            <div className="mt-4">{f.status === "failed" ? <p className="text-sm text-muted">Die Antwort wird erneut versucht …</p> : null}</div>
+          )}
+        </article>
+      ))}
+      {pending && <FollowupPoller token={token} />}
+      {product && product.active && (
+        <div className="glass p-7 sm:p-9">
+          <h2 id="nachfragen-titel" className="text-2xl font-semibold">Noch eine Frage offen?</h2>
+          <p className="mt-2 text-muted">
+            Stell eine konkrete Frage zu deinem Bericht – etwa wie du etwas ansprichst oder was eine Reaktion bedeuten könnte. Einmalzahlung {euro(product.priceCents)}, kein Abo.
+          </p>
+          <div className="mt-5">
+            <FollowupForm token={token} priceLabel={euro(product.priceCents)} askEmail={askEmail} defaultEmail={defaultEmail} />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function CrossSellBox({ token, items }: { token: string; items: { c: (typeof CROSS_SELL)[string][number]; p: Product }[] }) {
+  return (
+    <section aria-labelledby="passend-titel" className="mt-6">
+      <h2 id="passend-titel" className="mb-4 text-xl font-semibold">Passt vielleicht auch zu deiner Situation</h2>
+      <div className="grid gap-4 md:grid-cols-2">
+        {items.map(({ c, p }) => (
+          <Link key={p.slug} href={`/analysen/${p.slug}/?von=${token}`} className="glass glass-hover flex h-full flex-col gap-3 p-6">
+            <div className="flex items-center gap-3">
+              <ProductIcon icon={p.icon} />
+              <div>
+                <p className="font-semibold">{p.name}</p>
+                <p className="text-xs text-subtle">Vorschau kostenlos · vollständig {euro(p.priceCents)}</p>
+              </div>
+            </div>
+            <p className="font-medium">{c.headline}</p>
+            <p className="flex-1 text-sm text-muted">{c.text}</p>
+            {c.field && <p className="text-xs text-violet-soft">Die Zusammenfassung deiner Situation ist schon vorausgefüllt.</p>}
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

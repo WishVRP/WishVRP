@@ -171,9 +171,12 @@ export default async function Home() {
               <h3 className="text-2xl font-semibold">{bundle.name}</h3>
               <p className="mt-2 max-w-xl text-muted">{bundle.tagline}</p>
             </div>
-            <Link href={`/analysen/${bundle.slug}/`} className="btn-primary">
-              {euro(bundle.priceCents)} – Paket ansehen
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/analysen/${bundle.slug}/`} className="btn-primary">
+                {euro(bundle.priceCents)} – Paket ansehen
+              </Link>
+              <Link href="/gutschein/" className="btn-secondary">Als Gutschein verschenken</Link>
+            </div>
           </div>
         )}
       </section>

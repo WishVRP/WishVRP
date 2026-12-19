@@ -163,3 +163,76 @@ export async function renderReportPdf(params: { report: Report; productName: str
 
   return doc.save();
 }
+
+/** Geschenkkarte (A5 quer) für ein als Geschenk gekauftes Analysepaket. */
+export async function renderGiftCardPdf(params: { code: string; to: string; from: string; message: string; credits: number; validUntil: Date; redeemUrl: string }): Promise<Uint8Array> {
+  const W = 595.28;
+  const H = 419.53;
+  const doc = await PDFDocument.create();
+  doc.setTitle("KLARTEXT – Geschenkkarte");
+  doc.setAuthor("KLARTEXT");
+  doc.setLanguage("de-DE");
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const page = doc.addPage([W, H]);
+  const white = rgb(1, 1, 1);
+  const soft = rgb(0.72, 0.7, 0.84);
+  page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: rgb(0.03, 0.03, 0.06) });
+  // Lichtakzente
+  page.drawCircle({ x: W - 60, y: H - 40, size: 150, color: VIOLET, opacity: 0.18 });
+  page.drawCircle({ x: W - 120, y: 30, size: 110, color: PINK, opacity: 0.14 });
+  page.drawCircle({ x: 40, y: 20, size: 90, color: BLUE, opacity: 0.12 });
+  const third = W / 3;
+  page.drawRectangle({ x: 0, y: H - 6, width: third, height: 6, color: BLUE });
+  page.drawRectangle({ x: third, y: H - 6, width: third, height: 6, color: VIOLET });
+  page.drawRectangle({ x: third * 2, y: H - 6, width: third, height: 6, color: PINK });
+
+  const M2 = 44;
+  page.drawText("KLARTEXT", { x: M2, y: H - 52, size: 14, font: bold, color: white });
+  page.drawText("GESCHENKKARTE", { x: M2, y: H - 70, size: 8.5, font: bold, color: rgb(0.66, 0.54, 1) });
+
+  const headline = clean(bold, params.to ? `Für ${params.to}` : "Ein Geschenk für dich");
+  page.drawText(headline, { x: M2, y: H - 120, size: 28, font: bold, color: white });
+  let y = H - 148;
+  const wrap = (text: string, font: PDFFont, size: number, width: number) => {
+    const out: string[] = [];
+    let line = "";
+    for (const w of clean(font, text).split(/\s+/)) {
+      const t = line ? `${line} ${w}` : w;
+      if (font.widthOfTextAtSize(t, size) > width && line) {
+        out.push(line);
+        line = w;
+      } else line = t;
+    }
+    if (line) out.push(line);
+    return out;
+  };
+  const message = clean(regular, params.message).replace(/\s+/g, " ").trim();
+  if (message) {
+    for (const l of wrap(`„${message}“`, regular, 12, W - 2 * M2).slice(0, 5)) {
+      page.drawText(l, { x: M2, y, size: 12, font: regular, color: soft });
+      y -= 17;
+    }
+  }
+  if (params.from) {
+    page.drawText(clean(regular, `– ${params.from}`), { x: M2, y: y - 2, size: 11, font: regular, color: soft });
+  }
+
+  // Code-Box
+  const boxY = 92;
+  page.drawRectangle({ x: M2, y: boxY, width: W - 2 * M2, height: 62, color: rgb(1, 1, 1), opacity: 0.06, borderColor: VIOLET, borderWidth: 1 });
+  page.drawText("DEIN CODE", { x: M2 + 18, y: boxY + 40, size: 8, font: bold, color: soft });
+  page.drawText(params.code, { x: M2 + 18, y: boxY + 14, size: 22, font: bold, color: white });
+  const info = clean(regular, `${params.credits} Analysen nach Wahl · gültig bis ${dateDe(params.validUntil)}`);
+  page.drawText(info, { x: W - M2 - 18 - regular.widthOfTextAtSize(info, 9.5), y: boxY + 25, size: 9.5, font: regular, color: soft });
+
+  const howto = wrap(
+    `So geht's: Auf ${params.redeemUrl} eine Analyse wählen, Fragen beantworten und nach der kostenlosen Einschätzung „Paket-Code oder Guthaben verwenden“ öffnen.`,
+    regular,
+    8.5,
+    W - 2 * M2,
+  );
+  howto.forEach((l, i) => page.drawText(l, { x: M2, y: 62 - i * 12, size: 8.5, font: regular, color: soft }));
+  page.drawText(clean(regular, "Einmalig, kein Abo. KI-gestützte Einschätzungen – kein Ersatz für Beratung oder Therapie."), { x: M2, y: 26, size: 7, font: regular, color: rgb(0.5, 0.48, 0.62) });
+  return doc.save();
+}

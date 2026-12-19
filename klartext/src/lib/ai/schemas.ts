@@ -36,3 +36,12 @@ export const ReportSchema = z.object({
   safetyNote: z.string().nullable().describe("Nur bei Hinweisen auf Gefahr oder Krise, sonst null"),
 });
 export type Report = z.infer<typeof ReportSchema>;
+
+/** Antwort auf eine bezahlte Nachfrage zum fertigen Bericht */
+export const FollowupSchema = z.object({
+  answer: z.string().describe("Antwort auf die Nachfrage, 2–5 kurze Absätze, durch Leerzeilen getrennt"),
+  nextSteps: z.array(z.string()).describe("0–4 konkrete nächste Schritte, passend zur Frage"),
+  limits: z.string().describe("Ein Satz dazu, was diese Antwort nicht wissen kann"),
+  safetyNote: z.string().nullable().describe("Nur bei Hinweisen auf Gefahr oder Krise, sonst null"),
+});
+export type FollowupAnswer = z.infer<typeof FollowupSchema>;

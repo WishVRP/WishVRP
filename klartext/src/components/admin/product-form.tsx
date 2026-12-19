@@ -27,6 +27,7 @@ export function ProductForm({
           <select id="kind" name="kind" defaultValue={p.kind ?? "analysis"} className="input">
             <option value="analysis">Analyse</option>
             <option value="bundle">Paket</option>
+            <option value="followup">Nachfrage zum Bericht</option>
           </select>
         </div>
         <div>

@@ -9,10 +9,10 @@ import { env } from "@/lib/env";
 import { log } from "@/lib/log";
 import { getSettings, type AppSettings } from "@/lib/settings";
 import type { Answers } from "@/products/types";
-import { mockPreview, mockReport } from "./mock";
+import { mockFollowup, mockPreview, mockReport } from "./mock";
 import { costMicros } from "./pricing";
-import { buildFullInstruction, buildPreviewInstruction, buildSystemPrompt, renderAnswers } from "./prompts";
-import { PreviewSchema, ReportSchema, type Preview, type Report } from "./schemas";
+import { buildFollowupInstruction, buildFullInstruction, buildPreviewInstruction, buildSystemPrompt, renderAnswers } from "./prompts";
+import { FollowupSchema, PreviewSchema, ReportSchema, type FollowupAnswer, type Preview, type Report } from "./schemas";
 
 export class AiError extends Error {
   constructor(
@@ -73,29 +73,31 @@ async function record(entry: typeof schema.aiCalls.$inferInsert) {
 }
 
 async function call<T>(
-  kind: "preview" | "full",
-  opts: RunOptions,
+  kind: "preview" | "full" | "followup",
+  opts: RunOptions & { rawInput?: string },
   zodSchema: z.ZodType<T>,
   instruction: string,
   settings: AppSettings,
 ): Promise<T> {
   const { product, answers, image } = opts;
+  // Nachfragen nutzen das Modell der Vollanalyse (gleiche Qualität wie der Bericht)
   const model = (kind === "preview" ? product.modelPreview : product.modelFull) || (kind === "preview" ? settings.modelPreview : settings.modelFull);
   const started = Date.now();
   const base = { analysisId: opts.analysisId ?? null, productSlug: product.slug, kind, model, landingSlug: opts.landingSlug ?? null } as const;
 
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (image) content.push({ type: "image", source: { type: "base64", media_type: image.mediaType, data: image.base64 } });
-  content.push({ type: "text", text: `${instruction}\n\n<eingaben>\n${renderAnswers(product.questions, answers)}\n</eingaben>` });
+  const input = opts.rawInput ?? renderAnswers(product.questions, answers);
+  content.push({ type: "text", text: `${instruction}\n\n<eingaben>\n${input}\n</eingaben>` });
 
   try {
     const response = await anthropic().beta.messages.parse({
       model,
-      max_tokens: kind === "preview" ? 4000 : Math.min(Math.max(product.maxTokensFull, 4000) + 6000, 32000),
+      max_tokens: kind === "preview" ? 4000 : kind === "followup" ? 8000 : Math.min(Math.max(product.maxTokensFull, 4000) + 6000, 32000),
       // Statischer Systemprompt zuerst → Prompt-Caching greift über Anfragen hinweg
       system: [{ type: "text", text: buildSystemPrompt(settings.basePrompt, product), cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content }],
-      output_config: { effort: kind === "preview" ? settings.effortPreview : settings.effortFull, format: betaZodOutputFormat(zodSchema) },
+      output_config: { effort: kind === "full" ? settings.effortFull : settings.effortPreview, format: betaZodOutputFormat(zodSchema) },
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
     });
@@ -172,4 +174,24 @@ export async function generateReport(opts: RunOptions): Promise<Report> {
     return mockReport(opts.product, opts.answers);
   }
   return call("full", opts, ReportSchema, buildFullInstruction(opts.product, !!opts.image), settings);
+}
+
+/** Bezahlte Nachfrage: beantwortet eine Frage auf Grundlage des fertigen Berichts (Original-Eingaben sind gelöscht). */
+export async function generateFollowup(opts: { product: Product; followupProduct: Product; report: Report; question: string; analysisId?: string | null }): Promise<FollowupAnswer> {
+  const settings = await getSettings();
+  await guard(settings, "full");
+  const fp = opts.followupProduct;
+  if (env.aiProvider === "mock") {
+    await record({ analysisId: opts.analysisId ?? null, productSlug: fp.slug, kind: "followup", model: "mock", status: "ok" });
+    return mockFollowup(opts.question);
+  }
+  const reportText = [
+    opts.report.title,
+    opts.report.summary,
+    ...opts.report.sections.map((s) => `## ${s.heading}\n${s.body}\n${s.bullets.map((b) => `- ${b}`).join("\n")}`),
+    `Nächste Schritte: ${opts.report.nextSteps.join(" · ")}`,
+  ].join("\n\n");
+  // Systemprompt: Produktregeln der ursprünglichen Analyse + Regeln der Nachfrage
+  const product = { ...opts.product, systemPrompt: `${opts.product.systemPrompt}\n\n${fp.systemPrompt}`, modelFull: fp.modelFull ?? opts.product.modelFull };
+  return call("followup", { product, answers: {}, analysisId: opts.analysisId, rawInput: opts.question }, FollowupSchema, buildFollowupInstruction(reportText), settings);
 }

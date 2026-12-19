@@ -6,12 +6,15 @@ import { log } from "@/lib/log";
 import { fulfillOrder, markOrderStatus, recordRefund } from "./orders";
 
 /** Verarbeitet ein bereits signaturgeprüftes Stripe-Event genau einmal. */
-export async function handleStripeEvent(event: Stripe.Event): Promise<{ handled: boolean; duplicate?: boolean; analysisIds: string[] }> {
+export async function handleStripeEvent(
+  event: Stripe.Event,
+): Promise<{ handled: boolean; duplicate?: boolean; analysisIds: string[]; followupIds?: string[] }> {
   const db = await getDb();
   const [seen] = await db.select().from(schema.processedEvents).where(eq(schema.processedEvents.id, event.id));
   if (seen) return { handled: true, duplicate: true, analysisIds: [] };
 
   const analysisIds: string[] = [];
+  const followupIds: string[] = [];
   const orderIdOf = (s: Stripe.Checkout.Session) => s.metadata?.order_id ?? s.client_reference_id ?? null;
 
   switch (event.type) {
@@ -25,8 +28,9 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<{ handled:
           email: s.customer_details?.email ?? null,
         });
         if (result === "fulfilled") {
-          const [o] = await db.select({ a: schema.orders.analysisId }).from(schema.orders).where(eq(schema.orders.id, orderId));
+          const [o] = await db.select({ a: schema.orders.analysisId, f: schema.orders.followupId }).from(schema.orders).where(eq(schema.orders.id, orderId));
           if (o?.a) analysisIds.push(o.a);
+          if (o?.f) followupIds.push(o.f);
         }
         log.info("webhook_checkout", { orderId, result });
       }
@@ -53,5 +57,5 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<{ handled:
   }
 
   await db.insert(schema.processedEvents).values({ id: event.id, type: event.type }).onConflictDoNothing();
-  return { handled: true, analysisIds };
+  return { handled: true, analysisIds, followupIds };
 }

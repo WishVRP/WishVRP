@@ -1,5 +1,5 @@
 import "server-only";
-import { and, isNotNull, lt, sql } from "drizzle-orm";
+import { and, isNotNull, lt, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { RETENTION } from "./retention";
 import { log } from "./log";
@@ -19,10 +19,15 @@ export async function runCleanup() {
     .set({ inputEncrypted: null })
     .where(and(isNotNull(schema.analyses.inputEncrypted), lt(schema.analyses.createdAt, ago(RETENTION.unpaidHours * H))))
     .returning({ id: schema.analyses.id });
+  // Unbezahlte Nachfrage-Entwürfe (Frage verschlüsselt) nach 24 h entfernen
+  const drafts = await db
+    .delete(schema.followups)
+    .where(and(sql`${schema.followups.status} = 'locked'`, lt(schema.followups.createdAt, ago(RETENTION.housekeepingHours * H))))
+    .returning({ id: schema.followups.id });
   const emails = await db
     .update(schema.orders)
-    .set({ email: null, creditCodeEncrypted: null })
-    .where(and(isNotNull(schema.orders.email), lt(schema.orders.createdAt, ago(RETENTION.orderEmailDays * D))))
+    .set({ email: null, creditCodeEncrypted: null, giftEncrypted: null })
+    .where(and(or(isNotNull(schema.orders.email), isNotNull(schema.orders.giftEncrypted)), lt(schema.orders.createdAt, ago(RETENTION.orderEmailDays * D))))
     .returning({ id: schema.orders.id });
   await db.update(schema.orders).set({ status: "expired" }).where(and(sql`${schema.orders.status} = 'open'`, lt(schema.orders.createdAt, ago(D))));
   const aiCalls = await db.delete(schema.aiCalls).where(lt(schema.aiCalls.createdAt, ago(RETENTION.aiCallDays * D))).returning({ id: schema.aiCalls.id });
@@ -35,6 +40,7 @@ export async function runCleanup() {
   const result = {
     analysesDeleted: expired.length,
     inputsPurged: staleInputs.length,
+    followupDraftsDeleted: drafts.length,
     orderEmailsRemoved: emails.length,
     aiCallsDeleted: aiCalls.length,
     pageViewsDeleted: views.length,

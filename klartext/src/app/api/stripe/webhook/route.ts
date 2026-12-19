@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { ensureReport } from "@/lib/analyses/service";
+import { ensureFollowup } from "@/lib/followups";
 import { env } from "@/lib/env";
 import { log } from "@/lib/log";
 import { stripe } from "@/lib/payments/stripe";
@@ -24,9 +25,10 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { analysisIds } = await handleStripeEvent(event);
-    // Bericht nach der Antwort erzeugen, damit Stripe nicht in den Timeout läuft
+    const { analysisIds, followupIds = [] } = await handleStripeEvent(event);
+    // Bericht/Antwort nach der Antwort an Stripe erzeugen, damit Stripe nicht in den Timeout läuft
     for (const id of analysisIds) after(() => ensureReport(id));
+    for (const id of followupIds) after(() => ensureFollowup(id));
     return NextResponse.json({ received: true });
   } catch (e) {
     log.error("webhook_failed", { type: event.type, error: String(e) });

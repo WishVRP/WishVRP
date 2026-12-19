@@ -7,6 +7,9 @@ import type { Answers, Question } from "@/products/types";
 import { Icon } from "../icons";
 
 interface Props {
+  /** Vorausgefüllte Antworten (z. B. Zusammenfassung aus einem vorherigen Bericht) – frei bearbeitbar */
+  initialAnswers?: Answers;
+  prefillNote?: string | null;
   productSlug: string;
   productName: string;
   questions: Question[];
@@ -43,12 +46,12 @@ async function downscale(file: File): Promise<Blob> {
 
 const LOADING_STEPS = ["Angaben werden sicher übertragen …", "Die KI liest deine Situation …", "Muster und Perspektiven werden geprüft …", "Deine erste Einschätzung wird formuliert …"];
 
-export function Wizard({ productSlug, productName, questions, landing }: Props) {
+export function Wizard({ productSlug, productName, questions, landing, initialAnswers, prefillNote }: Props) {
   const router = useRouter();
   const steps = useMemo(() => toSteps(questions), [questions]);
   const total = steps.length + 1; // + Abschluss-Schritt
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({});
+  const [answers, setAnswers] = useState<Answers>(initialAnswers ?? {});
   const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState(false);
@@ -146,6 +149,11 @@ export function Wizard({ productSlug, productName, questions, landing }: Props) 
 
   return (
     <div ref={topRef} className="scroll-mt-24">
+      {prefillNote && (
+        <p className="mb-4 flex items-start gap-2 rounded-2xl border border-violet/30 bg-violet/10 p-4 text-sm" role="note">
+          <Icon name="sparkle" className="mt-0.5 h-4 w-4 shrink-0 text-violet-soft" /> {prefillNote}
+        </p>
+      )}
       <div className="mb-6">
         <div className="mb-2 flex justify-between text-xs text-subtle">
           <span>

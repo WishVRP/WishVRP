@@ -59,7 +59,10 @@ export default async function AnalysesPage() {
         {bundles.length > 0 && (
           <section>
             <h2 className="text-2xl font-semibold">Analysepakete</h2>
-            <p className="mt-1 text-muted">Mehrere vollständige Analysen zum Paketpreis – ebenfalls ohne Abo.</p>
+            <p className="mt-1 text-muted">
+              Mehrere vollständige Analysen zum Paketpreis – ebenfalls ohne Abo. Auch als{" "}
+              <Link href="/gutschein/" className="text-violet-soft underline underline-offset-4">Gutschein mit Geschenkkarte</Link> erhältlich.
+            </p>
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {bundles.map((p) => (
                 <ProductCard key={p.id} product={p} />

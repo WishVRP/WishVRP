@@ -1,10 +1,12 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 
-export async function listProducts(opts: { includeInactive?: boolean; kind?: "analysis" | "bundle" } = {}) {
+export async function listProducts(opts: { includeInactive?: boolean; kind?: "analysis" | "bundle" | "followup" } = {}) {
   const db = await getDb();
   const conds = [];
+  // „Nachfrage“ ist ein internes Produkt (nur aus einem fertigen Bericht kaufbar) – außer im Admin
+  if (!opts.includeInactive && !opts.kind) conds.push(ne(schema.products.kind, "followup"));
   if (!opts.includeInactive) conds.push(eq(schema.products.active, true));
   if (opts.kind) conds.push(eq(schema.products.kind, opts.kind));
   return db

@@ -32,7 +32,7 @@ export const CATEGORY_SEEDS: CategorySeed[] = [
 
 export interface ProductSeed {
   slug: string;
-  kind: "analysis" | "bundle";
+  kind: "analysis" | "bundle" | "followup";
   category: string | null;
   name: string;
   germanName: string;
@@ -450,5 +450,34 @@ Aufgabe:
       "life-direction",
       "redflag-analyzer",
     ],
+  },
+
+  /* ------------------------------------------------------- Nachfrage */
+  {
+    slug: "nachfrage",
+    kind: "followup",
+    category: null,
+    name: "Nachfrage zum Bericht",
+    germanName: "Nachfrage",
+    tagline: "Eine konkrete Frage zu deinem fertigen Bericht – persönlich beantwortet.",
+    description:
+      "Nach dem Lesen bleibt oft eine Frage offen: „Und was, wenn er dann sagt …?“ Mit einer Nachfrage stellst du genau diese Frage. Die KI antwortet auf Grundlage deines Berichts – deine ursprünglichen Eingaben bleiben gelöscht.",
+    icon: "message",
+    tier: "small",
+    sort: 20,
+    entryQuestions: [],
+    questions: [],
+    reportSections: [],
+    benefits: ["Antwort auf deine konkrete Frage", "Bezug auf deinen Bericht", "Nächste Schritte", "Einmalzahlung, kein Abo"],
+    systemPrompt: `Du beantwortest eine Nachfrage zu einem Bericht, den KLARTEXT zuvor erstellt hat.
+
+Aufgabe:
+- Beantworte genau die gestellte Frage, konkret und in 2–5 kurzen Absätzen.
+- Stütze dich auf den Bericht; ergänze keine neuen Fakten über die Situation, die nicht darin stehen.
+- Wenn die Frage mit dem Bericht nicht seriös zu beantworten ist, sage das offen und erkläre, welche Information fehlt.
+- Bleibe bei den Grundsätzen: mehrere Perspektiven, keine Diagnosen, keine Gedankenleserei, keine Trennungsempfehlung.`,
+    replySuggestions: false,
+    allowImage: false,
+    maxTokensFull: 3000,
   },
 ];

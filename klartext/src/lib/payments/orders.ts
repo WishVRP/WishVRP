@@ -4,7 +4,8 @@ import Stripe from "stripe";
 import { getDb, schema } from "@/db";
 import type { Order, Product } from "@/db/schema";
 import { analysisToken, unlockAnalysis } from "@/lib/analyses/service";
-import { encrypt, readableCode, sha256 } from "@/lib/crypto";
+import { decryptJson, encrypt, encryptJson, readableCode, sha256 } from "@/lib/crypto";
+import { unlockFollowup } from "@/lib/followups";
 import { env } from "@/lib/env";
 import { log } from "@/lib/log";
 import { formatEuro, sendMail } from "@/lib/mail";
@@ -29,12 +30,29 @@ export async function startCheckout(params: {
   landingSlug?: string | null;
   /** Ausdrückliche Zustimmung zum sofortigen Beginn (§ 356 Abs. 5 BGB) */
   waiver?: boolean;
+  /** Nachfrage zum Bericht (nur mit Produkt-Art „followup“) */
+  followupId?: string | null;
+  /** Paket als Geschenk: Absender, Empfänger, Nachricht (verschlüsselt gespeichert) */
+  gift?: { from: string; to: string; message: string } | null;
 }): Promise<{ url: string; order: Order }> {
   const { product } = params;
   const db = await getDb();
   if (!product.active) throw new CheckoutError("Dieses Produkt ist derzeit nicht verfügbar.");
   if (product.priceCents <= 0) throw new CheckoutError("Für dieses Produkt ist keine Zahlung nötig.");
   if (product.kind === "analysis" && !params.analysisId) throw new CheckoutError("Analyse fehlt.");
+  if (product.kind === "followup" && !params.followupId) throw new CheckoutError("Nachfrage fehlt.");
+  if (params.gift && product.kind !== "bundle") throw new CheckoutError("Als Geschenk sind nur Pakete möglich.");
+
+  if (params.followupId) {
+    const [f] = await db.select().from(schema.followups).where(eq(schema.followups.id, params.followupId));
+    if (!f || f.status !== "locked") throw new CheckoutError("Diese Nachfrage ist bereits bezahlt oder nicht mehr vorhanden.");
+    const [open] = await db
+      .select()
+      .from(schema.orders)
+      .where(and(eq(schema.orders.followupId, f.id), eq(schema.orders.status, "open"), gt(schema.orders.createdAt, new Date(Date.now() - 20 * 60_000))))
+      .limit(1);
+    if (open?.checkoutUrl) return { url: open.checkoutUrl, order: open };
+  }
 
   if (params.analysisId) {
     const [a] = await db.select().from(schema.analyses).where(eq(schema.analyses.id, params.analysisId));
@@ -63,6 +81,8 @@ export async function startCheckout(params: {
     .values({
       reference: newReference(),
       analysisId: params.analysisId ?? null,
+      followupId: params.followupId ?? null,
+      giftEncrypted: params.gift ? encryptJson(params.gift) : null,
       productId: product.id,
       userId: params.userId ?? null,
       email: params.email ?? null,
@@ -161,7 +181,17 @@ export async function fulfillOrder(
   let link = `${env.appUrl}/konto/`;
   let extra = "";
 
-  if (order.analysisId) {
+  if (order.followupId) {
+    if (!(await unlockFollowup(order.followupId))) {
+      // Nachfrage war schon bezahlt (z. B. zweiter Tab) → zweite Zahlung erstatten
+      await refundDuplicate(order.id, payment.paymentId ?? null);
+      return "duplicate";
+    }
+    const [f] = await db.select().from(schema.followups).where(eq(schema.followups.id, order.followupId));
+    const [a] = f ? await db.select().from(schema.analyses).where(eq(schema.analyses.id, f.analysisId)) : [];
+    if (a) link = `${env.appUrl}/ergebnis/${analysisToken(a)}/#nachfragen`;
+    extra = "\nDeine Nachfrage wird jetzt beantwortet – die Antwort erscheint unter deinem Bericht.\n";
+  } else if (order.analysisId) {
     await unlockAnalysis(order.analysisId, "order");
     const [a] = await db.select().from(schema.analyses).where(eq(schema.analyses.id, order.analysisId));
     if (a) link = `${env.appUrl}/ergebnis/${analysisToken(a)}/`;
@@ -177,7 +207,10 @@ export async function fulfillOrder(
       expiresAt: days(365),
     });
     await db.update(schema.orders).set({ creditCodeEncrypted: encrypt(code) }).where(eq(schema.orders.id, order.id));
-    extra = `\nDein Paket-Code: ${code}\nDu kannst ihn bei jeder Analyse einlösen (${product.bundleCredits} Analysen, 12 Monate gültig).\n`;
+    const gift = decryptJson<{ from: string; to: string; message: string }>(order.giftEncrypted);
+    extra = gift
+      ? `\nGeschenk-Code: ${code}\nGeschenkkarte als PDF (zum Ausdrucken oder Weiterleiten): ${env.appUrl}/kauf/geschenkkarte/?bestellung=${order.id}&session_id=${order.providerSessionId}\nDer Code gilt für ${product.bundleCredits} Analysen nach Wahl, 12 Monate.\n`
+      : `\nDein Paket-Code: ${code}\nDu kannst ihn bei jeder Analyse einlösen (${product.bundleCredits} Analysen, 12 Monate gültig).\n`;
     link = `${env.appUrl}/analysen/`;
   }
   await db.update(schema.orders).set({ fulfilledAt: new Date() }).where(eq(schema.orders.id, order.id));

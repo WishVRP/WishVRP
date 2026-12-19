@@ -6,7 +6,8 @@ import { CopyButton } from "@/components/analysis/copy-button";
 import { Icon } from "@/components/icons";
 import { getDb, schema } from "@/db";
 import { analysisToken, ensureReport } from "@/lib/analyses/service";
-import { decrypt } from "@/lib/crypto";
+import { ensureFollowup } from "@/lib/followups";
+import { decrypt, decryptJson } from "@/lib/crypto";
 import { euro } from "@/lib/format";
 import { log } from "@/lib/log";
 import { getOrderWithProduct } from "@/lib/payments/lookup";
@@ -33,6 +34,17 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
   }
   const { order, product } = row;
 
+  if (order.status === "paid" && order.followupId) {
+    const db = await getDb();
+    const followupId = order.followupId;
+    const [f] = await db.select().from(schema.followups).where(eq(schema.followups.id, followupId));
+    const [a] = f ? await db.select().from(schema.analyses).where(eq(schema.analyses.id, f.analysisId)) : [];
+    if (a) {
+      after(() => ensureFollowup(followupId));
+      redirect(`/ergebnis/${analysisToken(a)}/#nachfragen`);
+    }
+  }
+
   if (order.status === "paid" && order.analysisId) {
     const db = await getDb();
     const [a] = await db.select().from(schema.analyses).where(eq(schema.analyses.id, order.analysisId));
@@ -43,6 +55,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
   }
 
   const code = order.status === "paid" && order.creditCodeEncrypted ? decrypt(order.creditCodeEncrypted) : null;
+  const gift = decryptJson<{ from: string; to: string; message: string }>(order.giftEncrypted);
 
   return (
     <div className="container-x max-w-2xl pt-36 text-center">
@@ -55,7 +68,25 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
           <p className="mt-3 text-muted">
             Bestellung {order.reference} · {product.name} · {euro(order.amountCents)}
           </p>
-          {code && (
+          {code && gift && (
+            <div className="glass mt-10 space-y-4 p-7 text-left">
+              <p className="eyebrow">Dein Geschenk</p>
+              <p className="text-lg">
+                {gift.to ? <>Für <strong>{gift.to}</strong></> : "Geschenkgutschein"}
+                {gift.from ? <> · von {gift.from}</> : null}
+              </p>
+              {gift.message && <p className="rounded-2xl border border-line bg-white/[0.02] p-4 italic text-muted">„{gift.message}“</p>}
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-2xl tracking-widest">{code}</span>
+                <CopyButton text={code} />
+              </div>
+              <p className="text-sm text-muted">Gilt für {product.bundleCredits} Analysen nach Wahl, 12 Monate. Eingelöst wird nach der kostenlosen Einschätzung.</p>
+              <a href={`/kauf/geschenkkarte/?bestellung=${order.id}&session_id=${session_id}`} className="btn-primary" download>
+                Geschenkkarte als PDF herunterladen
+              </a>
+            </div>
+          )}
+          {code && !gift && (
             <div className="glass mt-10 p-7 text-left">
               <p className="text-sm text-muted">Dein Paket-Code ({product.bundleCredits} Analysen, 12 Monate gültig)</p>
               <div className="mt-2 flex flex-wrap items-center gap-3">

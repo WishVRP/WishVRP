@@ -63,7 +63,7 @@ export const categories = pgTable("categories", {
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
   slug: text("slug").notNull().unique(),
-  kind: text("kind", { enum: ["analysis", "bundle"] }).notNull().default("analysis"),
+  kind: text("kind", { enum: ["analysis", "bundle", "followup"] }).notNull().default("analysis"),
   categoryId: integer("category_id").references(() => categories.id, { onDelete: "set null" }),
   name: text("name").notNull(),
   germanName: text("german_name").notNull().default(""),
@@ -124,6 +124,26 @@ export const analyses = pgTable(
   (t) => [index("analyses_user_idx").on(t.userId), index("analyses_expires_idx").on(t.expiresAt)],
 );
 
+/* ------------------------------------------------- Nachfragen zum Bericht */
+
+export const followups = pgTable(
+  "followups",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    analysisId: uuid("analysis_id").notNull().references(() => analyses.id, { onDelete: "cascade" }),
+    // Frage und Antwort AES-256-GCM verschlüsselt
+    questionEncrypted: text("question_encrypted").notNull(),
+    answerEncrypted: text("answer_encrypted"),
+    status: text("status", { enum: ["locked", "pending", "generating", "ready", "failed"] }).notNull().default("locked"),
+    attempts: integer("attempts").notNull().default(0),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("followups_analysis_idx").on(t.analysisId)],
+);
+
 /* ----------------------------------------------------------- Bestellungen */
 
 export const orders = pgTable(
@@ -132,9 +152,13 @@ export const orders = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     reference: text("reference").notNull().unique(),
     analysisId: uuid("analysis_id").references(() => analyses.id, { onDelete: "set null" }),
+    // Nachfrage-Bestellungen hängen an der Nachfrage, nicht an der Analyse (sonst greift der Eindeutigkeits-Index für bezahlte Analysen)
+    followupId: uuid("followup_id").references(() => followups.id, { onDelete: "set null" }),
     productId: integer("product_id").notNull().references(() => products.id, { onDelete: "restrict" }),
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     email: text("email"),
+    // Geschenk: { from, to, message } verschlüsselt
+    giftEncrypted: text("gift_encrypted"),
     amountCents: integer("amount_cents").notNull(),
     currency: text("currency").notNull().default("eur"),
     status: text("status", { enum: ["open", "paid", "expired", "failed", "refunded"] }).notNull().default("open"),
@@ -189,7 +213,7 @@ export const aiCalls = pgTable(
     id: bigserial("id", { mode: "number" }).primaryKey(),
     analysisId: uuid("analysis_id").references(() => analyses.id, { onDelete: "set null" }),
     productSlug: text("product_slug").notNull(),
-    kind: text("kind", { enum: ["preview", "full", "visibility"] }).notNull(),
+    kind: text("kind", { enum: ["preview", "full", "visibility", "followup"] }).notNull(),
     model: text("model").notNull(),
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
@@ -285,3 +309,4 @@ export type Product = typeof products.$inferSelect;
 export type Analysis = typeof analyses.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type ContentIdea = typeof contentIdeas.$inferSelect;
+export type Followup = typeof followups.$inferSelect;

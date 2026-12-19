@@ -1,7 +1,7 @@
 import type { Product } from "@/db/schema";
 import type { Answers } from "@/products/types";
 import { formatAnswer } from "./prompts";
-import type { Preview, Report } from "./schemas";
+import type { FollowupAnswer, Preview, Report } from "./schemas";
 
 /**
  * Testmodus-Anbieter: erzeugt KEINE echte Analyse, sondern spiegelt die Eingaben in der
@@ -52,6 +52,15 @@ export function mockReport(product: Product, answers: Answers): Report {
         ]
       : [],
     uncertainty: TAG,
+    safetyNote: null,
+  };
+}
+
+export function mockFollowup(question: string): FollowupAnswer {
+  return {
+    answer: `${TAG} Hier stünde die Antwort auf deine Nachfrage („${question.slice(0, 80)}“).`,
+    nextSteps: ["Echten API-Schlüssel hinterlegen, um echte Antworten zu erhalten"],
+    limits: TAG,
     safetyNote: null,
   };
 }

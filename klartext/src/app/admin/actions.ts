@@ -33,7 +33,7 @@ const QuestionSchema = z.object({
 
 const ProductForm = z.object({
   slug: z.string().regex(/^[a-z0-9-]{2,60}$/, "Slug: nur Kleinbuchstaben, Ziffern und Bindestriche"),
-  kind: z.enum(["analysis", "bundle"]),
+  kind: z.enum(["analysis", "bundle", "followup"]),
   name: z.string().min(2).max(80),
   germanName: z.string().max(80),
   tagline: z.string().max(300),
@@ -62,7 +62,7 @@ function parseProduct(form: FormData) {
   };
   const base = ProductForm.safeParse({
     slug: String(form.get("slug") ?? "").trim(),
-    kind: form.get("kind") === "bundle" ? "bundle" : "analysis",
+    kind: form.get("kind") === "bundle" ? "bundle" : form.get("kind") === "followup" ? "followup" : "analysis",
     name: String(form.get("name") ?? "").trim(),
     germanName: String(form.get("germanName") ?? "").trim(),
     tagline: String(form.get("tagline") ?? "").trim(),

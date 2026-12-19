@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BuyButton } from "@/components/analysis/buy-button";
+import { GiftBuy } from "@/components/analysis/gift-buy";
+import { findAnalysisByToken, readReport } from "@/lib/analyses/service";
+import { crossSellFor } from "@/products/cross-sell";
 import { Wizard } from "@/components/analysis/wizard";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
@@ -17,7 +19,7 @@ import { fitDescription, pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ lp?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ lp?: string; von?: string; geschenk?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -32,11 +34,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { lp } = await searchParams;
+  const { lp, von, geschenk } = await searchParams;
   const product = await getProduct(slug);
-  if (!product) notFound();
+  if (!product || product.kind === "followup") notFound();
   const user = await getCurrentUser();
   const isBundle = product.kind === "bundle";
+  // Zusatz-Analyse aus einem fertigen Bericht: Zusammenfassung als bearbeitbaren Startpunkt übernehmen
+  let initialAnswers: Record<string, string> | undefined;
+  let prefillNote: string | null = null;
+  if (von && !isBundle) {
+    const src = await findAnalysisByToken(von);
+    const rep = src && src.analysis.fullStatus === "ready" ? readReport(src.analysis) : null;
+    const cs = src ? crossSellFor(src.product.slug, product.slug) : null;
+    const q = cs?.field ? product.questions.find((x) => x.id === cs.field) : null;
+    if (rep && q) {
+      initialAnswers = { [q.id]: rep.summary.slice(0, q.maxLength ?? 2000) };
+      prefillNote = `Aus deinem ${src!.product.name}-Bericht haben wir die Zusammenfassung deiner Situation übernommen. Du kannst sie im Fragebogen frei anpassen.`;
+    }
+  }
   // Interne Verlinkung: passende Themenseiten und Ratgeber zum Produkt
   const topics = LANDINGS.filter((l) => l.product === product.slug);
   const guides = getAllPosts().filter((p) => p.product === product.slug).slice(0, 6);
@@ -100,14 +115,18 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 <li>Du erhältst einen Paket-Code (per E-Mail und auf der Bestätigungsseite). Mit Konto wird das Guthaben automatisch hinterlegt.</li>
                 <li>Bei jeder Analyse kannst du nach der kostenlosen Einschätzung den Code einlösen, statt einzeln zu bezahlen.</li>
               </ol>
-              <BuyButton label={`Paket kaufen – ${euro(product.priceCents)}`} product={product.slug} askEmail={!user} defaultEmail={user?.email} />
+              <p className="text-sm text-muted">
+                Zum Verschenken: „Als Geschenk“ wählen – du bekommst eine Geschenkkarte als PDF mit deiner Nachricht.{" "}
+                <Link href="/gutschein/" className="text-violet-soft underline underline-offset-4">Mehr zum Gutschein</Link>
+              </p>
+              <GiftBuy product={product.slug} priceLabel={euro(product.priceCents)} askEmail={!user} defaultEmail={user?.email} initialGift={geschenk === "1"} />
               <p className="text-xs text-subtle">
                 Mit dem Kauf akzeptierst du die <Link href="/agb/" className="underline">AGB</Link>. Hinweise zum Widerrufsrecht findest du in der{" "}
                 <Link href="/widerruf/" className="underline">Widerrufsbelehrung</Link>.
               </p>
             </div>
           ) : (
-            <Wizard productSlug={product.slug} productName={product.name} questions={product.questions} landing={lp ?? null} />
+            <Wizard productSlug={product.slug} productName={product.name} questions={product.questions} landing={lp ?? null} initialAnswers={initialAnswers} prefillNote={prefillNote} />
           )}
         </section>
       </div>

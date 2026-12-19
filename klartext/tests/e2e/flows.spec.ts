@@ -415,3 +415,63 @@ test("Interne Verlinkung: Inhaltslinks, Klicktiefe, Cluster in beide Richtungen"
   }
   expect(problems).toEqual([]);
 });
+
+test("Umsatz-Funktionen: Nachfrage, Zusatz-Analyse mit Vorausfüllung, Gutschein mit Geschenkkarte", async ({ page }) => {
+  // Bericht erzeugen (Analyse + Testzahlung)
+  const res = await page.request.post("/api/analyses/", {
+    headers: { origin: "http://localhost:3100" },
+    multipart: {
+      product: "relationship-check",
+      consent: "on",
+      answers: JSON.stringify({ focus: "Mein Partner zieht sich zurück", duration: "1–3 Jahre", situation: "Seit Wochen antwortet er kurz und sagt Treffen ab.", wish: "Offen reden.", feeling: 2 }),
+    },
+  });
+  const { token } = await res.json();
+  await page.goto(`/ergebnis/${token}/`);
+  await page.getByLabel(/Ich verlange ausdrücklich/).check();
+  await page.getByRole("button", { name: /Vollständige Analyse freischalten/ }).click();
+  await page.waitForURL(/testzahlung/);
+  await page.getByRole("button", { name: "Testzahlung bestätigen" }).click();
+  await page.getByRole("link", { name: /PDF-Bericht/ }).waitFor({ timeout: 30000 });
+
+  // 1) Nachfrage
+  await expect(page.getByRole("heading", { name: "Noch eine Frage offen?" })).toBeVisible();
+  await page.getByLabel("Deine Frage zum Bericht").fill("Wie spreche ich das an, wenn er sagt, es sei alles okay?");
+  await page.locator("#nachfragen").getByLabel(/Ich verlange ausdrücklich/).check();
+  await page.getByRole("button", { name: /Frage stellen – 0,99/ }).click();
+  await page.waitForURL(/testzahlung/);
+  await expect(page.getByText("0,99 €")).toBeVisible();
+  await page.getByRole("button", { name: "Testzahlung bestätigen" }).click();
+  await page.waitForURL(/ergebnis\//);
+  await expect(page.locator("#nachfragen article p.text-lg")).toHaveText("„Wie spreche ich das an, wenn er sagt, es sei alles okay?“");
+  await expect(page.getByText(/Hier stünde die Antwort auf deine Nachfrage/)).toBeVisible({ timeout: 30000 });
+
+  // 2) Zusatz-Analyse mit Vorausfüllung
+  await page.getByRole("link", { name: /Message Decoder/ }).first().click();
+  await expect(page).toHaveURL(/\/analysen\/message-decoder\/\?von=/);
+  await expect(page.getByText(/Zusammenfassung deiner Situation übernommen/)).toBeVisible();
+  await page.getByLabel("Partner/in", { exact: true }).check();
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.waitForTimeout(400);
+  await page.getByLabel(/Füge die Nachricht/).fill("Er: ok.");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.waitForTimeout(400);
+  expect((await page.getByLabel(/Was ist vorher passiert/).inputValue()).length).toBeGreaterThan(20);
+
+  // 3) Gutschein
+  await page.goto("/gutschein/");
+  await page.getByRole("link", { name: "Gutschein gestalten" }).click();
+  await expect(page.getByRole("radio", { name: /Als Geschenk/ })).toBeChecked();
+  await page.getByLabel("Für (Vorname)").fill("Lena");
+  await page.getByLabel("Von").fill("Sarah");
+  await page.getByLabel(/Persönliche Nachricht/).fill("Für deine großen Fragen");
+  await page.getByLabel(/Ich verlange ausdrücklich/).check();
+  await page.getByRole("button", { name: /Als Geschenk kaufen/ }).click();
+  await page.waitForURL(/testzahlung/);
+  await page.getByRole("button", { name: "Testzahlung bestätigen" }).click();
+  await page.waitForURL(/kauf\/erfolg/);
+  await expect(page.getByText("Lena")).toBeVisible();
+  await expect(page.getByText("„Für deine großen Fragen“")).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: /Geschenkkarte als PDF/ }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^klartext-geschenkkarte-KT-.*\.pdf$/);
+});

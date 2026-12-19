@@ -72,3 +72,14 @@ Anforderungen:
 - uncertainty: ehrlich, was diese Analyse nicht wissen kann.
 ${hasImage ? "- Ein freiwilliges Foto liegt bei; beziehe dich nur auf stilrelevante, sichtbare Aspekte." : ""}`.trim();
 }
+
+/** Instruktion für eine Nachfrage: der fertige Bericht dient als Kontext, die Frage steht in <eingaben>. */
+export function buildFollowupInstruction(reportText: string): string {
+  return `Hier ist der Bericht, den du für diese Person erstellt hast:
+
+<bericht>
+${reportText}
+</bericht>
+
+Die Person stellt dazu eine Nachfrage (in <eingaben>). Beantworte genau diese Frage auf Grundlage des Berichts.`;
+}
