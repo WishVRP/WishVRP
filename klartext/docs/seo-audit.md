@@ -61,3 +61,16 @@ Canonical mit Slash auf allen Seiten · `robots.txt` (Konto, Admin, Ergebnis, Ka
 ## Benötigte echte Daten
 
 Firmenname, Rechtsform, Anschrift, Kontakt (E-Mail), ggf. USt-IdNr. · Angaben zum Team (Über uns) · Social-Media-Profile · Hosting- und E-Mail-Anbieter (für die Datenschutzerklärung) · ggf. fachliche Beraterin oder fachlicher Berater für die Ratgeber
+
+## Link-Prüfung (19.12.2026)
+
+Crawl ab der Startseite über den Produktions-Build: **54 Seiten, 1.276 Link-Vorkommen, 0 × 404, 265 Sprungmarken, 0 kaputt.**
+
+| Befund | Behoben |
+|---|---|
+| `/konto/` und `/admin/` leiteten auf `/konto/anmelden?weiter=…` (ohne Slash) weiter → zweiter Hop 308 auf die Slash-Variante | Weiterleitungen in `src/lib/auth/index.ts` zeigen direkt auf `/konto/anmelden/?…` und `/konto/?hinweis=…` |
+| Stripe-Rückleitung (`/kauf/erfolg`, `/kauf/abgebrochen`), Testzahlung und Links in E-Mails (Passwort-Reset, Zahlungsbestätigung: `/ergebnis/…`, `/konto`, `/analysen`) ohne Slash → je ein zusätzlicher Redirect | Alle in `src/lib/payments/orders.ts` und `src/lib/auth/index.ts` auf Slash-URLs umgestellt |
+
+Externe Links (3 Ziele): `hilfetelefon.de`, `maennerhilfetelefon.de`, `telefonseelsorge.de`. Der HTTP-Status war in der Entwicklungsumgebung **nicht prüfbar** (Netzwerk gesperrt). Die Nummern 116 016, 0800 1239900 und 0800 111 0 111 / 0800 111 0 222 sind durch Quellen des Bundesfamilienministeriums und des Familienportals bestätigt; `hilfetelefon.de` wird dort ebenfalls genannt. **Vor dem Livegang:** alle drei Links einmal im Browser öffnen, besonders `maennerhilfetelefon.de`.
+
+Dauerhafte Absicherung: Der E2E-Test „Links: Crawl ab Startseite“ schlägt fehl bei jedem 404, jeder Weiterleitung außerhalb geschützter Bereiche, jedem Redirect-Ziel ohne Slash und jeder fehlenden Sprungmarke. Unit-Tests prüfen die Slash-URLs in den E-Mails.

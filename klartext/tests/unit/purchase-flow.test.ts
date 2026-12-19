@@ -52,7 +52,7 @@ describe("Kauf, Freischaltung und Bericht", () => {
     expect(await fulfillOrder(order.id, { paymentId: "pi_1" })).toBe("fulfilled");
     expect(await fulfillOrder(order.id, { paymentId: "pi_1" })).toBe("already");
     expect(devOutbox.at(-1)?.subject).toContain(order.reference);
-    expect(devOutbox.at(-1)?.text).toContain(`/ergebnis/${token}`);
+    expect(devOutbox.at(-1)?.text).toContain(`/ergebnis/${token}/`); // mit Slash → kein Redirect-Hop
 
     // Parallele Aufrufe (Webhook + Erfolgsseite + Polling) → nur eine Generierung
     const results = await Promise.all([ensureReport(analysis.id), ensureReport(analysis.id), ensureReport(analysis.id)]);

@@ -337,3 +337,43 @@ test("GEO: Faktenseite, robots für KI-Crawler, Admin KI-Sichtbarkeit (Testmodus
   await page.reload();
   await expect(page.getByRole("heading", { name: "Ergebnisse des letzten Laufs" })).toBeVisible();
 });
+
+test("Links: Crawl ab Startseite – keine 404, keine Redirect-Ketten, Sprungmarken existieren", async ({ page, request }) => {
+  const seen = new Map<string, number>();
+  const queue = ["/"];
+  const fragments: { from: string; path: string; id: string }[] = [];
+  const ids = new Map<string, Set<string>>();
+  const problems: string[] = [];
+  while (queue.length) {
+    const path = queue.shift()!;
+    if (seen.has(path)) continue;
+    const res = await request.get(path, { maxRedirects: 0 });
+    seen.set(path, res.status());
+    if (res.status() === 307 || res.status() === 308) {
+      // Nur geschützte Bereiche dürfen weiterleiten – und dann direkt auf eine URL mit Slash (kein zweiter Hop)
+      const loc = res.headers()["location"] ?? "";
+      const target = new URL(loc, "http://x").pathname;
+      if (!path.startsWith("/konto/") && !path.startsWith("/admin/")) problems.push(`${path} leitet weiter (${res.status()}) → ${loc}`);
+      if (!target.endsWith("/")) problems.push(`${path} → ${loc}: Ziel ohne Slash (Redirect-Kette)`);
+      continue;
+    }
+    if (res.status() !== 200) {
+      problems.push(`${path}: Status ${res.status()}`);
+      continue;
+    }
+    await page.goto(path);
+    ids.set(path, new Set(await page.locator("[id]").evaluateAll((els) => els.map((e) => e.id))));
+    const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+    for (const href of hrefs) {
+      if (/^(https?:|mailto:|tel:)/.test(href)) continue;
+      const [rawPath, frag] = href.split("#");
+      const target = (rawPath || path).split("?")[0];
+      if (frag) fragments.push({ from: path, path: target, id: frag });
+      if (target.startsWith("/admin") || target.startsWith("/api") || target.startsWith("/ergebnis") || target.startsWith("/kauf")) continue;
+      if (!seen.has(target)) queue.push(target);
+    }
+  }
+  for (const f of fragments) if (ids.has(f.path) && !ids.get(f.path)!.has(f.id)) problems.push(`Sprungmarke #${f.id} fehlt auf ${f.path} (Link auf ${f.from})`);
+  expect(seen.size).toBeGreaterThan(45);
+  expect(problems).toEqual([]);
+});

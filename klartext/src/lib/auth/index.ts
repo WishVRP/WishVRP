@@ -70,15 +70,15 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 
 export async function requireUser(next = "/konto"): Promise<User> {
   const user = await getCurrentUser();
-  if (!user) redirect(`/konto/anmelden?weiter=${encodeURIComponent(next)}`);
+  if (!user) redirect(`/konto/anmelden/?weiter=${encodeURIComponent(next)}`);
   return user;
 }
 
 /** Serverseitige Rollenprüfung für jede Admin-Seite und jede Admin-Aktion */
 export async function requireAdmin(): Promise<User> {
   const user = await getCurrentUser();
-  if (!user) redirect("/konto/anmelden?weiter=/admin");
-  if (user.role !== "admin") redirect("/konto?hinweis=kein-zugriff");
+  if (!user) redirect("/konto/anmelden/?weiter=/admin/");
+  if (user.role !== "admin") redirect("/konto/?hinweis=kein-zugriff");
   return user;
 }
 
@@ -91,7 +91,7 @@ export async function requestPasswordReset(email: string) {
   await sendMail({
     to: user.email,
     subject: "KLARTEXT – Passwort zurücksetzen",
-    text: `Hallo,\n\ndu hast angefordert, dein Passwort zurückzusetzen. Der Link ist eine Stunde gültig:\n\n${env.appUrl}/konto/passwort-zuruecksetzen?token=${token}\n\nWenn du das nicht warst, kannst du diese E-Mail ignorieren.\n\nKLARTEXT`,
+    text: `Hallo,\n\ndu hast angefordert, dein Passwort zurückzusetzen. Der Link ist eine Stunde gültig:\n\n${env.appUrl}/konto/passwort-zuruecksetzen/?token=${token}\n\nWenn du das nicht warst, kannst du diese E-Mail ignorieren.\n\nKLARTEXT`,
   });
 }
 

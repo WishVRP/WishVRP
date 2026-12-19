@@ -77,7 +77,7 @@ export async function startCheckout(params: {
   let sessionId: string;
   if (provider === "mock") {
     sessionId = `mock_${order.id}`;
-    url = `${env.appUrl}/kauf/testzahlung?bestellung=${order.id}`;
+    url = `${env.appUrl}/kauf/testzahlung/?bestellung=${order.id}`;
   } else {
     const session = await stripe().checkout.sessions.create(
       {
@@ -99,8 +99,8 @@ export async function startCheckout(params: {
         customer_email: params.email ?? undefined,
         invoice_creation: { enabled: true },
         expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
-        success_url: `${env.appUrl}/kauf/erfolg?bestellung=${order.id}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${env.appUrl}/kauf/abgebrochen?bestellung=${order.id}`,
+        success_url: `${env.appUrl}/kauf/erfolg/?bestellung=${order.id}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${env.appUrl}/kauf/abgebrochen/?bestellung=${order.id}`,
       },
       { idempotencyKey: `checkout-${order.id}` },
     );
@@ -158,13 +158,13 @@ export async function fulfillOrder(
   }
 
   const [product] = await db.select().from(schema.products).where(eq(schema.products.id, order.productId));
-  let link = `${env.appUrl}/konto`;
+  let link = `${env.appUrl}/konto/`;
   let extra = "";
 
   if (order.analysisId) {
     await unlockAnalysis(order.analysisId, "order");
     const [a] = await db.select().from(schema.analyses).where(eq(schema.analyses.id, order.analysisId));
-    if (a) link = `${env.appUrl}/ergebnis/${analysisToken(a)}`;
+    if (a) link = `${env.appUrl}/ergebnis/${analysisToken(a)}/`;
   } else if (product?.kind === "bundle") {
     const code = readableCode(3, 4);
     await db.insert(schema.credits).values({
@@ -178,7 +178,7 @@ export async function fulfillOrder(
     });
     await db.update(schema.orders).set({ creditCodeEncrypted: encrypt(code) }).where(eq(schema.orders.id, order.id));
     extra = `\nDein Paket-Code: ${code}\nDu kannst ihn bei jeder Analyse einlösen (${product.bundleCredits} Analysen, 12 Monate gültig).\n`;
-    link = `${env.appUrl}/analysen`;
+    link = `${env.appUrl}/analysen/`;
   }
   await db.update(schema.orders).set({ fulfilledAt: new Date() }).where(eq(schema.orders.id, order.id));
 

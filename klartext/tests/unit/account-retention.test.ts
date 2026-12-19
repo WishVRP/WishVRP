@@ -27,6 +27,7 @@ describe("Konten", () => {
     const u = await createUser("reset@example.com", "altes-passwort-1");
     await db.insert(schema.sessions).values({ id: "s1", userId: u.id, expiresAt: new Date(Date.now() + 1e7) });
     await requestPasswordReset("reset@example.com");
+    expect(devOutbox.at(-1)!.text).toContain("/konto/passwort-zuruecksetzen/?token="); // mit Slash → kein Redirect-Hop
     const token = devOutbox.at(-1)!.text.match(/token=([\w-]+)/)![1];
     expect(await resetPassword(token, "neues-passwort-2")).toBe(true);
     expect(await resetPassword(token, "noch-eins-3333")).toBe(false); // nur einmal gültig
