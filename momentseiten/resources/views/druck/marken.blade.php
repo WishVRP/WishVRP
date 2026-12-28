@@ -1,0 +1,1 @@
+@foreach ([[$x, $y], [$x + $w, $y], [$x, $y + $h], [$x + $w, $y + $h]] as [$a, $b])<div class="m" style="left:{{ $a - .05 }}mm;top:{{ $b === $y ? $b - 5 : $b + 1 }}mm;width:.1mm;height:4mm"></div><div class="m" style="left:{{ $a === $x ? $a - 5 : $a + 1 }}mm;top:{{ $b - .05 }}mm;width:4mm;height:.1mm"></div>@endforeach

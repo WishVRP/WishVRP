@@ -1,0 +1,4 @@
+<x-gast titel="Musikwünsche">
+@if ($guest)<form method="post" class="kasten">@csrf<div class="feld"><label for="titel">Titel</label><input id="titel" name="titel" required maxlength="150"></div><div class="feld"><label for="ip">Interpretin oder Interpret</label><input id="ip" name="interpret" maxlength="150"></div><button class="knopf">Wünschen</button></form>@else<p><a href="{{ $project->siteUrl('mitmachen') }}">Namen wählen und Musik wünschen</a></p>@endif
+<ul class="verlauf">@forelse ($songs as $s)<li><span><b>{{ $s->title }}</b><br>{{ $s->artist }}</span><form method="post" action="{{ $project->siteUrl('musik/'.$s->id) }}">@csrf<button class="knopf klein {{ in_array($s->id, $meine) ? '' : 'leise' }}" @disabled(! $guest) aria-pressed="{{ in_array($s->id, $meine) ? 'true' : 'false' }}" aria-label="Für {{ $s->title }} stimmen">+{{ $s->votes_count }}</button></form></li>@empty<li>Noch keine Wünsche.</li>@endforelse</ul>
+</x-gast>

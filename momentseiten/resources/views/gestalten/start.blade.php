@@ -1,0 +1,9 @@
+@php($ev = $brand === 'eventvault') @php($v = collect(config('vorlagen.vorlagen'))->where('bereich', $brand)) @php($gewaehlt = $v->has($gewaehlt) ? $gewaehlt : $v->keys()->first())
+<x-app :titel="$ev ? 'Feier gestalten' : 'Gedenkseite gestalten'" :brand="$brand" klasse="seite weit"><h1>{{ $ev ? 'Womit fangen wir an?' : 'Wie möchten Sie beginnen?' }}</h1>
+<p>{{ $ev ? 'Ihr könnt alles ausprobieren, ohne ein Konto anzulegen. Der Entwurf bleibt 14 Tage in diesem Browser. Zum Veröffentlichen wählt ihr ein Paket ab' : 'Sie können alles ausprobieren, ohne ein Konto anzulegen. Der Entwurf bleibt 14 Tage in diesem Browser. Zum Veröffentlichen wählen Sie ein Paket ab' }} @eur(App\Support\Pricing::product($ev ? 'ev-basic' : 'em-basic')['preis']).</p><x-meldungen />
+<form method="post">@csrf
+<div class="zweispalt"><x-feld name="titel" :label="$ev ? 'Name der Feier' : 'Name'" required maxlength="120" :placeholder="$ev ? 'Lena & Jonas' : ''" /><x-feld name="anlass" label="Anlass" type="select">@foreach (config('vorlagen.anlaesse') as $k => [$b, $n]) @if ($b === $brand)<option value="{{ $k }}" @selected(old('anlass', request('anlass')) === $k)>{{ $n }}</option>@endif @endforeach</x-feld></div>
+@if ($ev)<x-feld name="datum" label="Datum (falls schon bekannt)" type="date" />@endif
+<fieldset class="feld"><legend>Vorlage</legend><div class="vorlagenwahl">@foreach ($v as $k => $t)<label><input type="radio" name="vorlage" value="{{ $k }}" @checked(old('vorlage', $gewaehlt) === $k)><img src="/bilder/vorlage-{{ $k }}.webp" width="480" height="600" alt=""><b>{{ $t['name'] }}</b></label>@endforeach</div><small>Die Vorlage lässt sich jederzeit wechseln, eure Inhalte bleiben erhalten.</small></fieldset>
+<p class="taten"><button class="knopf">Weiter zum Editor</button></p></form>
+<p>{{ $ev ? 'Lieber abgeben?' : 'Sie möchten sich nicht selbst darum kümmern?' }} <a href="/{{ $brand }}/gestaltungsservice/">Gestalten lassen</a></p></x-app>

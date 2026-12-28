@@ -1,0 +1,2 @@
+@props(['seo', 'titel', 'entwurf' => true])
+<x-marketing :seo="$seo"><section class="block"><div class="fluss satz"><h1>{{ $titel }}</h1>@if ($entwurf && blank(config('marke.recht.texte_geprueft_am')))<p class="meldung schlecht">Entwurf zur rechtlichen Prüfung. Solange die Prüfung und die Betreiberangaben fehlen, ist der Verkauf im Livebetrieb gesperrt.</p>@endif{{ $slot }}</div></section></x-marketing>

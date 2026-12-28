@@ -1,0 +1,6 @@
+<html lang="de"><head><meta charset="utf-8">@include('druck.kopf')</head><body>
+@foreach ($karten->chunk(4) as $seite)<div style="position:relative;width:210mm;height:296mm;@unless ($loop->last)page-break-after:always;@endunless">
+@foreach ($seite->values() as $i => $k)@php($x = 12 + ($i % 2) * 96) @php($y = 12 + intdiv($i, 2) * 138)
+@include('druck.marken', ['x' => $x, 'y' => $y, 'w' => 90, 'h' => 130])
+<div class="karte" style="left:{{ $x }}mm;top:{{ $y }}mm;width:90mm;height:130mm"><div class="n" style="font-size:22pt;margin-top:9mm">{{ $k['name'] }}</div><div style="font-size:11pt;margin-top:1mm">Zieht eine Fotoaufgabe und macht mit</div><img src="{{ $k['bild'] }}" style="width:58mm;height:58mm;margin-top:4mm"><div style="font-size:9pt;margin-top:2mm">Mit der Handykamera scannen, ohne App</div><div style="font-size:7.5pt;margin-top:2.5mm">{{ preg_replace('~^https?://~', '', $k['url']) }}</div><div class="n" style="font-size:11pt;margin-top:4mm">{{ $project->title }}</div>@if ($project->show_branding)<div style="font-size:6.5pt;margin-top:1.5mm">EventVault by Momentseiten</div>@endif</div>
+@endforeach @unless (app()->isProduction())<div class="muster" style="top:291mm">MUSTER · zeigt auf eine Testadresse · nicht dauerhaft drucken</div>@endunless</div>@endforeach</body></html>

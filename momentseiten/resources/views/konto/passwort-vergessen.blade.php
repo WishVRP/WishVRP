@@ -1,0 +1,1 @@
+<x-app titel="Passwort vergessen"><h1>Passwort vergessen</h1><x-meldungen /><form method="post">@csrf<x-feld name="email" label="E-Mail" type="email" required autocomplete="username" /><button class="knopf">Link anfordern</button></form></x-app>

@@ -1,0 +1,2 @@
+@props(['name', 'alt' => '', 'sizes' => '100vw', 'eager' => false])
+<picture><source type="image/webp" srcset="/motive/{{ $name }}-800.webp 800w, /motive/{{ $name }}-1600.webp 1600w" sizes="{{ $sizes }}"><img src="/motive/{{ $name }}-1600.jpg" srcset="/motive/{{ $name }}-800.jpg 800w, /motive/{{ $name }}-1600.jpg 1600w" sizes="{{ $sizes }}" width="1600" height="1200" alt="{{ $alt }}" @if ($eager) fetchpriority="high" @else loading="lazy" @endif decoding="async" {{ $attributes }}></picture>

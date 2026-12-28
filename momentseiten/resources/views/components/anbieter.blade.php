@@ -1,0 +1,1 @@
+@php($b = config('marke.betreiber'))<p>@foreach (['name' => 'Name des Anbieters', 'strasse' => 'Straße', 'ort' => 'PLZ und Ort'] as $k => $l)@if ($b[$k]){{ $b[$k] }}@else<x-fehlt>{{ $l }}</x-fehlt>@endif<br>@endforeach E-Mail: @if ($b['email']){{ $b['email'] }}@else<x-fehlt />@endif<br>Telefon: @if ($b['telefon']){{ $b['telefon'] }}@else<x-fehlt />@endif</p>

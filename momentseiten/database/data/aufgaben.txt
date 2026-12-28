@@ -1,0 +1,96 @@
+# Titel | Hinweis | Medium | Alter | barrierearm | Aufwand | Zeitpunkt | Punkte
+[Eisbrecher]
+Findet jemanden, der im selben Monat Geburtstag hat | Fragt an einem Tisch, an dem ihr niemanden kennt. | foto | alle | 1 | leicht | empfang | 10
+Fotografiert zwei Gäste, die sich heute zum ersten Mal begegnen | Stellt sie einander vor, bevor ihr auslöst. | foto | alle | 1 | leicht | empfang | 20
+Wer hat die weiteste Anreise? | Ein Bild mit dem Menschen, der am längsten unterwegs war. | foto | alle | 1 | leicht | empfang | 20
+Tauscht euren besten Reisetipp aus | Schreibt den Tipp auf, der euch überrascht hat. | text | alle | 1 | leicht | essen | 10
+Drei Menschen, drei Vornamen mit gleichem Anfangsbuchstaben | Alle drei auf ein Bild. | foto | alle | 1 | mittel | empfang | 20
+Fragt jemanden, woher er das Paar kennt | Haltet die Geschichte in zwei Sätzen fest. | text | alle | 1 | leicht | jederzeit | 10
+Ein Bild, auf dem alle dasselbe Getränk heben | Wasser zählt genauso. | foto | alle | 1 | leicht | empfang | 10
+Findet euren Schuhzwilling | Gleiche Farbe oder gleiche Art genügt. | foto | alle | 0 | mittel | jederzeit | 20
+Begrüßt den Nachbartisch mit einem gemeinsamen Winken | Alle Hände sollen zu sehen sein. | foto | alle | 1 | leicht | essen | 10
+Sammelt an eurem Tisch drei Dinge, die ihr alle mögt | Kein Foto nötig, die Liste zählt. | text | alle | 1 | leicht | essen | 10
+[Familienmomente]
+Fotografiert drei Generationen auf einem Bild | Fragt vorher alle, ob es ihnen recht ist. | foto | alle | 1 | mittel | jederzeit | 30
+Haltet eine Umarmung zwischen Geschwistern fest | Echte Geschwister oder solche im Herzen. | foto | alle | 1 | leicht | jederzeit | 20
+Fragt die älteste Person im Raum nach ihrem Rat für die Liebe | Schreibt den Satz wörtlich auf. | text | alle | 1 | mittel | jederzeit | 30
+Zeigt Hände aus einer Familie übereinander | Je mehr, desto schöner. | foto | alle | 1 | leicht | essen | 20
+Ein Bild der Eltern, wenn sie gerade nicht in die Kamera schauen | Freundlich und mit Abstand. | foto | erwachsene | 1 | mittel | trauung | 30
+Wer sieht wem ähnlich? | Stellt zwei Verwandte nebeneinander, die denselben Blick haben. | foto | alle | 1 | leicht | jederzeit | 20
+Lasst euch eine Kindheitsgeschichte über das Paar erzählen | Eine, die man auch vor der Oma erzählen kann. | text | alle | 1 | leicht | essen | 20
+Paten, Tanten, Lieblingsnachbarn | Fotografiert Menschen, die zur Familie gehören, ohne verwandt zu sein. | foto | alle | 1 | leicht | jederzeit | 20
+Stellt ein altes Familienfoto nach | Ihr dürft euch eines vom Handy aussuchen. | foto | alle | 0 | aufwendig | nachmittag | 50
+Der jüngste und der älteste Gast | Zusammen auf einem Bild, wenn beide mögen. | foto | alle | 1 | mittel | nachmittag | 30
+[Details]
+Das kleinste liebevolle Detail | Etwas, das vermutlich sonst niemand fotografiert. | foto | alle | 1 | leicht | empfang | 10
+Fünf Dinge in der Farbe des Tages | Alle in einem Bild oder als Reihe. | foto | alle | 1 | mittel | jederzeit | 20
+Fotografiert nur Schatten | Menschen, Blumen oder Gläser im Gegenlicht. | foto | alle | 1 | mittel | nachmittag | 30
+Ein Spiegelbild | Fenster, Löffel, Pfütze oder Glas. | foto | alle | 1 | mittel | jederzeit | 30
+Der Tisch vor dem ersten Gang | Bevor jemand die Serviette bewegt. | foto | alle | 1 | leicht | essen | 10
+Der Tisch nach dem letzten Gang | Krümel erzählen auch etwas. | foto | alle | 1 | leicht | abend | 10
+Der schönste handgeschriebene Buchstabe | Auf Karten, Schildern oder Geschenken. | foto | alle | 1 | leicht | empfang | 10
+Blumen aus der Sicht einer Biene | Geht ganz nah heran. | foto | alle | 1 | leicht | nachmittag | 10
+Drei Paar Schuhe, die eine Geschichte erzählen | Getragen oder schon ausgezogen. | foto | alle | 1 | leicht | abend | 20
+Beschreibt einen Duft dieses Tages | Ein Satz genügt. | text | alle | 1 | leicht | jederzeit | 10
+[Tanzfläche]
+Haltet die Tanzfläche genau im Refrain fest | Wartet auf den Moment, in dem alle mitsingen. | foto | alle | 1 | leicht | abend | 20
+Der erste Mensch, der heute tanzt | Vor allen anderen. | foto | alle | 1 | mittel | abend | 30
+Ein Tanzpaar mit mindestens zwanzig Jahren Altersunterschied | Enkel und Großeltern zählen besonders. | foto | alle | 1 | mittel | abend | 30
+Fotografiert nur die Füße | Je schneller, desto unschärfer, desto besser. | foto | alle | 1 | leicht | abend | 10
+Tanzt eine Bewegung, die auch im Sitzen geht | Der ganze Tisch macht mit. | video | alle | 1 | mittel | abend | 30
+Bringt jemanden auf die Tanzfläche, der heute noch nicht getanzt hat | Fragen, nicht ziehen. Ein Nein ist völlig in Ordnung. | foto | alle | 0 | mittel | abend | 30
+Ein Bild aus der Mitte des Kreises | Kamera nach oben oder in die Runde. | foto | alle | 0 | mittel | abend | 20
+Welches Lied gehört zu diesem Abend? | Schreibt Titel und Grund auf. | text | alle | 1 | leicht | abend | 10
+Drei Generationen, ein Tanzschritt | Zehn Sekunden genügen. | video | alle | 0 | aufwendig | abend | 50
+[Video]
+Nehmt einen Gruß zum fünften Hochzeitstag auf | Was soll das Paar dann noch wissen? | video | alle | 1 | mittel | jederzeit | 50
+Ein Trinkspruch in genau sieben Wörtern | Mit jedem Getränk, auch mit Wasser. | video | alle | 1 | mittel | essen | 30
+Interviewt ein Kind zum Thema Heiraten | Nur wenn Kind und Eltern Lust haben. | video | alle | 1 | mittel | nachmittag | 30
+Der Wetterbericht für diese Ehe | Sprecht ihn wie im Fernsehen. | video | alle | 1 | mittel | jederzeit | 30
+Zehn Sekunden Stille an eurem Lieblingsort hier | Kamera ruhig halten, nichts sagen. | video | alle | 1 | leicht | jederzeit | 20
+Eine Botschaft, bei der jeder nur ein Wort sagt | Gebt die Kamera am Tisch weiter. | video | alle | 1 | aufwendig | essen | 50
+Spielt eine Filmszene ohne Ton | Die anderen sollen den Film erraten. | video | alle | 0 | aufwendig | nachmittag | 50
+Singt eine Zeile eines Liebeslieds | Schief ist ausdrücklich erlaubt. | video | alle | 1 | mittel | abend | 30
+Applaus für jemanden, der heute im Hintergrund hilft | Fragt vorher, ob die Person ins Bild möchte. | video | alle | 1 | mittel | jederzeit | 30
+Erzählt in zwanzig Sekunden, wie ihr das Paar kennengelernt habt | Ein Satz mit Ort, ein Satz mit Gefühl. | video | alle | 1 | leicht | jederzeit | 30
+[Kreativität]
+Stellt mit eurem Tisch ein Filmplakat nach | Der Titel darf neu erfunden sein. | foto | alle | 0 | aufwendig | essen | 50
+Baut ein Herz aus Dingen, die auf dem Tisch liegen | Danach alles wieder zurücklegen. | foto | alle | 1 | leicht | essen | 20
+Schreibt eine Schlagzeile für die Zeitung von morgen | Höchstens zehn Wörter. | text | alle | 1 | leicht | jederzeit | 20
+Ein Albumcover eurer Tischband | Bandname gehört in die Bildunterschrift. | foto | alle | 1 | mittel | abend | 30
+Bildet mit Körpern den Anfangsbuchstaben des Paares | Im Stehen, Sitzen oder nur mit Händen. | foto | alle | 1 | mittel | nachmittag | 30
+Fotografiert durch etwas hindurch | Glas, Blätter, ein Schlüsselring. | foto | alle | 1 | leicht | jederzeit | 20
+Zeichnet das Paar in einer Minute | Serviette und Stift genügen. | foto | alle | 1 | mittel | essen | 20
+Dichtet einen Zweizeiler, der sich fast reimt | Fast reicht wirklich. | text | alle | 1 | leicht | essen | 20
+Ein Bild, das auf dem Kopf stehen muss | Gebt ihm einen Titel. | foto | alle | 1 | mittel | jederzeit | 30
+Erfindet einen Feiertag für das Paar | Wann ist er, und wie wird er begangen? | text | alle | 1 | leicht | jederzeit | 20
+Die ganze Feier in einem einzigen Gegenstand | Wählt ihn aus und erklärt ihn kurz. | foto | alle | 1 | mittel | abend | 30
+[Kinder]
+Findet etwas Rundes, etwas Weiches und etwas Glitzerndes | Alle drei auf ein Bild. | foto | kinder | 1 | leicht | nachmittag | 20
+Zeigt, wie hoch die Torte ist | Mit den Händen, ohne sie zu berühren. | foto | kinder | 1 | leicht | nachmittag | 10
+Fotografiert die Welt aus eurer Höhe | Was sehen Erwachsene von dort nicht? | foto | kinder | 1 | leicht | jederzeit | 20
+Malt eine Krone für jemanden, der nett zu euch war | Und macht ein Bild davon. | foto | kinder | 1 | mittel | nachmittag | 20
+Bringt einen Tisch zum Lachen | Ein Witz oder eine Grimasse genügt. | foto | kinder | 1 | leicht | essen | 20
+Zählt alle Kerzen im Raum | Schreibt die Zahl auf. Schätzen gilt auch. | text | kinder | 1 | leicht | abend | 10
+[Moment]
+Fangt einen Moment ein, den das Paar wahrscheinlich verpasst hat | Kleine Szenen am Rand sind Gold wert. | foto | alle | 1 | mittel | jederzeit | 30
+Der ruhigste Ort dieser Feier | Setzt euch kurz hin, bevor ihr auslöst. | foto | alle | 1 | leicht | jederzeit | 20
+Jemand, der gerade herzlich lacht | Fragt danach, ob das Bild geteilt werden darf. | foto | alle | 1 | mittel | jederzeit | 30
+Das letzte Licht des Tages | Drinnen oder draußen. | foto | alle | 1 | leicht | abend | 20
+Schreibt auf, was ihr heute nicht vergessen wollt | Ohne Kamera, nur für das Album. | text | alle | 1 | leicht | jederzeit | 20
+Legt das Handy zehn Minuten weg und erzählt danach, was ihr gesehen habt | Ein bis drei Sätze. | ohne | alle | 1 | leicht | jederzeit | 30
+Der Himmel über dieser Feier | Auch graue Wolken gehören dazu. | foto | alle | 1 | leicht | nachmittag | 10
+Ein Bild vom Aufräumen oder Aufbauen | Und ein Dankeschön an die Helfenden. | foto | alle | 1 | leicht | abend | 20
+[Geheime Missionen]
+Sorgt dafür, dass das Paar fünf Minuten für sich hat | Verratet niemandem, dass es eure Mission war. | text | erwachsene | 1 | mittel | abend | 50
+Sammelt Glückwünsche von fünf Menschen auf einer Serviette | Übergebt sie am Ende dem Paar. | foto | alle | 1 | aufwendig | abend | 50
+Bringt drei Tische dazu, gleichzeitig zu applaudieren | Der Grund bleibt euer Geheimnis. | text | alle | 1 | aufwendig | essen | 100
+Macht jemandem, den ihr nicht kennt, ein ehrliches Kompliment | Schreibt auf, wie die Reaktion war, ohne den Namen zu nennen. | text | alle | 1 | leicht | jederzeit | 30
+Verwickelt jemanden in ein Gespräch über sein Lieblingsgericht | Notiert nur das Gericht. | text | alle | 1 | leicht | essen | 20
+Bringt das Wort „Leuchtturm“ unauffällig in drei Gespräche ein | Wer es bemerkt hat, darf es verraten. | text | alle | 1 | mittel | jederzeit | 30
+Füllt drei Menschen ungefragt das Wasser nach | Kleine Gesten zählen. | text | alle | 1 | leicht | essen | 20
+Findet heraus, welches Lied die Mutter oder der Vater der Gastgebenden liebt | Wünscht es euch bei der Musik. | text | alle | 1 | mittel | abend | 50
+Organisiert ein Gruppenbild mit genau elf Personen | Niemand soll merken, dass elf die Aufgabe war. | foto | alle | 1 | aufwendig | nachmittag | 100
+Versteckt eine nette Botschaft, die das Paar erst morgen findet | Fotografiert sie, bevor ihr sie versteckt. | foto | alle | 1 | mittel | abend | 50
+Lasst jemanden von seinem ersten Konzert erzählen | Schreibt nur Band und Jahr auf. | text | alle | 1 | leicht | jederzeit | 20
+Sorgt dafür, dass niemand allein am Tisch sitzt | Setzt euch einfach dazu. | text | alle | 1 | mittel | abend | 50

@@ -1,0 +1,28 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "laravel-vite-plugin": "^3.1",
+        "vite": "^8.0.0"
+    },
+    "optionalDependencies": {
+        "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+        "@fontsource-variable/eb-garamond": "^6.0.1",
+        "@fontsource-variable/figtree": "^6.0.0",
+        "@fontsource-variable/newsreader": "^6.0.1",
+        "@fontsource-variable/playfair-display": "^6.0.1",
+        "@fontsource/cormorant-garamond": "^6.0.1",
+        "@fontsource/jost": "^6.0.0",
+        "@fontsource/marcellus": "^6.0.0",
+        "jsqr": "^1.4.0",
+        "qrcode-generator": "^2.0.4"
+    }
+}

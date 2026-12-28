@@ -1,0 +1,3 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QR-Code nicht aktiv</title><meta name="robots" content="noindex"><x-icons />@vite(['resources/css/app.css'])</head>
+<body class="schmal"><main class="tuer"><a href="/"><x-logo art="kurz" /></a><h1>{{ $bekannt ? 'Dieser QR-Code ist abgeschaltet' : 'Diesen QR-Code kennen wir nicht' }}</h1><p>{{ $bekannt ? 'Die Seite dahinter wurde entfernt oder der Zugang beendet. Der Code wird nicht neu vergeben.' : 'Bitte prüfen Sie die Adresse oder scannen Sie den Code noch einmal.' }}</p><p><a class="knopf leise" href="/kontakt/">Kontakt aufnehmen</a></p></main></body></html>

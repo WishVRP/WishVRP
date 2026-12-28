@@ -1,0 +1,2 @@
+<x-app titel="Einladung"><h1>{{ $i->purpose === 'transfer' ? 'Verwaltung übernehmen' : 'Einladung annehmen' }}</h1><p>Seite: <strong>{{ $i->project->title }}</strong></p>
+<p>{{ $i->purpose === 'transfer' ? 'Mit der Bestätigung verwalten Sie diese Seite. Die bisherige Person behält nur Lesezugang.' : 'Ihre Rolle: '.['manager' => 'Verwaltung', 'moderator' => 'Moderation', 'family' => 'Familie (lesen und beitragen)'][$i->role] }}</p><form method="post">@csrf<button class="knopf">Bestätigen</button></form></x-app>
