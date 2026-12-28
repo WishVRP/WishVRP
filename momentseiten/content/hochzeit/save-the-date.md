@@ -6,7 +6,7 @@ h1: Save-the-Date: wann und mit welchem Text
 description: Wann ihr das Save-the-Date verschickt, welche Angaben hineingehören und sechs kurze Textbeispiele für Feiern mit Anreise, ohne Kinder oder im kleinen Kreis.
 antwort: Verschickt es, sobald Datum und Ort sicher sind, meist sechs bis zwölf Monate vorher. Es braucht nur Namen, Datum, Region und den Hinweis, dass die Einladung folgt. Je weiter die Anreise, desto früher.
 cta: Seite für Save-the-Date anlegen
-ziel: /gestalten/eventvault
+ziel: /eventvault/planen/
 links: /hochzeit/website-erstellen/, /hochzeit/rueckmeldung-online/, /hochzeit/qr-code-einladung/
 thema: Save-the-Date
 quellen: Bridebook: Save-the-Date-Karten | https://bridebook.com/de/article/save-the-date-karten-warum-wann-und-wie-man-sie-verschickt ;; Joy: Save the Date | https://withjoy.com/cards/wedding/save-the-date/?l=de-DE

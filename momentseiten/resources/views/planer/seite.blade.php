@@ -1,0 +1,1 @@
+<x-marketing :seo="$seo" :brand="$brand" :festaktion="false"><section class="block planerseite"><h1>{{ $ev ? 'Eure Feier planen' : 'Ihre Gedenkseite planen' }}</h1>@include('planer.formular')</section></x-marketing>

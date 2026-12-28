@@ -14,3 +14,7 @@ Diese Regeln gelten in `momentseiten/` und ersetzen dort die Regeln des Ulbrich-
 - Migrationen nur ergänzend, damit ein Rollback des Codes möglich bleibt. Danach `php werkzeug/modelle.php` und Pint.
 - Vor dem Abschluss: `php artisan test`, `vendor/bin/phpstan analyse`, `vendor/bin/pint --test`, `npm run build`, beide Browserläufe. Neue Jobs brauchen einen Neustart des Workers.
 - Stand und nächster Einstieg stehen in `docs/STATUS.md`. Nach jeder Etappe aktualisieren.
+
+## Planer und Anfragen
+- Texte der Bereichsseiten in `resources/texte/<bereich>.php`, Funktionen, Anlässe und Farben in `config/planer.php`. Neuer Anlass: dort, in `vorschlag` und in `config/vorlagen.php` eintragen (PlanerTest prüft das).
+- Anfragen laufen über `App\Models\Inquiry`. Benachrichtigungen enthalten nie Namen oder Kontaktdaten.

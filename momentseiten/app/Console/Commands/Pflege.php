@@ -7,6 +7,7 @@ use App\Jobs\ProcessMedia;
 use App\Models\Attendee;
 use App\Models\Capsule;
 use App\Models\Export;
+use App\Models\Inquiry;
 use App\Models\MarketingEvent;
 use App\Models\Media;
 use App\Models\Order;
@@ -50,6 +51,9 @@ class Pflege extends Command
 
         // Löschfristen: verwaiste anonyme Entwürfe und abgelaufene Projekte
         Project::whereNotNull('delete_after')->where('delete_after', '<', now())->where('is_demo', false)->where(fn ($q) => $q->whereNull('owner_id')->orWhere('status', 'expired'))->each(fn ($p) => ProjectController::erase($p));
+
+        // Anfragen: ohne Kontaktangaben nur so lange wie der Entwurf, erledigte ein halbes Jahr, sonst höchstens ein Jahr
+        Inquiry::where(fn ($q) => $q->where('kind', 'selbst')->whereNull('email')->whereNull('phone')->where('created_at', '<', now()->subDays(14)))->orWhere(fn ($q) => $q->where('status', 'erledigt')->where('updated_at', '<', now()->subDays(180)))->orWhere('created_at', '<', now()->subYear())->delete();
 
         // Zeitkapseln öffnen
         Capsule::with('project.owner')->whereNull('notified_at')->where('opens_at', '<=', now())->get()->groupBy('project_id')->each(function ($c) {

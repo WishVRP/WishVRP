@@ -30,7 +30,7 @@ Dann <http://localhost:8000> öffnen. E-Mails stehen in `storage/logs/laravel.lo
 
 ## Kürzester Weg zum Testkauf
 
-1. `/gestalten/eventvault` öffnen, Namen eintragen, Vorlage wählen, „Weiter zum Editor“.
+1. Auf `/eventvault/` den Planer öffnen, Schritte durchklicken, „Wir machen es selbst“, „Baukasten öffnen“.
 2. Im Editor „Veröffentlichen“, Konto anlegen oder als `lena@example.test` anmelden.
 3. Paket wählen, Angaben ausfüllen, kostenpflichtig bestellen. Es öffnet sich die **simulierte** Zahlungsseite.
 4. „Zahlung bestätigen“. Danach ist die Seite veröffentlichbar und unter „QR-Codes“ liegen die Druckdateien.
@@ -58,6 +58,7 @@ vendor/bin/pint --test
 npm run build
 export PLAYWRIGHT=$(npm root -g)/playwright        # Playwright mit Chromium
 node tests/e2e/hochzeit.mjs              # Paar, zwei Gäste, Moderation, Export
+node tests/e2e/planer.mjs                # Planer, Designanfrage mit Bildern, Rückruf, Startseite
 node tests/e2e/gedenkseite.mjs           # Auftrag, Gestaltung, Freigabe, Fremde, Archiv, Löschung
 TEST_NOINDEX_OK=1 node werkzeug/crawl.mjs   # Links, Metadaten, JSON-LD, Ähnlichkeit
 node werkzeug/zugaenglich.mjs            # axe, Überläufe und Fokus in fünf Breiten

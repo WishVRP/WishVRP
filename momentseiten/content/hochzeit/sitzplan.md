@@ -6,7 +6,7 @@ h1: Den Sitzplan für eure Hochzeit machen
 description: Sitzplan ohne Streit: Tischformen und Platzbedarf, eine Reihenfolge für die Verteilung, Lösungen für schwierige Fälle und ein durchgerechnetes Beispiel.
 antwort: Beginnt mit dem Sitzplan erst nach der Rückmeldefrist. Bildet Gruppen, die sich kennen, setzt feste Fälle zuerst und lasst an zwei Tischen je einen Platz frei. Bei 70 Gästen dauert das meist einen Abend und eine Korrektur.
 cta: Gästeliste und Tische anlegen
-ziel: /gestalten/eventvault
+ziel: /eventvault/planen/
 links: /hochzeit/rueckmeldung-online/, /hochzeit/tagesablauf/, /hochzeit/spiele/ohne-moderation/
 thema: Sitzplan
 status: published

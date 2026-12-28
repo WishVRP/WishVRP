@@ -6,7 +6,7 @@ h1: Hochzeits-FAQ: Fragen, die Gäste wirklich stellen
 description: Geschenke, Kinder, Kleidung, Parken und Fotos: 18 Formulierungen für die FAQ eurer Hochzeitswebsite, dazu Hinweise, wie ihr heikle Punkte freundlich sagt.
 antwort: Sammelt die Fragen, die euch zweimal gestellt wurden, und beantwortet jede in höchstens zwei Sätzen. Am häufigsten geht es um Kinder, Geschenke, Kleidung, Parken, Unterkunft und Fotos.
 cta: FAQ in eure Seite einbauen
-ziel: /gestalten/eventvault
+ziel: /eventvault/planen/
 links: /hochzeit/website-erstellen/, /hochzeit/rueckmeldung-online/, /hochzeit/fotos/bildrechte/
 thema: Hochzeits-FAQ
 status: published

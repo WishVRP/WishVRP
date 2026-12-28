@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module'; import { readFileSync, mkdirSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright'), axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const B = process.env.BASIS ?? 'http://localhost:8000', O = process.argv[2]; O && mkdirSync(O, { recursive: true });
-const S = ['/', '/eventvault/', '/eventvault/preise/', '/eventvault/designs/', '/evermemory/', '/evermemory/preise/', '/evermemory/hilfe/', '/hochzeit/', '/hochzeit/sitzplan/', '/gedenkseite/kosten-laufzeit/', '/partner/', '/partner/bewerben/', '/tools/', '/tools/fotoaufgaben-generator/', '/tools/bingo-generator/', '/tools/qr-tischkarten/', '/tools/lebensgeschichte-vorlage/', '/kontakt/', '/impressum/', '/anmelden', '/registrieren', '/gestalten/eventvault', '/gestalten/evermemory', '/s/demo-hochzeit', '/s/demo-hochzeit/galerie', '/s/demo-hochzeit/rueckmeldung', '/s/demo-hochzeit/rangliste', '/s/demo-hochzeit/wand', '/s/demo-partyspiel', '/s/demo-partyspiel/mitmachen', '/s/demo-gedenkseite', '/gibt-es-nicht/'];
+const S = ['/', '/eventvault/', '/eventvault/preise/', '/eventvault/designs/', '/eventvault/planen/', '/evermemory/planen/', '/hochzeit/checkliste/', '/evermemory/', '/evermemory/preise/', '/evermemory/hilfe/', '/hochzeit/', '/hochzeit/sitzplan/', '/gedenkseite/kosten-laufzeit/', '/partner/', '/partner/bewerben/', '/tools/', '/tools/fotoaufgaben-generator/', '/tools/bingo-generator/', '/tools/qr-tischkarten/', '/tools/lebensgeschichte-vorlage/', '/kontakt/', '/impressum/', '/anmelden', '/registrieren', '/gestalten/eventvault', '/gestalten/evermemory', '/s/demo-hochzeit', '/s/demo-hochzeit/galerie', '/s/demo-hochzeit/rueckmeldung', '/s/demo-hochzeit/rangliste', '/s/demo-hochzeit/wand', '/s/demo-partyspiel', '/s/demo-partyspiel/mitmachen', '/s/demo-gedenkseite', '/gibt-es-nicht/'];
 const W = [360, 390, 768, 1440, 1920], F = new Map(), b = await chromium.launch(); let n = 0;
 const f = (t, wo) => F.set(t, [...(F.get(t) ?? []), wo]);
 async function strecke(w) {
@@ -10,8 +10,9 @@ async function strecke(w) {
     s.on('pageerror', (e) => f(`Skriptfehler: ${e.message.slice(0, 120)}`, `${w} ${s.url()}`));
     for (const p of S) {
         await s.goto(p, { waitUntil: 'load' }); const wo = `${w} ${p}`; n++;
-        const u = await s.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (u > 0) f(`Überlauf ${u}px`, wo);
-        await s.evaluate(async () => { document.querySelectorAll('details').forEach((d) => d.open = true); for (const i of document.images) i.loading = 'eager'; });
+        if (p.endsWith('/planen/')) await s.locator('.planerweg .jetzt').waitFor();
+        const u = await s.evaluate(() => { document.querySelectorAll('.schritt').forEach((d) => d.hidden = false); return document.documentElement.scrollWidth - innerWidth; }); if (u > 0) f(`Überlauf ${u}px`, wo);
+        await s.evaluate(async () => { document.querySelectorAll('details').forEach((d) => d.open = true); document.querySelectorAll('.schritt').forEach((d) => d.hidden = false); for (const i of document.images) i.loading = 'eager'; });
         await s.evaluate(axe); const r = await s.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'], resultTypes: ['violations'] }));
         for (const v of r.violations) f(`${v.impact} ${v.id}: ${v.nodes[0].target} | ${v.nodes[0].failureSummary?.split('\n')[1]?.trim().slice(0, 170)}`, wo);
         if (w === 1440 || w === 390) { // Tastatur: Fokus sichtbar, keine Falle

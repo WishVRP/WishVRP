@@ -6,7 +6,7 @@ h1: Eine Taufe in Ruhe vorbereiten
 description: Taufe organisieren: Einladungstext, Tagesablauf um den Schlaf des Kindes, Aufgaben für Paten und wie Bilder des Täuflings in der Familie bleiben.
 antwort: Plant den Tag um den Schlaf des Kindes und begrenzt die Feier auf etwa vier Stunden. Teilt Ort, Uhrzeit und Ablauf auf einer privaten Seite und lasst Bilder des Kindes nur für eingeladene Gäste sichtbar.
 cta: Seite für die Taufe entwerfen
-ziel: /gestalten/eventvault
+ziel: /eventvault/planen/
 links: /hochzeit/fotos/bildrechte/, /hochzeit/rueckmeldung-online/, /events/runder-geburtstag/
 thema: Taufe
 status: published

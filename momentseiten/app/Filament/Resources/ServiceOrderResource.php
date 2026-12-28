@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ServiceOrderResource\Pages;
 use App\Http\Controllers\ServiceController;
+use App\Models\Inquiry;
 use App\Models\Report;
 use App\Models\ServiceOrder;
 use App\Support\Pricing;
@@ -42,7 +43,7 @@ class ServiceOrderResource extends Resource
     /** Betrieb sieht alles, Gestaltung nur zugewiesene Aufträge. Unfertige Briefings erscheinen erst mit Angebotsanfrage. */
     public static function getEloquentQuery(): Builder
     {
-        $q = parent::getEloquentQuery()->where(fn ($q) => $q->where('status', '!=', 'entwurf')->orWhereHas('project', fn ($p) => $p->whereIn('id', Report::where('kind', 'angebot')->select('project_id'))));
+        $q = parent::getEloquentQuery()->where(fn ($q) => $q->where('status', '!=', 'entwurf')->orWhereHas('project', fn ($p) => $p->whereIn('id', Report::where('kind', 'angebot')->select('project_id')))->orWhereIn('id', Inquiry::where('kind', 'design')->whereNotNull('service_order_id')->select('service_order_id')));
 
         return auth()->user()?->isOperator() ? $q : $q->where('designer_id', auth()->id());
     }
@@ -60,7 +61,7 @@ class ServiceOrderResource extends Resource
     {
         return $table->defaultSort('due_on')->columns([
             TextColumn::make('public_id')->label('Auftrag')->limit(8)->searchable(), TextColumn::make('product')->label('Leistung')->formatStateUsing(fn ($state) => Pricing::products()->get($state)['name'] ?? $state),
-            TextColumn::make('status')->badge()->formatStateUsing(fn (ServiceOrder $record, $state) => $state === 'entwurf' ? ($record->quote_amount ? 'Angebot gesendet' : 'Angebot angefragt') : ServiceController::STATUS[$state])->color(fn ($state) => ['eingang' => 'warning', 'aenderungen' => 'warning', 'ausgeliefert' => 'success'][$state] ?? 'gray'),
+            TextColumn::make('status')->badge()->formatStateUsing(fn (ServiceOrder $record, $state) => $state === 'entwurf' ? ($record->quote_amount ? 'Angebot gesendet' : ($record->quote_amount === null && Pricing::products()->get($record->product)['typ'] === 'service' ? 'Designanfrage' : 'Angebot angefragt')) : ServiceController::STATUS[$state])->color(fn ($state) => ['eingang' => 'warning', 'aenderungen' => 'warning', 'ausgeliefert' => 'success'][$state] ?? 'gray'),
             TextColumn::make('due_on')->label('Fällig')->date('d.m.Y')->placeholder('–')->sortable()->color(fn (ServiceOrder $record) => $record->due_on?->isPast() && ! in_array($record->status, ['ausgeliefert', 'storniert', 'vorschau']) ? 'danger' : null),
             TextColumn::make('designer.name')->label('Gestaltung')->placeholder('nicht zugewiesen'), TextColumn::make('rounds_used')->label('Korrekturen')->formatStateUsing(fn (ServiceOrder $record) => "$record->rounds_used von $record->rounds_included"), TextColumn::make('minutes_spent')->label('Minuten')->alignEnd(),
         ])->filters([SelectFilter::make('status')->options(ServiceController::STATUS)])->recordActions([EditAction::make()->label('Öffnen')]);

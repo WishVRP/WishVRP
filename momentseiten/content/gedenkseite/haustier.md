@@ -6,7 +6,7 @@ h1: Eine Gedenkseite für Ihr Haustier
 description: Gedenkseite für Hund, Katze oder Pferd: Ideen für Bilder und Geschichten, ein Beispieltext, Hilfe für trauernde Kinder und passende Kosten.
 antwort: Erzählen Sie von Gewohnheiten statt von Lebensdaten: dem Platz auf der Treppe, dem Geräusch der Futterdose, dem ersten gemeinsamen Winter. Zehn Bilder und fünf kurze Erinnerungen reichen für eine persönliche Seite.
 cta: Seite für Ihr Tier beginnen
-ziel: /gestalten/evermemory
+ziel: /evermemory/planen/
 links: /gedenkseite/kosten-laufzeit/, /gedenkseite/zeitleiste/, /gedenkseite/private-gedenkseite/
 thema: Gedenkseite für Haustiere
 quellen: Rosengarten: Gedenkseiten für verstorbene Tiere | https://www.rosengarten-tierbestattung.de/magazin/detail/gedenkseiten-fuer-verstorbene-tiere

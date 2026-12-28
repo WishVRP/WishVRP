@@ -6,7 +6,7 @@ h1: Feiern, die nicht Hochzeit heißen
 description: Ablauf, Spielideen und gemeinsames Fotoalbum für runden Geburtstag, Taufe, Junggesellenabschied und Firmenfeier. Jede Anleitung passt zum jeweiligen Anlass.
 antwort: Jeder Anlass braucht etwas anderes: Beim runden Geburtstag zählen Erinnerungen, bei der Taufe Ruhe, beim JGA Überraschung und bei der Firmenfeier Freiwilligkeit. Wählt die passende Anleitung.
 cta: Feier auswählen und gestalten
-ziel: /gestalten/eventvault
+ziel: /eventvault/planen/
 hub: 1
 links: /hochzeit/spiele/, /hochzeit/fotos/
 thema: hub

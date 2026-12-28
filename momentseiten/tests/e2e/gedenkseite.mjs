@@ -15,7 +15,8 @@ async function tippe(s, d, code) {
 await lauf(async () => {
     const mail = `familie-${Date.now()}@example.test`, pw = 'einlangespasswort', F = await geraet(), B = await geraet(1440, 900), D = await geraet(1440, 900); let auftrag, id, nr, kurz, seite, bild;
     await teil('Briefing ohne Konto mit Bildern und Zwischenstand', async () => {
-        await F.goto('/evermemory/gestaltungsservice/'); await F.locator('form[action*="/auftrag/em-service"] button').first().click(); await F.waitForURL('**/briefing'); auftrag = new URL(F.url()).pathname.split('/')[2];
+        await F.goto('/evermemory/gestaltungsservice/'); await F.locator('#beginnen [data-weg=design]').click(); const P = F.locator('dialog.fenster'); await P.waitFor(); await P.locator('.kachel', { hasText: 'Für einen Menschen' }).click(); await P.locator('[name=titel]').fill('Edeltraud Weiß'); for (let i = 0; i < 5; i++) await P.locator('[data-weiter]').click();
+        await P.locator('[name=name]').fill('Ruth Weiß'); await P.locator('[name=email]').fill(mail); await P.locator('[data-senden]').click(); await F.getByRole('link', { name: 'Jetzt verbindlich beauftragen' }).click(); await F.waitForURL('**/briefing'); auftrag = new URL(F.url()).pathname.split('/')[2];
         await F.getByLabel('Name auf der Seite').fill('Edeltraud Weiß-Hohenstein'); await F.locator('#fw').setInputFiles([foto('eins.jpg', 'gray'), foto('zwei.jpg', 'tan')]); await F.locator('[data-fotos] li').nth(1).waitFor({ timeout: 30000 });
         await F.locator('[data-fotos] li').nth(1).locator('[data-zug=hoch]').click(); await F.locator('[data-fotos] li').first().locator('input[type=radio]').check();
         await F.getByLabel('Lebensgeschichte, Daten, Stichworte').fill('Geboren 1938 in Kiel. Schneiderin, Mutter von drei Kindern.'); await F.getByRole('button', { name: 'Später weitermachen' }).click(); await F.waitForLoadState();

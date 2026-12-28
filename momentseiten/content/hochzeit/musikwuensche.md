@@ -6,7 +6,7 @@ h1: Musikwünsche der Gäste sammeln
 description: Wie ihr Musikwünsche vor und während der Hochzeit sammelt, was ihr mit dem DJ absprecht und wie eine kurze Sperrliste peinliche Momente verhindert.
 antwort: Sammelt Wünsche vor allem vorher, am besten einen Titel je Person mit der Rückmeldung. Am Abend entscheidet der DJ, wann etwas passt. Eine Liste mit Stimmen hilft ihm mehr als Zettel am Pult.
 cta: Musikwünsche einrichten
-ziel: /gestalten/eventvault
+ziel: /eventvault/planen/
 links: /hochzeit/spiele/, /hochzeit/tagesablauf/, /partner/
 thema: Musikwünsche
 status: published

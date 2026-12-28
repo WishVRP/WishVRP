@@ -6,7 +6,7 @@ h1: Eine Gedenkseite nur für Familie und Freunde
 description: Private Gedenkseite mit Link, PIN oder Einladung schützen: drei Zugangsarten im Vergleich, typische Fehler und Wege, einen Zugang wieder zu entziehen.
 antwort: Für die meisten Familien passt ein Link mit PIN: leicht zu öffnen, aber nicht zufällig zu finden. Strenger ist der Zugang nur für eingeladene Personen mit Konto. Beide Arten erscheinen nicht in Suchmaschinen.
 cta: In Ruhe beginnen
-ziel: /gestalten/evermemory
+ziel: /evermemory/planen/
 links: /gedenkseite/kondolenzbuch-online/, /gedenkseite/verwaltung-uebergeben/, /qr-code-grabstein/
 thema: Private Gedenkseite
 status: published

@@ -30,6 +30,7 @@ return [
     'anlaesse' => [
         'hochzeit' => ['eventvault', 'Hochzeit'], 'geburtstag' => ['eventvault', 'Geburtstag'], 'taufe' => ['eventvault', 'Taufe'], 'jubilaeum' => ['eventvault', 'Jubiläum'],
         'jga' => ['eventvault', 'JGA'], 'abschluss' => ['eventvault', 'Abschlussfeier'], 'firmenfest' => ['eventvault', 'Firmenfest'], 'weihnachtsfeier' => ['eventvault', 'Weihnachtsfeier'],
+        'kindergeburtstag' => ['eventvault', 'Kindergeburtstag'], 'verlobung' => ['eventvault', 'Verlobung'], 'andere' => ['eventvault', 'Andere Feier'],
         'mensch' => ['evermemory', 'Gedenkseite für einen Menschen'], 'tier' => ['evermemory', 'Gedenkseite für ein Haustier'],
     ],
 ];

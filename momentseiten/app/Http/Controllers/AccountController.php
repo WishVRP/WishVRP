@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Export;
+use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\Report;
 use App\Models\ServiceOrder;
@@ -81,6 +82,7 @@ class AccountController extends Controller
         foreach (Project::where('owner_id', $u->id)->get() as $p) {
             ProjectController::erase($p);
         }
+        Inquiry::where('email', $u->email)->delete();
         $u->memberships()->delete();
         Loeschjournal::merke('konto', (string) $u->id);
         $u->orders()->exists()

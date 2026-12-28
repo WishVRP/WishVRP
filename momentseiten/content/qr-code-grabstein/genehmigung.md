@@ -6,7 +6,7 @@ h1: Braucht ein QR-Code am Grab eine Genehmigung?
 description: QR-Code auf dem Grabstein genehmigen lassen: Zuständigkeit, Fragen an die Friedhofsverwaltung, Musteranfrage und Verantwortung für die verlinkte Seite.
 antwort: Das regelt die Friedhofssatzung vor Ort. Zuständig ist die Friedhofsverwaltung der Gemeinde oder Kirche. Fragen Sie schriftlich, bevor Sie gravieren oder eine Plakette anbringen lassen, auch bei einem bestehenden Grabstein.
 cta: Gedenkseite vorbereiten
-ziel: /gestalten/evermemory
+ziel: /evermemory/planen/
 links: /qr-code-grabstein/plakette-oder-gravur/, /qr-code-grabstein/link-langfristig/, /partner/steinmetze/
 thema: QR-Code Grabstein Genehmigung
 quellen: Deutscher Städtetag: Handlungsempfehlung QR-Codes auf Grabmalen, 2013 (PDF) | https://www.staedtetag.de/files/dst/docs/Publikationen/Weitere-Publikationen/Archiv/grabmale-qr-codes-handlungsempfehlung-2013.pdf ;; WEKA: QR-Codes auf Grabsteinen | https://www.weka.de/hauptamt-kaemmerei/qr-codes-auf-grabsteinen-auch-im-tod-online/ ;; Friedhofssatzung der Stadt Köln, 2022 (PDF) | https://www.stadt-koeln.de/mediaasset/content/satzungen/friedhofssatzung_2022.pdf

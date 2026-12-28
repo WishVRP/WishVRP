@@ -12,6 +12,13 @@ foreach (['eventvault', 'evermemory'] as $b) {
     Route::get("/$b", [C\SiteController::class, 'brand'])->defaults('brand', $b);
     Route::get("/$b/{page}", [C\SiteController::class, 'page'])->defaults('brand', $b)->whereIn('page', ['funktionen', 'designs', 'ablauf', 'preise', 'hilfe', 'gestaltungsservice']);
 }
+foreach (['eventvault', 'evermemory'] as $b) {
+    Route::get("/$b/planen", [C\PlanerController::class, 'show'])->defaults('brand', $b);
+    Route::post("/$b/planen", [C\PlanerController::class, 'store'])->defaults('brand', $b)->middleware('throttle:12,10,r40-');
+}
+Route::post('/anfrage', [C\PlanerController::class, 'contact'])->middleware('throttle:6,10,r41-');
+Route::get('/anfrage/{anfrage}', [C\PlanerController::class, 'done']);
+Route::post('/anfrage/{anfrage}/bilder', [C\PlanerController::class, 'pictures'])->middleware('throttle:20,10,r42-');
 Route::get('/tools', [C\SiteController::class, 'tools']);
 Route::get('/tools/{tool}', [C\SiteController::class, 'tool'])->whereIn('tool', ['fotoaufgaben-generator', 'bingo-generator', 'qr-tischkarten', 'lebensgeschichte-vorlage']);
 Route::get('/kontakt', [C\SiteController::class, 'contact']);

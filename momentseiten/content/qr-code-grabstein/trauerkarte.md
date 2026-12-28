@@ -6,7 +6,7 @@ h1: Der QR-Code auf der Trauerkarte
 description: QR-Code auf Trauerkarte, Sterbebild oder Aufsteller setzen: passende Formulierungen, Größe, Zeitplan bis zur Trauerfeier und Schutz privater Inhalte.
 antwort: Setzen Sie den Code klein auf die Innen- oder Rückseite und erklären Sie ihn mit einem Satz. Die Seite muss am Tag des Versands veröffentlicht sein, darf aber weiter wachsen. Ein Name, ein Bild und ein Satz reichen.
 cta: Seite für die Karte beginnen
-ziel: /gestalten/evermemory
+ziel: /evermemory/planen/
 links: /gedenkseite/nachruf-verfassen/, /gedenkseite/kondolenzbuch-online/, /gedenkseite/private-gedenkseite/
 thema: QR-Code auf Trauerkarte
 status: published

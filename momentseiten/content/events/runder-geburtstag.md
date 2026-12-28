@@ -6,7 +6,7 @@ h1: Den runden Geburtstag persönlich feiern
 description: Ideen für den 40., 60. oder 80. Geburtstag: Fragen für Gäste, Fotoaufgaben nach Lebensjahrzehnten, ein Ablauf für den Nachmittag und Tipps für Ältere.
 antwort: Macht die Lebensgeschichte zum Programm: Jeder Tisch übernimmt ein Jahrzehnt und sammelt dazu ein Bild, eine Anekdote und ein Lied. Das ersetzt drei Reden und bezieht auch Gäste ein, die sich nicht kennen.
 cta: Geburtstagsseite entwerfen
-ziel: /gestalten/eventvault
+ziel: /eventvault/planen/
 links: /hochzeit/spiele/fotoaufgaben-ideen/, /hochzeit/fotos/live-diashow/, /gedenkseite/lebensgeschichte-schreiben/
 thema: Runder Geburtstag
 status: published

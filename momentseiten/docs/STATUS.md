@@ -10,7 +10,11 @@ Stand 28. Dezember 2026. Alles läuft lokal. Es gab keine Veröffentlichung, kei
 
 ## Fertig und geprüft
 
-- [x] Startseite mit zwei Bereichen, zwei Marken, 12 Vorlagen für Hochzeit, Feier, Mensch und Tier
+- [x] Startseite nur mit zwei Bildhälften, ohne Scrollen. Beim Darüberfahren wächst eine Hälfte auf 73 %, die andere wird dunkel
+- [x] Ausführliche Bereichsseiten: jede Funktion mit Symbol, Erklärung und Beispiel, Zeitplan, Begriffe, Fragen, Kontakt und Rückruf (`resources/texte/`, `config/planer.php`)
+- [x] Geführter Planer im Fenster, sieben Schritte, für beide Bereiche. Mündet in Baukasten, Designanfrage oder Beratung und nennt das kleinste passende Paket
+- [x] Verwaltung „Anfragen“: alle Eingänge mit Farben, Bildern und Funktionen, Designanfragen eigens gekennzeichnet, Status und Notiz
+- [x] Zwei Bereiche, zwei Marken, 12 Vorlagen für Hochzeit, Feier, Mensch und Tier
 - [x] Editor ohne Konto, 14 Tage Entwurf, Übernahme ins Konto, Fassungen, Vorschau, Freigabe
 - [x] Gestaltungsservice: Briefing, Bilder, Bestellung, Zuweisung, Rückfragen, Fassungen, Kommentare je Abschnitt, Freigabe
 - [x] Partyspiel einzeln kaufbar: Tischcodes, Teams, Aufgaben, Missionen, Joker, Punkte, Moderation, Rangliste, Urkunden, Bingo, Quiz, Abstimmung, Leinwand
@@ -19,7 +23,7 @@ Stand 28. Dezember 2026. Alles läuft lokal. Es gab keine Veröffentlichung, kei
 - [x] Versionierte Preise, Anrechnung, Preisdeckel, Gutscheine, Verlängerung, Erstattung, Rechnungen und Korrekturen als PDF
 - [x] Partnerportal ohne Kundendetails, Provisionsjournal, Auszahlungsliste, Infoblatt
 - [x] Verwaltung mit Pflicht zum zweiten Faktor, Gewinnrechner, Kennzahlen, Suchdatenimport
-- [x] 50 Ratgeber- und Partnerseiten (7 davon Übersichten), 14 davon weitergehende Seiten zu Gedenken und Grab, 4 Gratiswerkzeuge
+- [x] 51 Ratgeber- und Partnerseiten (7 davon Übersichten), 14 davon weitergehende Seiten zu Gedenken und Grab, 4 Gratiswerkzeuge
 - [x] Widerruf ohne Konto in zwei Schritten
 - [x] Verschlüsselte Sicherung, Restore-Test, Löschjournal, Veröffentlichung mit Rückfall
 
@@ -27,11 +31,11 @@ Stand 28. Dezember 2026. Alles läuft lokal. Es gab keine Veröffentlichung, kei
 
 | Prüfung | Ergebnis |
 |---|---|
-| Regel- und Integrationstests | 71 von 71 bestanden, 694 Prüfungen |
+| Regel- und Integrationstests | 78 von 78 bestanden, 844 Prüfungen |
 | Typprüfung PHP (Larastan Stufe 5), Lint (Pint) | ohne Fehler |
-| Browserlauf Hochzeit (fünfmal in Folge), Browserlauf Gedenkseite | bestanden |
-| Zugänglichkeit: 32 Seiten in 5 Breiten mit axe, Überlauf, Tastaturfokus | keine Beanstandungen |
-| Crawl: 128 Adressen, 72 in Sitemaps | keine Beanstandungen, größte Textüberschneidung 36 % |
+| Browserläufe Hochzeit, Gedenkseite und Planer | bestanden |
+| Zugänglichkeit: 35 Seiten in 5 Breiten mit axe, Überlauf, Tastaturfokus | keine Beanstandungen |
+| Crawl: 147 Adressen, 73 in Sitemaps | keine Beanstandungen, größte Textüberschneidung 36 % |
 | Ladezeit im Labor, gedrosseltes Handyprofil, 10 Seiten | LCP 0,7 bis 1,4 s, CLS höchstens 0,001, Klickreaktion höchstens 72 ms |
 | Sicherung zurückspielen | Zahlen und alle Prüfsummen gleich, gelöschtes Projekt blieb gelöscht |
 | Fehlerhafte Version ausrollen | automatisch zurückgegangen |
@@ -65,6 +69,7 @@ Grenzen: Die Rechenleistung ist der Engpass, nicht die Datenbank. Mehr als 100 g
 
 ## Braucht dich
 
+- [ ] Telefonnummer für „Anrufen“ (`BETREIBER_TELEFON`). Solange sie fehlt, steht dort lokal ein gelber Hinweis, in Produktion nur die Rückrufbitte
 - [ ] Betreiberangaben und Steuerstatus
 - [ ] Rechtliche Prüfung, Liste in `RECHT-UND-DATENSCHUTZ.md`
 - [ ] Markenrecherche, Entscheidung über eine Anmeldung
@@ -72,7 +77,7 @@ Grenzen: Die Rechenleistung ist der Engpass, nicht die Datenbank. Mehr als 100 g
 - [ ] Server, SMTP und Sicherungsziel auswählen, AV-Verträge
 - [ ] Stripe-Testschlüssel, danach Liveschlüssel
 - [ ] Preise bestätigen, sie sind Testwerte aus dem Auftrag
-- [ ] Redaktionelle Abnahme der 50 Seiten, besonders Bildrechte und Genehmigung am Grab. Originalquellen waren nicht abrufbar
+- [ ] Redaktionelle Abnahme der 51 Seiten, besonders Bildrechte und Genehmigung am Grab. Originalquellen waren nicht abrufbar
 - [ ] Zugang zu Search Console, Bing und Keyword Planner
 - [ ] Lieferant für Plaketten: Material, Preis, Lieferzeit
 

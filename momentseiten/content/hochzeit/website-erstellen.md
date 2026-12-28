@@ -6,7 +6,7 @@ h1: Hochzeitswebsite erstellen
 description: Welche Inhalte auf eure Hochzeitshomepage gehören, in welcher Reihenfolge ihr sie anlegt und was es kostet. Mit Checkliste und Beispieltexten zum Anpassen.
 antwort: Ihr braucht sieben Angaben: Namen, Datum, Ort mit Anfahrt, Ablauf, Unterkünfte, Dresscode und eine Frist für die Rückmeldung. Damit steht eine brauchbare Seite an einem Abend. Mit EventVault kostet sie einmalig ab {preis:ev-basic}, der Entwurf ist kostenlos.
 cta: Eure Seite entwerfen
-ziel: /gestalten/eventvault
+ziel: /eventvault/planen/
 links: /hochzeit/rueckmeldung-online/, /hochzeit/faq-gaeste/, /hochzeit/qr-code-einladung/
 thema: Hochzeitswebsite erstellen
 status: published

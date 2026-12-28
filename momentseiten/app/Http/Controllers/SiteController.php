@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Redirect;
 use App\Models\Report;
+use App\Support\Platzhalter;
 use App\Support\Pricing;
 use App\Support\Seo;
 use App\Support\Track;
@@ -35,7 +36,11 @@ class SiteController extends Controller
             ? new Seo('EventVault – Hochzeitswebsite, Gästefotos und Partyspiel', 'Einladung, Rückmeldungen, Fotoaufgaben und Album auf einer Seite. Gäste scannen den QR-Code am Tisch und machen ohne App mit. Einmalig ab 39,99 Euro.', '/eventvault/', $brand)
             : new Seo('EverMemory – digitale Gedenkseite mit QR-Code', 'Lebensgeschichte, Bilder und Stimmen an einem ruhigen, werbefreien Ort. Privat voreingestellt, mit Export und klaren Laufzeiten. Einmalig ab 39,99 Euro.', '/evermemory/', $brand);
 
-        return view("seiten.$brand", compact('brand', 'seo'));
+        // Texte liegen getrennt vom Aufbau; beide Bereiche nutzen dieselbe Seite
+        $t = require resource_path("texte/$brand.php");
+        array_walk_recursive($t, fn (&$x) => $x = Platzhalter::fill($x));
+
+        return view('seiten.bereich', compact('brand', 'seo', 't') + ['ev' => $brand === 'eventvault']);
     }
 
     public function page(Request $r, string $page, string $brand)
@@ -87,6 +92,11 @@ class SiteController extends Controller
     public function sendContact(Request $r)
     {
         $d = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:190', 'art' => 'required|in:frage,bestellung,loeschanfrage,rechte,partner', 'nachricht' => 'required|string|max:5000', 'website' => 'nullable|max:0']);
+        if ($d['art'] === 'frage') {
+            PlanerController::question($d);
+
+            return back()->with('ok', 'Danke, Ihre Nachricht ist angekommen.');
+        }
         Report::create(['kind' => $d['art'], 'name' => $d['name'], 'email' => $d['email'], 'message' => $d['nachricht']]);
 
         return back()->with('ok', 'Danke, Ihre Nachricht ist angekommen.');
