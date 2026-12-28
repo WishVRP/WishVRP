@@ -24,6 +24,8 @@ class UserResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Konten';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|\UnitEnum|null $navigationGroup = 'System';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';

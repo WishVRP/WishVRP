@@ -25,7 +25,7 @@ class Kennzahlen extends Page
     public int $tage = 30;
 
     #[Url]
-    public bool $test = false;
+    public string $test = '0';
 
-    protected function getViewData(): array { return Auswertung::fuer(in_array($this->tage, [7, 30, 90, 365], true) ? $this->tage : 30, $this->test); }
+    protected function getViewData(): array { return Auswertung::fuer(in_array($this->tage, [7, 30, 90, 365], true) ? $this->tage : 30, $this->test === '1'); }
 }

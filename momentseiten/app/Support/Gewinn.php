@@ -55,12 +55,15 @@ class Gewinn
         $menge = ['ev-service' => 6, 'ev-deluxe' => 4, 'ev-premium' => 3, 'partyspiel' => 6, 'em-service' => 3, 'em-plus' => 2];
         foreach (Pricing::products()->filter(fn ($p) => $p['preis'] !== null && in_array($p['typ'], ['paket', 'service', 'spiel', 'anfrage'], true)) as $key => $p) {
             $service = isset($k['servicestunden'][$key]);
-            $mix[$key] = ['name' => config("marke.bereiche.{$p['bereich']}.name").': '.$p['name'], 'preis' => $p['preis'] / 100, 'anzahl' => $menge[$key] ?? 0, 'partner' => $service ? 30 : 10, 'erstattung' => 3, 'stunden' => $k['servicestunden'][$key] ?? 0.25,
+            $mix[$key] = ['name' => str_contains($p['name'], $b = config("marke.bereiche.{$p['bereich']}.name")) ? $p['name'] : "$b: {$p['name']}", 'preis' => $p['preis'] / 100, 'anzahl' => $menge[$key] ?? 0, 'partner' => $service ? 30 : 10, 'erstattung' => 3, 'stunden' => $k['servicestunden'][$key] ?? 0.25,
                 'herstellung' => 0, 'versand' => 0, 'speicher_gb' => round(($p['limits']['speicher_mb'] ?? 0) / 1024, 1), 'monate' => $p['monate'] ?? round(($p['tage'] ?? 0) / 30, 1), 'akquise' => $service ? 15 : 5];
         }
 
-        return ['mix' => $mix, 'annahmen' => ['ust' => config('marke.betreiber.steuerstatus') === 'kleinunternehmer' ? 0 : Pricing::current()['ust_satz'], 'gebuehr_prozent' => $k['zahlung_prozent'], 'gebuehr_fix' => $k['zahlung_fix'] / 100, 'provision' => $k['provision_prozent'],
-            'speicher_cent' => $k['speicher_cent_gb_monat'], 'speicher_nutzung' => 40, 'stundenlohn' => 35, 'fixkosten' => 150]];
+        $komma = fn ($v) => is_float($v) ? str_replace('.', ',', (string) $v) : $v;
+        $mix = array_map(fn ($m) => ['name' => $m['name']] + array_map($komma, $m), $mix);
+
+        return ['mix' => $mix, 'annahmen' => array_map($komma, ['ust' => config('marke.betreiber.steuerstatus') === 'kleinunternehmer' ? 0 : Pricing::current()['ust_satz'], 'gebuehr_prozent' => $k['zahlung_prozent'], 'gebuehr_fix' => $k['zahlung_fix'] / 100, 'provision' => $k['provision_prozent'],
+            'speicher_cent' => $k['speicher_cent_gb_monat'], 'speicher_nutzung' => 40, 'stundenlohn' => 35, 'fixkosten' => 150])];
     }
 
     /** Eingaben in Euro → Rechnung in Cent. */

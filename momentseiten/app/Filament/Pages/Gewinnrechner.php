@@ -19,6 +19,8 @@ class Gewinnrechner extends Page
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calculator';
 
+    protected static ?string $navigationLabel = 'Gewinnrechner';
+
     protected static ?int $navigationSort = 2;
 
     public array $mix = [];

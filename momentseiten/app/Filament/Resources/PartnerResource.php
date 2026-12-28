@@ -28,6 +28,8 @@ class PartnerResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Partner';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Partner';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';

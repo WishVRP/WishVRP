@@ -27,6 +27,8 @@ class ServiceOrderResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Gestaltungsaufträge';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Aufträge';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-paint-brush';

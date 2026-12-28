@@ -23,6 +23,8 @@ class ReportResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Support und Meldungen';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Aufträge';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-lifebuoy';

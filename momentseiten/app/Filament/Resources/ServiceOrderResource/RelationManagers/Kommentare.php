@@ -20,7 +20,7 @@ class Kommentare extends RelationManager
     {
         $titel = fn (ServiceComment $c) => $c->section_id === 'cover' ? 'Titelbild' : (collect($this->getOwnerRecord()->project->content['sections'])->firstWhere('id', $c->section_id)['title'] ?? null);
 
-        return $table->defaultSort('id', 'desc')->columns([
+        return $table->emptyStateHeading('Noch keine Kommentare')->defaultSort('id', 'desc')->columns([
             TextColumn::make('created_at')->label('Zeit')->dateTime('d.m.Y H:i'), TextColumn::make('user.name')->label('Von'), TextColumn::make('abschnitt')->label('Betrifft')->state($titel)->placeholder('Ganze Seite'),
             TextColumn::make('body')->label('Text')->wrap(), TextColumn::make('internal')->label('')->badge()->formatStateUsing(fn ($state) => $state ? 'intern' : 'sichtbar')->color(fn ($state) => $state ? 'warning' : 'gray'), TextColumn::make('resolved_at')->label('Erledigt')->date('d.m.Y')->placeholder('offen'),
         ])->headerActions([Action::make('schreiben')->label('Kommentar schreiben')->schema([Textarea::make('body')->label('Text')->required()->maxLength(4000), Toggle::make('internal')->label('Nur intern sichtbar')])

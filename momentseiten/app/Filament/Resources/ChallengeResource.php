@@ -28,6 +28,8 @@ class ChallengeResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Aufgabenbibliothek';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Angebot';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';

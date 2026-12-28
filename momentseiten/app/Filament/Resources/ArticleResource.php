@@ -30,6 +30,8 @@ class ArticleResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Redaktion';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Inhalte';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';

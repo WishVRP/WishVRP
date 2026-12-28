@@ -23,6 +23,8 @@ class RedirectResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Weiterleitungen';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Inhalte';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-right';
