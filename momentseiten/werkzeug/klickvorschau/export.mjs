@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto'; import { execFileSync } from 'node:chi
 import { mkdirSync, writeFileSync, copyFileSync, rmSync, readFileSync } from 'node:fs';
 import { anmelden, geraet, browser, BASIS } from '../../tests/e2e/hilfe.mjs';
 const ZIEL = process.argv[2], hier = new URL('.', import.meta.url).pathname; rmSync(ZIEL, { recursive: true, force: true }); mkdirSync(ZIEL + '/a', { recursive: true });
-const HOCH = 'gedygonit6k9tzyofnml1n', PARTY = 'c8xtwpk0uwkeidvboe7qye', GED = 'epzv24px4dmyulb5s3ugnm';
+const IDS = JSON.parse(execFileSync('php', ['artisan', 'tinker', '--execute', "echo json_encode(App\\Models\\Project::where('is_demo',true)->pluck('public_id','slug'));"]).toString().trim()), HOCH = IDS['demo-hochzeit'], PARTY = IDS['demo-partyspiel'], GED = IDS['demo-gedenkseite'];
 const seiten = new Map(), alias = {}, flow = {}; // Datei → { html, alias }
 const sauber = (p) => p.replace(/^https?:\/\/localhost:\d+/, '').replace(/[?#].*$/, '').replace(/(.)\/$/, '$1') || '/';
 const datei = (p) => { p = sauber(p); return p === '/' ? 'start.html' : p.slice(1).replace(/[^a-zA-Z0-9]+/g, '-') + '.html'; };
@@ -111,8 +111,8 @@ const inJson = (t) => t.replace(/"(https?:\\?\/\\?\/localhost:\d+)?((?:\\?\/)(?:
 for (const [n, { html, a }] of seiten) {
     let h = html.replace(/\s(nonce|integrity|crossorigin)(="[^"]*")?(?=[\s>/])/g, '').replace(/<link[^>]+(rel="(canonical|modulepreload|preload|manifest|alternate|icon|apple-touch-icon)"|webmanifest)[^>]*>/g, '').replace(/<script type="application\/ld\+json">.*?<\/script>/gs, '').replace(/(name="(?:_token|csrf-token)"[^>]*(?:value|content)=")[^"]*/g, '$1vorschau').replace(/<meta property="og:[^>]+>|<meta name="twitter[^>]+>/g, '');
     const daten = h.match(/<script[^>]*id="editor-daten"[^>]*>(.*?)<\/script>/s);
-    h = h.replace(/<(\w+)\b([^>]*)>/g, (tag, name) => tag.replace(/\s(href|src|srcset|action|poster|data-daten|data-rangliste|data-aufgabe)="([^"]*)"/g, (x, at, v) => {
-        if (at === 'srcset') return ` srcset="${v.split(', ').map((t) => { const [u, w] = t.trim().split(' '); return `${bild(u)} ${w ?? ''}`; }).join(', ')}"`; if (at === 'action') return ` action="${sauber(v)}"`; if (at.startsWith('data-')) return ` ${at}="wand.json"`;
+    h = h.replace(/<(\w+)\b([^>]*)>/g, (tag, name) => tag.replace(/\s(href|src|srcset|action|poster|data-bild|data-seite|data-daten|data-rangliste|data-aufgabe)="([^"]*)"/g, (x, at, v) => {
+        if (at === 'srcset') return ` srcset="${v.split(', ').map((t) => { const [u, w] = t.trim().split(' '); return `${bild(u)} ${w ?? ''}`; }).join(', ')}"`; if (at === 'action') return ` action="${sauber(v)}"`; if (at === 'data-seite') return ` data-seite="seite.html#${datei(v).slice(0, -5)}"`; if (at === 'data-bild') return ` data-bild="${bild(v)}"`; if (at.startsWith('data-')) return ` ${at}="wand.json"`;
         const z = ziel(v, a, name === 'a' && at === 'href' ? 'href-a' : at); return z === null ? x : ` ${at}="${z}"`; }));
     if (daten) { const j = JSON.parse(daten[1]); j.url = '/editor-vorschau'; j.medien = '/medien.json'; j.token = 'vorschau'; j.upload = '/kein-upload'; h = h.replace(/(<script[^>]*id="editor-daten"[^>]*>).*?(<\/script>)/s, (_, x, y) => x + inJson(js(j)) + y); }
     if (n === 'anmelden.html') h = h.replace(/(<input[^>]*name="email")/, '$1 value="lena@example.test"').replace(/(<input[^>]*name="password")/, '$1 value="klickvorschau"');

@@ -24,7 +24,7 @@
         <form method="post" action="{{ $project->siteUrl('aufgabe/'.$aufgabe->id.'/einreichen') }}" class="aufnahme" data-einreichung="{{ $project->siteUrl('upload') }}">@csrf
             <input type="hidden" name="schluessel" value="{{ (string) Str::uuid() }}"><input type="hidden" name="medium">
             @if ($mediumnoetig)
-            <div class="dateiknopf"><span data-dateitext>{{ $ch->medium === 'video' ? 'Video aufnehmen oder auswählen' : 'Foto aufnehmen oder auswählen' }}</span><input type="file" accept="{{ $ch->medium === 'video' ? 'video/*' : 'image/*,video/*' }}" aria-label="Datei auswählen" data-datei></div>
+            <div class="dateiknopf"><x-symbol :name="$ch->medium === 'video' ? 'video-camera' : 'camera'" /><span data-dateitext>{{ $ch->medium === 'video' ? 'Video aufnehmen oder auswählen' : 'Foto aufnehmen oder auswählen' }}</span><input type="file" accept="{{ $ch->medium === 'video' ? 'video/*' : 'image/*,video/*' }}" aria-label="Datei auswählen" data-datei></div>
             <div class="vorschaubilder" data-vorschau></div>
             <fieldset class="feld"><legend>Wer darf das Bild sehen?</legend>
                 <label class="wahl"><input type="radio" name="freigabe" value="1"><span>Alle Gäste, auch auf der Fotowand und in der Galerie</span></label>
@@ -38,14 +38,14 @@
         </form>
         <form method="post" action="{{ $project->siteUrl('aufgabe/'.$aufgabe->id.'/ueberspringen') }}">@csrf<button class="textlink">{{ $ch->secret ? 'Diese Mission lieber nicht' : 'Joker einsetzen und andere Aufgabe ziehen ('.max(0, $g['jokers'] - $guest->jokers_used).' übrig)' }}</button></form>
     @else
-        <form method="post" action="{{ $project->siteUrl('aufgabe') }}" class="kasten">@csrf<p>Bereit für eine Aufgabe?</p><p class="taten"><button class="knopf" name="art" value="">Aufgabe ziehen</button><button class="knopf leise" name="art" value="ohne">Lieber ohne Kamera</button></p></form>
+        <form method="post" action="{{ $project->siteUrl('aufgabe') }}" class="kasten ziehen">@csrf<x-symbol name="sparkles" /><h2>Bereit für eine Aufgabe?</h2><p>Ihr zieht eine Karte. Wenn sie euch nicht gefällt, nehmt ihr einen Joker.</p><p class="taten"><button class="knopf" name="art" value="">Aufgabe ziehen</button><button class="knopf leise" name="art" value="ohne">Lieber ohne Kamera</button></p></form>
     @endif
     </div>
     @if ($verlauf->isNotEmpty())<section class="kasten"><h2>Eure Aufgaben @if ($g['mode'] !== 'frei')<span>· {{ $punkte }} Punkte</span>@endif</h2><ul class="verlauf">@foreach ($verlauf as $s)<li><b>{{ $s->challenge->title }}</b><span>{{ ['pending' => 'wird geprüft', 'approved' => 'freigegeben', 'rejected' => 'nicht angenommen', 'revoked' => 'zurückgenommen'][$s->status] }}</span></li>@endforeach</ul></section>@endif
     @endif
     @if ($project->hasFeature('gastuploads'))
     <section class="kasten"><h2>Eigene Bilder teilen</h2><form class="aufnahme" data-mehrfach="{{ $project->siteUrl('upload') }}">@csrf
-        <div class="dateiknopf"><span data-dateitext>Fotos und Videos auswählen</span><input type="file" multiple accept="image/*,video/*" aria-label="Fotos und Videos auswählen" data-datei></div>
+        <div class="dateiknopf"><x-symbol name="photo" /><span data-dateitext>Fotos und Videos auswählen</span><input type="file" multiple accept="image/*,video/*" aria-label="Fotos und Videos auswählen" data-datei></div>
         <label class="wahl"><input type="checkbox" name="freigabe" value="1"><span>Alle Gäste dürfen die Bilder nach der Freigabe sehen</span></label>
         <progress max="100" value="0" hidden aria-label="Fortschritt"></progress><p data-status role="status"></p><button class="knopf leise">Hochladen</button></form></section>
     @endif

@@ -16,7 +16,7 @@ use App\Support\Sections;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-/** Drei öffentliche Demoseiten. Alle Personen und Orte sind erfunden, alle Bilder selbst erzeugte Illustrationen. */
+/** Acht öffentliche Demoseiten. Alle Personen, Firmen und Orte sind erfunden. Bilder: eigene Illustrationen und Ausschnitte aus den Fotos im Bildregister. */
 class DemoSeeder extends Seeder
 {
     private array $m = [];
@@ -29,6 +29,11 @@ class DemoSeeder extends Seeder
         $this->hochzeit();
         $this->partyspiel();
         $this->gedenkseite();
+        $this->gartenhochzeit();
+        $this->kindergeburtstag();
+        $this->firmenfest();
+        $this->grossvater();
+        $this->haustier();
     }
 
     private function project(string $slug, string $brand, string $kind, string $occasion, string $template, string $title, string $product, ?string $owner): Project
@@ -68,10 +73,14 @@ class DemoSeeder extends Seeder
         $tag = now()->addMonths(7)->startOfMonth()->next('Saturday')->setTime(14, 0);
         $p->update(['event_date' => $tag]);
         $this->bild($p, 'huegel', 'Illustration einer Hügellandschaft mit Zypressen im Abendlicht');
+        $this->bild($p, 'paar', 'Lachendes Brautpaar in einem Garten bei Sonnenuntergang');
+        $this->bild($p, 'strauss', 'Brautstrauß in Koralle, Pfirsich und Rosé');
+        $this->bild($p, 'lichter', 'Lichterkette vor einem alten Haus mit rosa Blüten');
+        $this->bild($p, 'blumen', 'Rosa Blüten im Abendlicht');
         $this->bild($p, 'garten', 'Illustration eines Gartens mit Lichterkette und Tischen');
         $this->bild($p, 'tafel', 'Illustration einer langen, gedeckten Tafel');
         $this->bild($p, 'blueten', 'Illustration mit Zweigen und Blüten');
-        $this->publish($p, ['unterzeile' => 'Wir heiraten und möchten euch dabeihaben', 'datum' => $tag->translatedFormat('j. F Y'), 'ort' => 'Gut Birkenhof, Musterau', 'bild' => $this->m['huegel']], [
+        $this->publish($p, ['unterzeile' => 'Wir heiraten und möchten euch dabeihaben', 'datum' => $tag->translatedFormat('j. F Y'), 'ort' => 'Gut Birkenhof, Musterau', 'bild' => $this->m['paar']], [
             ['text', 'Wie es dazu kam', ['text' => "Angefangen hat es mit einem Regenschirm, der für zwei Leute zu klein war, und einem Bus, der nicht kam. Sieben Jahre, drei Umzüge und einen eigensinnigen Kater später sagen wir Ja.\n\nWir wünschen uns ein Fest mit langen Tischen, gutem Essen und möglichst wenig Programm. Tanzen dürft ihr trotzdem.", 'bild' => $this->m['garten']]],
             ['countdown', 'Bis zum Ja sind es noch', ['datum' => $tag->format('Y-m-d\TH:i')]],
             ['ablauf', 'Der Tag', ['tage' => array_map(fn ($r) => ['tag' => 'Samstag', 'zeit' => $r[0], 'titel' => $r[1], 'ort' => $r[2]], [['13:30', 'Ankommen bei Limonade', 'Hof'], ['14:00', 'Freie Trauung', 'Unter der Linde'], ['15:00', 'Sekt, Kuchen, Umarmungen', 'Garten'], ['18:30', 'Abendessen', 'Scheune'], ['21:00', 'Musik und Tanz', 'Scheune'], ['00:00', 'Mitternachtssuppe', 'Küche']])]],
@@ -80,18 +89,18 @@ class DemoSeeder extends Seeder
             ['dresscode', 'Was ziehen wir an?', ['text' => 'Sommerlich und bequem. Der Hof ist gekiest, Pfennigabsätze haben es dort schwer.', 'farben' => [['farbe' => '#C46A3F'], ['farbe' => '#E3B98A'], ['farbe' => '#7C8B62'], ['farbe' => '#F1E2CB']]]],
             ['rueckmeldung', 'Seid ihr dabei?', ['text' => 'Zum Ausprobieren: Mit dem Code DEMO1234 könnt ihr hier für Familie Berger antworten.', 'frist' => $tag->copy()->subWeeks(8)->format('Y-m-d')]],
             ['mitmachen', 'Fotografiert mit', ['text' => 'Zieht eine Aufgabe, nehmt ein Bild auf und sammelt Punkte für euren Tisch.']],
-            ['galerie', 'Vorfreude', ['bilder' => [$this->m['tafel'], $this->m['blueten'], $this->m['garten']], 'gast' => true]],
+            ['galerie', 'Vorfreude', ['bilder' => [$this->m['strauss'], $this->m['lichter'], $this->m['blumen']], 'gast' => true]],
             ['gaestebuch', 'Gästebuch', ['text' => 'Schreibt uns, was ihr uns wünscht.']],
             ['faq', 'Gut zu wissen', ['fragen' => [['frage' => 'Dürfen Kinder mitkommen?', 'antwort' => 'Unbedingt. Es gibt eine Spielecke, und ab 20 Uhr passt jemand im Haupthaus auf.'], ['frage' => 'Darf während der Trauung fotografiert werden?', 'antwort' => 'Bitte lasst die Handys bis nach dem Kuss in der Tasche. Danach freuen wir uns über jedes Bild.'], ['frage' => 'Wer hilft bei Überraschungen?', 'antwort' => 'Miriam und Tom kennen den Zeitplan und verraten uns nichts.']]]],
         ]);
         $teil = [$p->eventParts()->create(['name' => 'Trauung', 'starts_at' => $tag]), $p->eventParts()->create(['name' => 'Abendessen', 'starts_at' => $tag->copy()->setTime(18, 30), 'asks_meal' => true, 'meals' => ['Fisch', 'Vegetarisch', 'Kindermenü']])];
-        foreach ([['Familie Berger', 'DEMO1234', ['Anna Berger', 'Paul Berger', 'Mia Berger']], ['Miriam & Tom', 'DEMO5678', ['Miriam Falk', 'Tom Riedel']], ['Oma Hilde', 'DEMO9012', ['Hildegard Brandt']]] as $i => [$n, $code, $leute]) {
+        foreach ([['Familie Berger', 'DEMO1234', ['Anna Berger', 'Paul Berger', 'Mia Berger']], ['Miriam & Tom', 'DEMO5678', ['Miriam Falk', 'Tom Riedel']], ['Oma Hilde', 'DEMO9012', ['Hildegard Brandt']], ['Familie Yılmaz', 'DEMO3344', ['Ayşe Yılmaz', 'Deniz Yılmaz', 'Can Yılmaz']], ['Ben & Sophie', 'DEMO4455', ['Ben Krüger', 'Sophie Lang']], ['Tante Renate', 'DEMO5566', ['Renate Vogt', 'Klaus Vogt']], ['Die Handballer', 'DEMO6677', ['Nico Brehm', 'Jan Peters', 'Lukas Wolf']], ['Nachbarn', 'DEMO7788', ['Elke Sander', 'Uwe Sander']]] as $i => [$n, $code, $leute]) {
             $h = $p->households()->create(['name' => $n, 'code_hash' => hash('sha256', $code), 'code_enc' => $code, 'max_guests' => count($leute)]);
             foreach ($leute as $l) {
                 $a = $h->attendees()->create(['project_id' => $p->id, 'name' => $l]);
                 if ($i) {
                     $a->rsvps()->create(['event_part_id' => $teil[0]->id, 'attending' => true]);
-                    $a->rsvps()->create(['event_part_id' => $teil[1]->id, 'attending' => true, 'meal' => 'Vegetarisch']);
+                    $a->rsvps()->create(['event_part_id' => $teil[1]->id, 'attending' => true, 'meal' => $a->id % 3 ? 'Vegetarisch' : 'Fisch']);
                     $h->update(['responded_at' => now()->subDays(3)]);
                 }
             }
@@ -99,6 +108,7 @@ class DemoSeeder extends Seeder
         foreach (['Ahorn', 'Birke', 'Eiche'] as $i => $n) {
             $t = $p->tables()->create(['name' => $n, 'seats' => 8, 'position' => $i]);
             $p->teams()->create(['name' => "Team $n", 'table_id' => $t->id]);
+            $p->attendees()->whereNull('table_id')->whereHas('rsvps')->orderBy('id')->take([5, 4, 3][$i])->get()->each->update(['table_id' => $t->id]);
             Qr::create($p, 'play', $t);
         }
         $p->putSettings(['game' => ['mode' => 'teams', 'team_by' => 'eigen', 'jokers' => 3]]);
@@ -106,6 +116,8 @@ class DemoSeeder extends Seeder
         foreach ([['Miriam', 'Auf den kaputten Regenschirm. Ohne ihn stünden wir heute nicht hier.'], ['Oma Hilde', 'Werdet miteinander alt und bleibt dabei albern.']] as [$n, $t]) {
             $p->entries()->create(['kind' => 'guestbook', 'name' => $n, 'text' => $t, 'moderation' => 'approved']);
         }
+        $p->entries()->create(['kind' => 'guestbook', 'name' => 'Nico', 'text' => 'Wir üben den Handstand noch. Bis Juli steht er.']);
+        $p->entries()->create(['kind' => 'guestbook', 'name' => 'Tante Renate', 'text' => 'Ich bringe den Käsekuchen mit, ob ihr wollt oder nicht.']);
         foreach ([['quiz', 'Wer von beiden hat zuerst „Ich liebe dich“ gesagt?', ['Lena', 'Jonas', 'Beide gleichzeitig', 'Der Kater'], 1], ['poll', 'Welches Lied darf nicht fehlen?', ['Etwas zum Mitsingen', 'Etwas zum Schmusen', 'Etwas aus den Neunzigern'], null], ['award', 'Welches Bild soll einen Rahmen bekommen?', [], null]] as $i => [$k, $q, $o, $r]) {
             $p->questions()->create(['kind' => $k, 'text' => $q, 'options' => $o, 'correct' => $r, 'state' => 'open', 'position' => $i]);
         }
@@ -125,11 +137,11 @@ class DemoSeeder extends Seeder
             $g = Access::createGuest($p, $alias, $teams[$t]->id ?? null);
             foreach ([0, 1] as $n) {
                 $c = $foto[$i * 2 + $n];
-                $motiv = ['tanz', 'fest', 'tafel', 'garten', 'blueten', 'huegel', 'tanz', 'fest'][$i * 2 + $n];
+                $motiv = ($p->occasion === 'hochzeit' ? ['strauss', 'fest', 'lichter', 'garten', 'blumen', 'huegel', 'abendsonne', 'fest'] : ['tanz', 'fest', 'tafel', 'garten', 'blueten', 'huegel', 'tanz', 'fest'])[$i * 2 + $n];
                 if ($i > 1 && $n) {
                     continue;
                 }
-                $this->bild($p, $motiv, 'Beispielbild einer Einsendung (Illustration)', $g->id);
+                $this->bild($p, $motiv, 'Beispielbild einer Einsendung', $g->id);
                 $a = $g->assignments()->create(['challenge_id' => $c->id]);
                 $s = Game::submit($p, $g, $a, "demo-$i-$n", $p->media()->where('public_id', $this->m[$motiv])->first(), null);
                 Game::moderate($s, 'approved');
@@ -174,5 +186,105 @@ class DemoSeeder extends Seeder
         foreach ([['family', 'Johanna', 'Wenn ich krank war, las sie mir das Ende zuerst vor, damit ich mich nicht sorgen musste.'], ['condolence', 'Familie Kern, Hinterhaus', 'Sie hat unserem Sohn das Lesen beigebracht, zwischen Mülltonnen und Fahrrädern. Danke dafür.'], ['condolence', 'Eine frühere Kollegin', 'Ihr Regal steht noch genau so.'], ['candle', 'Clara', null], ['candle', 'Emil', null], ['candle', 'R. K.', null]] as [$k, $n, $t]) {
             $p->entries()->create(['kind' => $k, 'name' => $n, 'text' => $t, 'moderation' => 'approved']);
         }
+    }
+
+    private function farben(Project $p, string $papier, string $tinte, string $akzent): void
+    {
+        $d = $p->content;
+        $d['theme'] = ['papier' => $papier, 'tinte' => $tinte, 'akzent' => $akzent] + $d['theme'];
+        $p->update(['content' => $d]);
+    }
+
+    private function programm(string $tag, array $punkte): array
+    {
+        return ['tage' => array_map(fn ($r) => ['tag' => $tag, 'zeit' => $r[0], 'titel' => $r[1], 'ort' => $r[2]], $punkte)];
+    }
+
+    private function gartenhochzeit(): void
+    {
+        $p = $this->project('demo-gartenhochzeit', 'eventvault', 'site', 'hochzeit', 'klassik', 'Mira & Ole', 'ev-deluxe', 'lena');
+        $tag = now()->addMonths(9)->startOfMonth()->next('Friday')->setTime(15, 0);
+        $p->update(['event_date' => $tag]);
+        $this->bild($p, 'lichter', 'Lichterkette vor einem alten Haus mit rosa Blüten');
+        $this->bild($p, 'strauss', 'Blumenstrauß in Koralle, Pfirsich und Rosé');
+        $this->bild($p, 'blumen', 'Rosa Blüten im Abendlicht');
+        $this->bild($p, 'abendsonne', 'Alter Baum im Gegenlicht der Abendsonne');
+        $this->publish($p, ['unterzeile' => 'Kommt, wir feiern im Garten', 'datum' => $tag->translatedFormat('j. F Y'), 'ort' => 'Alte Mühle, Musterbach', 'bild' => $this->m['strauss']], [
+            ['text', 'Aus einer Zugfahrt wurde ein Leben', ['text' => "Der Zug nach Leipzig hatte zwei Stunden Verspätung und nur noch zwei freie Plätze. Als wir ankamen, wussten wir vom anderen schon den zweiten Vornamen, das schlimmste Zeugnis und das Lieblingseis.\n\nJetzt wollen wir mit euch feiern, wo es nach Heu riecht und niemand auf die Uhr sieht.", 'bild' => $this->m['lichter']]],
+            ['ablauf', 'So läuft der Tag', $this->programm('Freitag', [['15:00', 'Trauung am Mühlbach', 'Wiese'], ['16:00', 'Kuchen und Kaffee', 'Garten'], ['19:00', 'Essen an der langen Tafel', 'Innenhof'], ['22:00', 'Tanz unter der Lichterkette', 'Innenhof']])],
+            ['galerie', 'Ein paar Bilder vorab', ['bilder' => [$this->m['blumen'], $this->m['abendsonne'], $this->m['strauss']], 'gast' => false]],
+            ['anreise', 'Der Weg zur Mühle', ['adresse' => "Alte Mühle\nMühlweg 3\nMusterbach", 'karte' => '', 'hinweis' => 'Vom Bahnhof holen wir euch ab. Schreibt uns einfach eure Ankunftszeit.']],
+            ['wunschliste', 'Wünsche', ['text' => 'Eure Zeit ist das größte Geschenk. Wer trotzdem etwas mitbringen möchte, findet hier Ideen.', 'wuensche' => [['titel' => 'Ein Obstbaum für unseren Garten', 'link' => ''], ['titel' => 'Euer Lieblingsrezept, von Hand geschrieben', 'link' => '']]]],
+            ['faq', 'Gut zu wissen', ['fragen' => [['frage' => 'Und wenn es regnet?', 'antwort' => 'Dann ziehen wir in die Scheune. Dort ist genug Platz für alle und einen Kamin gibt es auch.'], ['frage' => 'Welche Schuhe sind klug?', 'antwort' => 'Flache. Der Innenhof hat altes Pflaster.']]]],
+        ]);
+    }
+
+    private function kindergeburtstag(): void
+    {
+        $p = $this->project('demo-kindergeburtstag', 'eventvault', 'site', 'geburtstag', 'gartenfest', 'Emil wird 8', 'ev-premium', 'lena');
+        $tag = now()->addMonths(5)->startOfMonth()->next('Saturday')->setTime(14, 0);
+        $p->update(['event_date' => $tag]);
+        $this->farben($p, '#FFF6DC', '#23364D', '#B4442A');
+        $p->refresh();
+        $this->bild($p, 'garten', 'Illustration eines Gartens mit Lichterkette und Tischen');
+        $this->bild($p, 'huegel', 'Illustration einer Hügellandschaft');
+        $this->publish($p, ['unterzeile' => 'Große Schatzsuche mit Lagerfeuer', 'datum' => $tag->translatedFormat('j. F Y'), 'ort' => 'Bei uns im Garten', 'bild' => $this->m['garten']], [
+            ['text', 'Achtung, Schatzsucher!', ['text' => 'Käpt’n Emil hat eine Karte gefunden. Allein traut er sich nicht los, deshalb braucht er dich. Bring festes Schuhwerk und eine Taschenlampe mit. Den Rest verraten wir noch nicht.', 'bild' => $this->m['huegel']]],
+            ['countdown', 'Bis zur Schatzsuche sind es noch', ['datum' => $tag->format('Y-m-d\TH:i')]],
+            ['ablauf', 'Was passiert wann?', $this->programm('Samstag', [['14:00', 'Ankommen und Kuchen', 'Terrasse'], ['15:00', 'Schatzsuche', 'Garten und Wäldchen'], ['17:00', 'Stockbrot am Feuer', 'Feuerschale'], ['18:30', 'Abholen', 'Gartentor']])],
+            ['faq', 'Für die Eltern', ['fragen' => [['frage' => 'Was braucht mein Kind?', 'antwort' => 'Kleidung, die schmutzig werden darf, und eine Taschenlampe mit Namen.'], ['frage' => 'Unverträglichkeiten?', 'antwort' => 'Schreibt sie uns bitte vorher. Es gibt auch Kuchen ohne Nüsse.'], ['frage' => 'Werden Fotos gemacht?', 'antwort' => 'Ja, aber nur die eingeladenen Familien sehen sie. Wenn ihr das nicht möchtet, sagt kurz Bescheid.']]]],
+        ]);
+    }
+
+    private function firmenfest(): void
+    {
+        $p = $this->project('demo-firmenfest', 'eventvault', 'site', 'firmenfest', 'minimal', 'Sommerfest 2027', 'ev-deluxe', 'lena');
+        $tag = now()->addMonths(6)->startOfMonth()->next('Thursday')->setTime(16, 0);
+        $p->update(['event_date' => $tag]);
+        $this->farben($p, '#FFFFFF', '#14213D', '#1F5FA8');
+        $p->refresh();
+        $this->bild($p, 'fest', 'Illustration mit anstoßenden Gläsern vor warmen Lichtern');
+        $this->bild($p, 'tafel', 'Illustration einer gedeckten Tafel');
+        $this->publish($p, ['unterzeile' => 'Musterwerk lädt alle Teams ein', 'datum' => $tag->translatedFormat('j. F Y'), 'ort' => 'Hof 4, Musterstadt', 'bild' => $this->m['fest']], [
+            ['text', 'Ein Nachmittag ohne Tagesordnung', ['text' => "Kein Vortrag, keine Folien. Wir möchten Danke sagen und Zeit haben für Gespräche, zu denen im Alltag niemand kommt.\n\nBegleitpersonen und Kinder sind willkommen.", 'bild' => $this->m['tafel']]],
+            ['ablauf', 'Programm', $this->programm('Donnerstag', [['16:00', 'Ankommen', 'Hof'], ['16:30', 'Zwei Sätze zur Begrüßung', 'Hof'], ['17:00', 'Fotospiel in gemischten Teams', 'Überall'], ['18:30', 'Grill und vegetarisches Buffet', 'Halle'], ['20:00', 'Siegerehrung und Musik', 'Hof']])],
+            ['mitmachen', 'Fotospiel: Teams gegen Teams', ['text' => 'Die Teams werden ausgelost, damit sich auch Einkauf und Entwicklung kennenlernen. Mitmachen ist freiwillig.']],
+            ['anreise', 'Anreise', ['adresse' => "Hof 4\nWerkstraße 12\nMusterstadt", 'karte' => '', 'hinweis' => 'Das Parkhaus bleibt bis Mitternacht offen. Die letzte Bahn fährt um 23:40 Uhr.']],
+            ['faq', 'Fragen', ['fragen' => [['frage' => 'Gibt es alkoholfreie Getränke?', 'antwort' => 'Reichlich. Die Bar mixt den ganzen Abend auch ohne Alkohol.'], ['frage' => 'Wer sieht die Fotos?', 'antwort' => 'Nur wer den Link hat. Jedes Bild wird vorher freigegeben, und nach zwölf Wochen wird die Seite geschlossen.']]]],
+        ]);
+    }
+
+    private function grossvater(): void
+    {
+        $p = $this->project('demo-lebensweg', 'evermemory', 'site', 'mensch', 'zeitstrahl', 'Heinrich Muster', 'em-premium', 'familie');
+        $this->bild($p, 'abendsonne', 'Alter Baum im Gegenlicht der Abendsonne');
+        $this->bild($p, 'album', 'Illustration eines aufgeschlagenen Fotoalbums');
+        $this->bild($p, 'blumen', 'Rosa Blüten im Abendlicht');
+        $this->bild($p, 'flamme', 'Brennende Kerze in einem Glas');
+        $this->publish($p, ['unterzeile' => 'Tischler, Sonntagsbäcker, Opa', 'datum' => '1936 – 2024', 'ort' => '', 'bild' => $this->m['abendsonne']], [
+            ['leben', 'Was er hinterlässt', ['text' => "In fast jedem Haus der Straße steht etwas von ihm: ein Regal, eine Wiege, eine Tür, die endlich nicht mehr klemmt. Rechnungen schrieb er ungern, Skizzen auf Brottüten dafür umso lieber.\n\nSonntags roch die Werkstatt nach Hefe statt nach Leim. Dann gab es Kuchen, und wer vorbeikam, blieb.", 'bild' => $this->m['album']]],
+            ['zeitleiste', 'Sein Weg', ['stationen' => [['jahr' => '1936', 'titel' => 'Geboren in Musterdorf', 'text' => 'Als zweiter Sohn eines Stellmachers.', 'bild' => null], ['jahr' => '1951', 'titel' => 'Lehre', 'text' => 'Das Gesellenstück, ein Nähtisch, steht heute bei seiner Enkelin.', 'bild' => null], ['jahr' => '1960', 'titel' => 'Hochzeit mit Lotte', 'text' => 'Den Schrank für die gemeinsame Wohnung baute er in der Nacht davor fertig.', 'bild' => $this->m['blumen']], ['jahr' => '1968', 'titel' => 'Die eigene Werkstatt', 'text' => 'Zwei Hobelbänke, ein Radio und ein Hund.', 'bild' => null], ['jahr' => '2001', 'titel' => 'Ruhestand, angeblich', 'text' => 'Er reparierte weiter, nur ohne Rechnung.', 'bild' => null], ['jahr' => '2024', 'titel' => 'Abschied', 'text' => 'Wir haben ihm eine Brottüte mitgegeben und einen Bleistift.', 'bild' => $this->m['flamme']]]]],
+            ['zitat', '', ['text' => 'Holz verzeiht viel, wenn man ihm Zeit lässt.', 'quelle' => 'Heinrich']],
+            ['kondolenz', 'Kondolenzbuch', ['text' => 'Welches Möbelstück von ihm steht bei Ihnen? Wir freuen uns über jede Geschichte.']],
+            ['kerzen', 'Eine Kerze anzünden', ['text' => '']],
+        ]);
+        foreach ([['condolence', 'Familie Ahrens', 'Unsere Haustür schließt seit 1987 leise. Wir denken jedes Mal an ihn.'], ['condolence', 'Karin', 'Der Nähtisch hat inzwischen das vierte Kind groß werden sehen.'], ['candle', 'Lotte', null], ['candle', 'Paul', null]] as [$k, $n, $t]) {
+            $p->entries()->create(['kind' => $k, 'name' => $n, 'text' => $t, 'moderation' => 'approved']);
+        }
+    }
+
+    private function haustier(): void
+    {
+        $p = $this->project('demo-haustier', 'evermemory', 'site', 'tier', 'horizont', 'Balu', 'em-plus', 'familie');
+        $this->bild($p, 'horizont', 'Illustration eines weiten Horizonts mit Wald');
+        $this->bild($p, 'huegel', 'Illustration einer Hügellandschaft im Abendlicht');
+        $this->bild($p, 'abendsonne', 'Alter Baum im Gegenlicht der Abendsonne');
+        $this->publish($p, ['unterzeile' => 'Der beste Hund, der je einen Schuh gestohlen hat', 'datum' => '2011 – 2025', 'ort' => '', 'bild' => $this->m['horizont']], [
+            ['leben', 'Vierzehn Jahre an unserer Seite', ['text' => "Balu kam mit neun Wochen und einem viel zu großen Halsband. Am ersten Abend schlief er im linken Gummistiefel ein. Den Stiefel haben wir noch.\n\nEr mochte Regen, Kinderwagen und den Briefträger. Er mochte keine Luftballons und kein Badewasser.", 'bild' => $this->m['huegel']]],
+            ['galerie', 'Lieblingsorte', ['bilder' => [$this->m['abendsonne'], $this->m['horizont'], $this->m['huegel']], 'gast' => false]],
+            ['zitat', '', ['text' => 'Er hat nie gefragt, wann wir wiederkommen. Er hat einfach gewartet.', 'quelle' => 'Jule, 11 Jahre']],
+            ['kerzen', 'Eine Kerze für Balu', ['text' => '']],
+        ]);
+        $p->entries()->create(['kind' => 'candle', 'name' => 'Jule', 'moderation' => 'approved']);
     }
 }

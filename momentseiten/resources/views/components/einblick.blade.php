@@ -1,0 +1,2 @@
+@props(['name', 'text' => true, 'eilig' => false]) @php($e = App\Support\Einblick::bild($name))
+<figure {{ $attributes->class(['einblick', $e['rahmen']]) }}><button type="button" class="geraet" data-gross aria-label="{{ $e['titel'] }}: Bild vergrößern"><img src="{{ $e['datei'] }}" width="{{ $e['b'] }}" height="{{ $e['h'] }}" alt="{{ $e['alt'] }}" @if ($eilig) fetchpriority="high" @else loading="lazy" @endif></button>@if ($text)<figcaption>{{ is_string($text) ? $text : $e['titel'] }}</figcaption>@endif</figure>

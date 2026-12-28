@@ -1,0 +1,2 @@
+{{-- Rundgang: am Computer Schritte links, Bild rechts; auf dem Handy zum Wischen; ohne JavaScript als Reihe --}}
+<ol class="rundgang" data-rundgang>@foreach (config("einblicke.rundgang.$brand") as [$b, $n, $x])<li class="{{ $loop->first ? 'an' : '' }}"><x-einblick :name="$b" :text="false" /><h3><button type="button" data-schritt aria-pressed="{{ $loop->first ? 'true' : 'false' }}"><span>{{ $loop->iteration }}</span>{{ $n }}</button></h3><p>{{ $x }}</p></li>@endforeach</ol>

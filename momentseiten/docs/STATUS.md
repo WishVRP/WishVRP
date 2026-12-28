@@ -97,3 +97,11 @@ Grenzen: Die Rechenleistung ist der Engpass, nicht die Datenbank. Mehr als 100 g
 - [ ] Zweisprachige Einladungen ausbauen
 - [ ] 22 geplante Themen aus `research/redaktionsplan.md`
 - [ ] Externer Sicherheitstest vor größerer Werbung
+
+## Ausbau mit Beispielen und Einblicken
+
+- `/eventvault/beispiele/` und `/evermemory/beispiele/`: acht fertige Beispielseiten (fünf Feiern, drei Gedenkseiten), scrollbares Handy mit der echten Seite, Rundgang aus Sicht der Gäste, Blick in die Verwaltung.
+- Bereichsseiten: Beispielreihe, Rundgang, Kartenstapel mit echten Aufgaben, Namensprobe mit Übergabe an den Planer.
+- Unterseiten und Ratgeber zeigen passende Bildschirmfotos, Zuordnung in `config/einblicke.php`, Erzeugung mit `werkzeug/einblicke.mjs`.
+- Mitmach-Bereich der Gäste neu gestaltet: Symbolleiste, Karten, Rangliste mit Plätzen. Fehler behoben: Lange Musikwünsche liefen aus dem Bild.
+- Tests: `tests/Feature/BeispieleTest.php`, `tests/e2e/beispiele.mjs`.

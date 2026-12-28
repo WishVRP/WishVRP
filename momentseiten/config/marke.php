@@ -14,7 +14,7 @@ return [
             'name' => 'EventVault', 'untertitel' => 'Hochzeiten & Feiern', 'absender' => 'EventVault by Momentseiten',
             'pfad' => '/eventvault/', 'satz' => 'Euer Tag aus hundert Blickwinkeln.', 'aktion' => 'Feier gestalten',
             'demo' => '/s/demo-hochzeit', 'nav' => [
-                '/eventvault/funktionen/' => 'Funktionen', '/eventvault/designs/' => 'Designs', '/hochzeit/spiele/' => 'Partyspiel',
+                '/eventvault/beispiele/' => 'Beispiele', '/eventvault/funktionen/' => 'Funktionen', '/eventvault/designs/' => 'Designs', '/hochzeit/spiele/' => 'Partyspiel',
                 '/eventvault/preise/' => 'Preise', '/eventvault/ablauf/' => 'Ablauf', '/eventvault/hilfe/' => 'Hilfe',
             ],
         ],
@@ -22,7 +22,7 @@ return [
             'name' => 'EverMemory', 'untertitel' => 'Gedenkseiten & Erinnerungen', 'absender' => 'EverMemory by Momentseiten',
             'pfad' => '/evermemory/', 'satz' => 'Ein Ort für bleibende Erinnerungen.', 'aktion' => 'Gedenkseite gestalten',
             'demo' => '/s/demo-gedenkseite', 'nav' => [
-                '/evermemory/funktionen/' => 'Funktionen', '/evermemory/designs/' => 'Designs', '/qr-code-grabstein/' => 'QR-Code am Grab',
+                '/evermemory/beispiele/' => 'Beispiele', '/evermemory/funktionen/' => 'Funktionen', '/evermemory/designs/' => 'Designs', '/qr-code-grabstein/' => 'QR-Code am Grab',
                 '/evermemory/preise/' => 'Preise', '/evermemory/ablauf/' => 'Ablauf', '/evermemory/hilfe/' => 'Hilfe',
             ],
         ],

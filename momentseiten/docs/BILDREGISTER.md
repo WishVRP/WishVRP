@@ -17,6 +17,8 @@ Quelle der Wahrheit ist `assets/credits.json`, öffentlich sichtbar unter `/bild
 | `album` | Fotoalbum | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
 | `paar` | Brautpaar im Garten | foto | vom Auftraggeber geliefert | **zu bestätigen** | offen | **ja** |
 | `kerze` | Kerze und Rosen am Grabstein | foto | vom Auftraggeber geliefert | **zu bestätigen** | offen | keine erkennbaren |
+| `strauss`, `lichter`, `abendsonne`, `blumen` | Ausschnitte aus `paar` | foto | vom Auftraggeber geliefert | **zu bestätigen** | offen | keine erkennbaren |
+| `rosen`, `flamme` | Ausschnitte aus `kerze` | foto | vom Auftraggeber geliefert | **zu bestätigen** | offen | keine erkennbaren |
 | `logo` | Momentseiten-Logo | logo | vom Auftraggeber geliefert | Nutzung durch Auftraggeber | 2026-12-28 | keine erkennbaren |
 
 ## Schriften
@@ -39,3 +41,7 @@ php artisan bilder:import fest foto.jpg --original-url=… --urheber=… --lizen
 ```
 
 Ohne vollständigen Nachweis bricht der Befehl ab. Im Gedenkbereich sind erkennbare Stockpersonen ausgeschlossen. Kundenbilder nur mit schriftlicher Freigabe.
+
+## Einblicke (`public/bilder/einblick`)
+
+Bildschirmfotos der eigenen Anwendung mit erfundenen Personen, erzeugt von `werkzeug/einblicke.mjs`, Beschreibung in `config/einblicke.php`. Alle QR-Codes darin enthalten nur den Text „Das ist ein Beispielcode“. Zusammengesetzt sind allein `szene-tischkarte`, `szene-scannen` und `szene-grab`. Neu erzeugen: Demos anlegen, `node werkzeug/einblicke.mjs`, danach Demos erneut anlegen.

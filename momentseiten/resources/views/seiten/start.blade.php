@@ -11,7 +11,7 @@
     <details class="wahlmenue"><summary><x-symbol name="bars-3" /><span>Menü</span></summary>
         <nav aria-label="Hauptnavigation">
             <ul>@foreach (['/eventvault/' => ['EventVault', 'Hochzeiten & Feiern'], '/evermemory/' => ['EverMemory', 'Gedenkseiten']] as $u => [$n, $x])<li><a href="{{ $u }}"><b>{{ $n }}</b><small>{{ $x }}</small></a></li>@endforeach</ul>
-            <ul class="mehr">@foreach (['/eventvault/preise/' => 'Preise für Feiern', '/evermemory/preise/' => 'Preise für Gedenkseiten', '/tools/' => 'Kostenlose Werkzeuge', '/partner/' => 'Für Partner', '/kontakt/' => 'Kontakt', '/impressum/' => 'Impressum', '/datenschutz/' => 'Datenschutz', '/barrierefreiheit/' => 'Barrierefreiheit', '/bildnachweise/' => 'Bildnachweise'] as $u => $n)<li><a href="{{ $u }}">{{ $n }}</a></li>@endforeach</ul>
+            <ul class="mehr">@foreach (['/eventvault/beispiele/' => 'Beispiele für Feiern', '/evermemory/beispiele/' => 'Beispiele für Gedenkseiten', '/eventvault/preise/' => 'Preise für Feiern', '/evermemory/preise/' => 'Preise für Gedenkseiten', '/tools/' => 'Kostenlose Werkzeuge', '/partner/' => 'Für Partner', '/kontakt/' => 'Kontakt', '/impressum/' => 'Impressum', '/datenschutz/' => 'Datenschutz', '/barrierefreiheit/' => 'Barrierefreiheit', '/bildnachweise/' => 'Bildnachweise'] as $u => $n)<li><a href="{{ $u }}">{{ $n }}</a></li>@endforeach</ul>
         </nav>
     </details>
     <x-logo />

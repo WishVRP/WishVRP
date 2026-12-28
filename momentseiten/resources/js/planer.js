@@ -5,7 +5,7 @@ const hell = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i,
 const kontrast = (a, b) => { const [x, y] = [hell(a), hell(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 const MAX = 30;
 
-export function starten(form, { anlass, weg, vorlage } = {}) {
+export function starten(form, { anlass, weg, vorlage, titel: name } = {}) {
     const $ = (s) => form.querySelector(s), $$ = (s) => [...form.querySelectorAll(s)];
     const D = JSON.parse($('[data-planer-daten]').textContent), du = (a, b) => (D.ev ? a : b);
     const schritte = $$('.schritt'), wege = $$('[data-weg] li'), leib = $('.planerleib');
@@ -162,8 +162,8 @@ export function starten(form, { anlass, weg, vorlage } = {}) {
 
     laden();
     const waehle = (n, v) => { const x = v && $$(`[name=${n}]`).find((e) => e.value === v); if (x) x.checked = true; return !!x; };
-    const vorgabe = (o) => { waehle('weg', o.weg); if (waehle('vorlage', o.vorlage)) { eigeneFarben = false; farben($('[name=vorlage]:checked').dataset.farben.split(',')); } const d = waehle('anlass', o.anlass); vorschlagen(); return d; };
-    const da = vorgabe({ anlass, weg, vorlage });
+    const vorgabe = (o) => { waehle('weg', o.weg); if (o.titel) form.elements.titel.value = o.titel; if (waehle('vorlage', o.vorlage)) { eigeneFarben = false; farben($('[name=vorlage]:checked').dataset.farben.split(',')); } const d = waehle('anlass', o.anlass); vorschlagen(); return d; };
+    const da = vorgabe({ anlass, weg, vorlage, titel: name });
     geh(da ? 1 : 0, false);
     return { oeffnen: (o) => { const d = vorgabe(o); geh(d ? 1 : jetzt, false); }, fokus: () => schritte[jetzt].querySelector('legend').focus() };
 }

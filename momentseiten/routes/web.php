@@ -10,7 +10,7 @@ Route::get('/sitemap.xml', [C\SeoController::class, 'index']);
 Route::get('/sitemaps/{name}.xml', [C\SeoController::class, 'sitemap']);
 foreach (['eventvault', 'evermemory'] as $b) {
     Route::get("/$b", [C\SiteController::class, 'brand'])->defaults('brand', $b);
-    Route::get("/$b/{page}", [C\SiteController::class, 'page'])->defaults('brand', $b)->whereIn('page', ['funktionen', 'designs', 'ablauf', 'preise', 'hilfe', 'gestaltungsservice']);
+    Route::get("/$b/{page}", [C\SiteController::class, 'page'])->defaults('brand', $b)->whereIn('page', ['beispiele', 'funktionen', 'designs', 'ablauf', 'preise', 'hilfe', 'gestaltungsservice']);
 }
 foreach (['eventvault', 'evermemory'] as $b) {
     Route::get("/$b/planen", [C\PlanerController::class, 'show'])->defaults('brand', $b);
