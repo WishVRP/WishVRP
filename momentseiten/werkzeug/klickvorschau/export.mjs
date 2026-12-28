@@ -1,0 +1,93 @@
+// Exportiert die laufende Anwendung als statische Klickvorschau (ohne Server, ohne echte Eingaben).
+// BASIS=http://localhost:8200 PLAYWRIGHT=… node werkzeug/klickvorschau/export.mjs <zielordner>
+import { mkdirSync, writeFileSync, copyFileSync, rmSync, readFileSync } from 'node:fs';
+import { anmelden, geraet, browser, BASIS } from '../../tests/e2e/hilfe.mjs';
+const ZIEL = process.argv[2], hier = new URL('.', import.meta.url).pathname; rmSync(ZIEL, { recursive: true, force: true }); mkdirSync(ZIEL + '/a', { recursive: true });
+const HOCH = 'gedygonit6k9tzyofnml1n', PARTY = 'c8xtwpk0uwkeidvboe7qye', GED = 'epzv24px4dmyulb5s3ugnm';
+const seiten = new Map(), alias = {}, flow = {}; // Datei → { html, alias }
+const sauber = (p) => p.replace(/^https?:\/\/localhost:\d+/, '').replace(/[?#].*$/, '').replace(/(.)\/$/, '$1') || '/';
+const datei = (p) => { p = sauber(p); return p === '/' ? 'start.html' : p.slice(1).replace(/[^a-zA-Z0-9]+/g, '-') + '.html'; };
+const merke = (name, html, a = {}) => { if (!seiten.has(name)) seiten.set(name, { html, a }); };
+async function hol(s, p, name, a) { const r = await s.request.get(BASIS + p); if (!r.ok() || !(r.headers()['content-type'] ?? '').includes('html')) { console.log('übersprungen', r.status(), p); return ''; } const h = await r.text(); merke(name ?? datei(p), h, a); return h; }
+/** Klick, der eine neue Seite lädt; liefert das unveränderte HTML samt Erfolgsmeldung. */
+async function klick(s, l, name, a) { const w = s.waitForResponse((r) => r.request().resourceType() === 'document' && r.status() < 300 && r.request().method() === 'GET'); await l.click(); const h = await (await w).text(); await s.waitForLoadState(); merke(name, h, a); return h; }
+const links = (h) => [...h.matchAll(/<a[^>]*\shref="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&')).filter((u) => u.startsWith('/') || u.startsWith(BASIS)).map(sauber);
+
+// 1. Öffentliche Seiten
+const A = await geraet(), rein = /^\/(?!s\/)|^\/s\/demo-/, raus = /^\/(konto|admin|partnerportal|gestalten|q|m|p|projekt|editor|kasse|auftrag|_vorlage|_teilen|s\/[^/]+\/(dj|upload|wand\.json))(\/|$)|\.[a-z]+$/;
+let offen = ['/', '/s/demo-hochzeit/wand', '/s/demo-partyspiel'], da = new Set(offen);
+while (offen.length) { const teil = offen.splice(0, 5); for (const h of await Promise.all(teil.map((p) => hol(A, p)))) for (const l of links(h)) if (!da.has(l) && rein.test(l) && !raus.test(l)) { da.add(l); offen.push(l); } }
+await hol(A, '/s/demo-hochzeit/rueckmeldung?code=DEMO1234', 'rueckmeldung-code.html'); flow['s-demo-hochzeit-rueckmeldung.html'] = 'rueckmeldung-code.html';
+
+// 2. Fotospiel aus Gastsicht: eine Kameraaufgabe, eine zweite nach dem Joker, eine Textaufgabe bis zur Einreichung
+for (const slug of ['demo-partyspiel', 'demo-hochzeit']) {
+    const u = '/s/' + slug, v = slug.slice(5), al = { [u + '/mitmachen']: `spiel-${v}-1.html` };
+    const rein2 = async () => { const G = await geraet(390, 844); await G.goto(u + '/mitmachen'); await G.getByLabel('Name oder Spitzname').fill('Mila'); return G; };
+    const G = await rein2(); await klick(G, G.getByRole('button', { name: 'Loslegen' }), `spiel-${v}-1.html`, al); flow[`s-${slug}-mitmachen.html`] = `spiel-${v}-1.html`;
+    for (const t of ['bingo', 'quiz', 'musik', 'rangliste', 'galerie']) { const h = seiten.get(`spiel-${v}-1.html`).html; if (h.includes(`${u}/${t}`)) { al[`${u}/${t}`] = `spiel-${v}-${t}.html`; await hol(G, `${u}/${t}`, `spiel-${v}-${t}.html`, al); } }
+    let k = 0; await G.getByRole('button', { name: 'Aufgabe ziehen' }).click(); await G.locator('form[data-einreichung]').waitFor();
+    for (let i = 0; i < 9 && k < 2; i++) { if (await G.locator('form[data-einreichung] [data-datei]').count()) { k++; await hol(G, u + '/mitmachen', `spiel-${v}-${1 + k}.html`, al); } const j = G.locator('form[action$="/ueberspringen"] button'); if (k === 2 || !(await j.count())) break; await j.click(); await G.waitForLoadState(); if (await G.locator('.fehler, [role=alert]').count()) break; }
+    const T = await rein2(); await T.getByRole('button', { name: 'Loslegen' }).click(); await klick(T, T.getByRole('button', { name: 'Lieber ohne Kamera' }), `spiel-${v}-text.html`, al);
+    const f = T.locator('form[data-einreichung]'); if (await f.locator('textarea').count()) await f.locator('textarea').first().fill('Tante Rosi erzählt vom ersten Tanz.'); const c = f.locator('input[name=freigabe]'); if (await c.count()) await c.first().check();
+    await klick(T, f.getByRole('button', { name: 'Einreichen' }), `spiel-${v}-fertig.html`, al);
+    flow[`spiel-${v}-1.html`] = { ohne: `spiel-${v}-text.html`, '': `spiel-${v}-2.html` }; const zwei = seiten.has(`spiel-${v}-3.html`);
+    for (const n of ['2', '3', 'text']) flow[`spiel-${v}-${n}.html`] = { ueberspringen: n === '2' && zwei ? `spiel-${v}-3.html` : `spiel-${v}-2.html`, '': `spiel-${v}-fertig.html` }; flow[`spiel-${v}-fertig.html`] = flow[`spiel-${v}-1.html`];
+}
+
+// 3. Kundenbereich Hochzeit samt Testkauf
+const L = await geraet(); await anmelden(L, 'lena@example.test'); await hol(L, '/konto'); await hol(L, '/gestalten/eventvault'); await hol(L, '/gestalten/evermemory');
+const unter = ['', '/gaeste', '/tische', '/moderation', '/spiel', '/qr', '/freigabe', '/film', '/team'];
+for (const p of [HOCH, PARTY]) { await hol(L, `/kasse/${p}`); flow[`kasse-${p}.html`] = 'kauf-2-paket.html'; for (const x of unter) await hol(L, `/projekt/${p}${x}`); await hol(L, `/editor/${p}/vorschau`); }
+await hol(L, '/s/demo-hochzeit/dj');
+await L.goto('/gestalten/eventvault'); await L.getByLabel('Name der Feier').fill('Lena & Jonas'); await L.getByLabel('Datum (falls schon bekannt)').fill('2027-07-03'); await L.getByRole('button', { name: 'Weiter zum Editor' }).click(); await L.waitForURL('**/editor/**');
+const NEU = new URL(L.url()).pathname.split('/')[2], neu = { [`/editor/${NEU}`]: `editor-${HOCH}.html` };
+await hol(L, `/projekt/${NEU}/freigabe`, 'kauf-1-freigabe.html', neu); await L.goto(`/projekt/${NEU}/freigabe`); await L.getByRole('link', { name: 'Paket wählen' }).click(); await L.waitForLoadState(); merke('kauf-2-paket.html', await (await L.request.get(L.url())).text(), neu); alias[`/kasse/${NEU}`] = 'kauf-2-paket.html';
+const pakete = await L.locator('input[name="p[paket]"]').evaluateAll((x) => x.map((e) => e.value)); flow['kauf-2-paket.html'] = {};
+for (const x of pakete) { await L.goto(`/kasse/${NEU}`); await L.locator(`input[value=${x}]`).check(); await klick(L, L.getByRole('button', { name: 'Preis berechnen' }), `kauf-3-${x}.html`, neu); flow['kauf-2-paket.html'][x] = `kauf-3-${x}.html`; }
+flow['kauf-2-paket.html'][''] = 'kauf-3-ev-premium.html'; for (const x of pakete) flow[`kauf-3-${x}.html`] = { bezahlen: 'kauf-4-zahlung.html', ...flow['kauf-2-paket.html'] };
+await L.getByLabel('Straße und Hausnummer').fill('Testweg 1'); await L.getByLabel('PLZ').fill('12345'); await L.getByLabel('Ort', { exact: true }).fill('Teststadt'); await L.locator('input[name=agb]').check(); await L.locator('input[name=sofort]').check();
+const ka = await L.locator('form', { has: L.locator('input[name=agb]') }).getAttribute('action'); await klick(L, L.getByRole('button', { name: /Zahlungspflichtig bestellen/ }), 'kauf-4-zahlung.html', neu);
+await klick(L, L.getByRole('button', { name: 'Zahlung bestätigen' }), 'kauf-5-ergebnis.html', neu); flow['kauf-4-zahlung.html'] = { paid: 'kauf-5-ergebnis.html' };
+for (const l of links(seiten.get('kauf-5-ergebnis.html').html)) if (l.startsWith('/konto/bestellung')) await hol(L, l);
+await L.goto(`/projekt/${NEU}/freigabe`); merke('kauf-6-freigabe.html', await (await L.request.get(L.url())).text(), neu); await L.locator('input[value=link]').check(); await L.locator('input[name=geprueft]').check();
+await klick(L, L.getByRole('button', { name: 'Jetzt veröffentlichen' }), 'kauf-7-online.html', neu); flow['kauf-6-freigabe.html'] = { veroeffentlichen: 'kauf-7-online.html' };
+const slug = links(seiten.get('kauf-7-online.html').html).find((l) => l.startsWith('/s/')); if (slug) { alias[slug] = 's-demo-hochzeit.html'; for (const x of ['wand', 'rangliste', 'dj', 'galerie']) alias[`${slug}/${x}`] = `s-demo-hochzeit-${x}.html`; }
+alias[`/projekt/${NEU}/freigabe`] = 'kauf-6-freigabe.html'; for (const x of ['', ...unter.slice(1).filter((x) => x !== '/freigabe')]) alias[`/projekt/${NEU}${x}`] = `projekt-${HOCH}${x.replace('/', '-')}.html`;
+flow['anmelden.html'] = 'konto.html'; flow['registrieren.html'] = 'konto.html'; flow['gestalten-eventvault.html'] = `editor-${HOCH}.html`; flow['gestalten-evermemory.html'] = `editor-${GED}.html`;
+
+// 4. Gedenkseite, Partnerportal
+const F = await geraet(); await anmelden(F, 'familie@example.test'); const fam = { '/konto': 'familie-konto.html' }; await hol(F, '/konto', 'familie-konto.html', fam);
+for (const x of ['', '/moderation', '/qr', '/freigabe', '/film', '/team']) await hol(F, `/projekt/${GED}${x}`, undefined, fam); await hol(F, `/editor/${GED}/vorschau`);
+const P = await geraet(); await anmelden(P, 'partner@example.test'); await hol(P, '/partnerportal');
+
+// 5. Editoren: Daten einbetten, damit sie ohne Server arbeiten
+const medien = {}; for (const [s, id, a] of [[L, HOCH, { [`/projekt/${HOCH}/freigabe`]: 'kauf-1-freigabe.html' }], [L, PARTY, {}], [F, GED, fam]]) { await hol(s, `/editor/${id}`, undefined, a); medien[`editor-${id}.html`] = await (await s.request.get(`${BASIS}/projekt/${id}/medien.json`)).json(); }
+const wand = await (await A.request.get(BASIS + '/s/demo-hochzeit/wand.json')).json();
+
+// 6. Dateien laden und Adressen umschreiben
+let mz = 0; const dateien = new Map(), namen = new Set(seiten.keys());
+function bild(u) { const q = u.replaceAll('&amp;', '&').replaceAll('\\/', '/').replace(/^https?:\/\/localhost:\d+/, ''), k = q.replace(/\?.*$/, '').replace(/^(\/motive\/.+)\.jpg$/, '$1.webp').replace('/brand/momentseiten-logo.png', '/brand/momentseiten-logo-720.webp'); if (!dateien.has(k)) dateien.set(k, { q: k.startsWith('/m/') || !/\.\w+$/.test(k) ? q : k, n: 'a/' + (k.endsWith('.js') ? k.split('/').pop() : ++mz + (k.startsWith('/m/') ? '.webp' : k.match(/[.\/](\w+)$/)[1].replace(/^/, '.'))), s: /\/projekt\/epz/.test(k) ? F : /\/partnerportal/.test(k) ? P : L }); return dateien.get(k).n; }
+const istDatei = (k) => /^\/(build|brand|motive|bilder|fonts|m)\//.test(k) || /\/(qr\/\d+\/(png|svg)|qr\.(png|svg))$/.test(k);
+function ziel(u, a, attr) { if (/^(https?:\/\/(?!localhost)|#|mailto:|tel:|data:)/.test(u)) return null; const k = sauber(u.replaceAll('&amp;', '&')), anker = u.includes('#') ? '#' + u.split('#')[1] : ''; if (istDatei(k) && attr !== 'action') return attr === 'href-a' ? '#nicht-in-vorschau' : bild(u); const n = a[k] ?? alias[k] ?? datei(k); return namen.has(n) ? n + anker : '#nicht-in-vorschau'; }
+const pakete2 = {}, js = (x) => JSON.stringify(x).replaceAll('<', '\\u003c');
+const inJson = (t) => t.replace(/"(https?:\\?\/\\?\/localhost:\d+)?((?:\\?\/)(?:m|bilder|motive)\\?\/[^"]+)"/g, (_, h, p) => `"${bild(p)}"`);
+for (const [n, { html, a }] of seiten) {
+    let h = html.replace(/\s(nonce|integrity|crossorigin)(="[^"]*")?(?=[\s>/])/g, '').replace(/<link[^>]+(rel="(canonical|modulepreload|preload|manifest|alternate|icon|apple-touch-icon)"|webmanifest)[^>]*>/g, '').replace(/<script type="application\/ld\+json">.*?<\/script>/gs, '').replace(/(name="(?:_token|csrf-token)"[^>]*(?:value|content)=")[^"]*/g, '$1vorschau').replace(/<meta property="og:[^>]+>|<meta name="twitter[^>]+>/g, '');
+    const daten = h.match(/<script[^>]*id="editor-daten"[^>]*>(.*?)<\/script>/s);
+    h = h.replace(/<(\w+)\b([^>]*)>/g, (tag, name) => tag.replace(/\s(href|src|srcset|action|poster|data-daten|data-rangliste|data-aufgabe)="([^"]*)"/g, (x, at, v) => {
+        if (at === 'srcset') return ` srcset="${v.split(', ').map((t) => { const [u, w] = t.trim().split(' '); return `${bild(u)} ${w ?? ''}`; }).join(', ')}"`; if (at === 'action') return ` action="${sauber(v)}"`; if (at.startsWith('data-')) return ` ${at}="wand.json"`;
+        const z = ziel(v, a, name === 'a' && at === 'href' ? 'href-a' : at); return z === null ? x : ` ${at}="${z}"`; }));
+    if (daten) { const j = JSON.parse(daten[1]); j.url = '/editor-vorschau'; j.medien = '/medien.json'; j.token = 'vorschau'; j.upload = '/kein-upload'; h = h.replace(/(<script[^>]*id="editor-daten"[^>]*>).*?(<\/script>)/s, (_, x, y) => x + inJson(js(j)) + y); }
+    if (n === 'anmelden.html') h = h.replace(/(<input[^>]*name="email")/, '$1 value="lena@example.test"').replace(/(<input[^>]*name="password")/, '$1 value="klickvorschau"');
+    if (n.startsWith('kauf-3')) { for (const [k, v] of [['strasse', 'Testweg 1'], ['plz', '12345'], ['ort', 'Teststadt']]) h = h.replace(new RegExp(`<input([^>]*name="[^"]*${k}[^"]*"[^>]*)>`), (x, y) => `<input${y.replace(/\svalue="[^"]*"/, '')} value="${v}">`); }
+    h = h.replace(/https?:\/\/localhost:\d+/g, 'https://momentseiten.de').replace(/localhost:\d+/g, 'momentseiten.de');
+    const V = { seite: n, flow: flow[n] ?? null, medien: medien[n] ? JSON.parse(inJson(js(medien[n]))) : undefined, wand: n.includes('wand') ? JSON.parse(inJson(js(wand))) : undefined };
+    h = h.replace(/<head>/, `<head>\n<script>window.VORSCHAU=${js(V)}</script><script src="vorschau.js"></script>`);
+    const g = /^(editor|kauf|kasse|projekt|konto|familie|partnerportal|gestalten)/.test(n) ? 'konto' : /^(s-|spiel|rueck)/.test(n) ? 'demo' : 'web'; (pakete2[g] ??= []).push([n.slice(0, -5), h.replace(/<iframe([^>]*)src="([\w-]+)\.html"/g, '<iframe$1src="seite.html#$2"')]);
+}
+for (const [g, l] of Object.entries(pakete2)) writeFileSync(`${ZIEL}/${g}.json`, '[\n' + l.map((x) => js(x)).join(',\n') + '\n]');
+const weg = /-(vietnamese|cyrillic|greek|latin-ext|extra)(-|\.)/; let schlange = [...dateien.entries()], fertig = new Set();
+const lade = async ([k, d]) => { if (fertig.has(k)) return; fertig.add(k); const r = await d.s.request.get(BASIS + d.q); if (!r.ok()) { console.log('FEHLT', r.status(), k); return; } let b = await r.body(); if (k.startsWith('/m/') && r.headers()['content-type'] !== 'image/webp') console.log('Endung prüfen', k, r.headers()['content-type']); if (k.endsWith('.css') || k.endsWith('.js')) { let t = b.toString(); t = t.replace(/url\((["']?)(\/[^)"']+)\1\)/g, (x, _, u) => { if (weg.test(u)) return 'url(data:,)'; return `url(${bild(u).slice(2)})`; }); for (const m of t.matchAll(/["']\.\/([\w.-]+\.(?:js|css))["']/g)) bild('/build/assets/' + m[1]); b = t; } writeFileSync(`${ZIEL}/${d.n}`, b); };
+while ((schlange = [...dateien.entries()].filter(([k]) => !fertig.has(k))).length) for (let i = 0; i < schlange.length; i += 6) await Promise.all(schlange.slice(i, i + 6).map(lade));
+for (const x of ['vorschau.js', 'seite.html']) copyFileSync(hier + x, `${ZIEL}/${x}`); writeFileSync(`${ZIEL}/index.html`, readFileSync(hier + 'index.html', 'utf8').replaceAll('{HOCH}', HOCH).replaceAll('{GED}', GED).replaceAll('{PARTY}', PARTY));
+console.log(`${seiten.size} Seiten, ${dateien.size} Dateien`, Object.keys(flow).length, 'Abläufe'); await browser.close();

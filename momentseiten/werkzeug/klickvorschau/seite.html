@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seite der Klickvorschau</title></head><body><p role="status">Wird geladen …</p>
+<script>
+(async () => {
+    let w = window, h; while (w !== w.parent && !w.holeSeite) w = w.parent;
+    try { h = await w.holeSeite(location.hash.slice(1).split('~')[0]); } catch { /* Hinweis folgt */ }
+    if (!h) { document.querySelector('p').textContent = 'Diese Seite ließ sich nicht laden. Bitte wähle oben eine andere.'; return; }
+    // Erst nach dem Laden ersetzen, sonst schreibt der Browser in diese Seite hinein.
+    if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
+    document.open(); document.write(h); document.close();
+})();
+</script></body></html>

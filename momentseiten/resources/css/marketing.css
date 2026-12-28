@@ -48,7 +48,7 @@ body.allgemein { --zweit: #7a5a20; --tief: #2a2723; --hell: #efe8da; }
     .falz { display: none; }
     .haelfte { position: relative; inset: auto; clip-path: none !important; min-height: 17.5rem; display: grid; align-items: end; }
     .haelfte picture { width: 100%; left: 0; }
-    .haelfte .inhalt { position: relative; inset: auto; width: auto; padding: 5rem var(--rand) 1.4rem; }
+    .haelfte.links .inhalt, .haelfte.rechts .inhalt { position: relative; inset: auto; width: auto; padding: 5rem var(--rand) 1.4rem; }
     .haelfte h2 { font-size: clamp(1.55rem, 6.6vw, 2.1rem); margin: .2rem 0 .9rem; max-width: 17ch; }
     .haelfte.rechts { border-top: 1px solid rgba(250, 247, 240, .75); }
 }

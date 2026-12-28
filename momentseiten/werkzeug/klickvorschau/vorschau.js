@@ -1,0 +1,48 @@
+// Ersetzt in der Klickvorschau den Server: Formulare führen zur nächsten Beispielseite, nichts wird gespeichert oder gesendet.
+(() => {
+    const V = window.VORSCHAU, $ = (s, r = document) => r.querySelector(s);
+    const huelle = () => { let w = window; while (w !== w.parent) { w = w.parent; try { if (w.gehe) return w; } catch { return null; } } return null; };
+    const gehe = (z) => huelle()?.gehe(z.replace('.html', ''));
+    let zettel;
+    const hinweis = (t) => { if (!zettel) { zettel = document.createElement('div'); zettel.setAttribute('role', 'status'); zettel.style.cssText = 'position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:30rem;padding:14px 18px;background:#1d1b19;color:#fff;font:16px/1.4 system-ui,sans-serif;border-radius:10px;z-index:9999;text-align:center'; document.body.append(zettel); } zettel.textContent = t; zettel.hidden = false; clearTimeout(zettel.t); zettel.t = setTimeout(() => { zettel.hidden = true; }, 3800); };
+    window.confirm = () => true; window.alert = hinweis; window.print = () => hinweis('Drucken geht in der echten Anwendung. In der Vorschau ist es abgeschaltet.');
+    Object.defineProperty(navigator, 'sendBeacon', { value: () => true });
+    // Editor: gleiche Regeln wie App\Support\SiteRenderer
+    const hell = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const kontrast = (a, b) => { const [x, y] = [hell(a), hell(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const SCHRIFTEN = {"newsreader": {"kopf": "'Newsreader Variable', Georgia, serif", "text": "'Figtree Variable', system-ui, sans-serif"}, "cormorant": {"kopf": "'Cormorant Garamond', Georgia, serif", "text": "'Jost', system-ui, sans-serif"}, "playfair": {"kopf": "'Playfair Display Variable', Georgia, serif", "text": "'Figtree Variable', system-ui, sans-serif"}, "garamond": {"kopf": "'EB Garamond Variable', Georgia, serif", "text": "'EB Garamond Variable', Georgia, serif"}, "marcellus": {"kopf": "'Marcellus', Georgia, serif", "text": "'Jost', system-ui, sans-serif"}, "jost": {"kopf": "'Jost', system-ui, sans-serif", "text": "'Jost', system-ui, sans-serif"}, "bricolage": {"kopf": "'Bricolage Grotesque Variable', system-ui, sans-serif", "text": "'Figtree Variable', system-ui, sans-serif"}};
+    let start, grund;
+    function rendern(doc) {
+        const cfg = JSON.parse($('#editor-daten').textContent), d = $('#rahmen').contentDocument, s = d.getElementById('seite');
+        if (!grund) { grund = s.cloneNode(true); start = cfg.doc; }
+        const k = grund.cloneNode(true), haupt = $('.abschnitte', k) ?? $('main', k), alt = new Map(start.sections.map((x) => [x.id, x]));
+        const tausch = (knoten, von, nach) => { if (!knoten || typeof von !== 'string' || von === nach || !von.trim()) return; const w = d.createTreeWalker(knoten, 4); const zeilen = von.split(/\n+/).map((x) => x.trim()).filter(Boolean), neu = String(nach ?? '').split(/\n+/).map((x) => x.trim()).filter(Boolean); while (w.nextNode()) { const t = w.currentNode, i = zeilen.indexOf(t.data.trim()); if (i >= 0) t.data = i === zeilen.length - 1 ? neu.slice(i).join('\n') : (neu[i] ?? ''); } };
+        const tief = (knoten, a, b) => { if (typeof a === 'string') tausch(knoten, a, b); else if (a && typeof a === 'object') for (const x of Object.keys(a)) tief(knoten, a[x], b?.[x]); };
+        const kopf = $('.cover', k); for (const x of ['titel', 'unterzeile', 'datum', 'ort']) tausch(kopf, start.cover[x], doc.cover[x]);
+        const m = V.medien.find((x) => x.id === doc.cover.bild); if (m && doc.cover.bild !== start.cover.bild && $('img', kopf)) { $('img', kopf).removeAttribute('srcset'); $('img', kopf).src = m.thumb; }
+        const teile = new Map([...k.querySelectorAll('[data-abschnitt]')].map((x) => [x.dataset.abschnitt, x])), eltern = teile.values().next().value?.parentNode ?? haupt; teile.forEach((x) => x.remove());
+        for (const x of doc.sections) { if (x.hidden) continue; let t = teile.get(x.id); if (t) { const a = alt.get(x.id); if (a) { tausch($('h2', t), a.title, x.title); tief(t, a.data, x.data); } } else { t = d.createElement('section'); t.className = 'abschnitt'; t.dataset.abschnitt = x.id; const i = d.createElement('div'), h = d.createElement('h2'), p = d.createElement('p'); i.className = 'innen'; h.textContent = x.title; p.textContent = 'Neuer Abschnitt. Der Inhalt erscheint in der echten Anwendung.'; i.append(h, p); t.append(i); } eltern.append(t); }
+        const t = doc.theme, w = (a, b) => kontrast(a, b), f = SCHRIFTEN[t.schrift], auf = w(t.akzent, '#FFFFFF') >= w(t.akzent, '#1A1A1A') ? '#FFFFFF' : '#1A1A1A', dunkel = w(t.papier, '#FFFFFF') > w(t.papier, '#000000');
+        return { html: k.innerHTML, attr: { 'data-vorlage': t.template, 'data-cover': t.cover, 'data-layout': t.layout, 'data-abstand': t.abstand, 'data-grau': ["schwarzweiss"].includes(t.template) ? '1' : '0' }, kontrast: { text: Math.round(w(t.papier, t.tinte) * 10) / 10, akzent: Math.round(w(t.papier, t.akzent) * 10) / 10 },
+            css: `:root:root{--papier:${t.papier};--tinte:${t.tinte};--akzent:${t.akzent};--auf-akzent:${auf};--akzent-text:${w(t.akzent, t.papier) >= 4.5 ? t.akzent : t.tinte};--kopf:${f.kopf};--text:${f.text};color-scheme:${dunkel ? 'dark' : 'light'}}` };
+    }
+    const echt = window.fetch.bind(window), antwort = (j, status = 200) => Promise.resolve(new Response(JSON.stringify(j), { status, headers: { 'Content-Type': 'application/json' } })); let version = 100;
+    window.fetch = (u, o = {}) => {
+        u = String(u?.url ?? u);
+        if (u.endsWith('/medien.json')) return antwort(V.medien ?? []); if (u.endsWith('wand.json')) return V.wand ? antwort(V.wand) : Promise.reject(new Error('Vorschau'));
+        if (u.endsWith('/editor-vorschau/vorschau')) return antwort(rendern(JSON.parse(o.body).content)); if (u.endsWith('/editor-vorschau')) return antwort({ version: ++version });
+        if (o.method && o.method !== 'GET') return antwort({ message: 'Hochladen geht in der Klickvorschau nicht.' }, 422);
+        return echt(u, o);
+    };
+    addEventListener('click', (e) => { const a = e.target.closest?.('a'); if (!a) return; const h = a.getAttribute('href') ?? ''; if (h.startsWith('#nicht-in-vorschau')) { e.preventDefault(); e.stopImmediatePropagation(); hinweis('Diese Datei oder Seite gibt es nur in der echten Anwendung.'); } else if (/^[\w-]+\.html/.test(h)) { e.preventDefault(); if (a.closest('#seite') && window.parent !== huelle()) return; const [n, anker] = h.split('#'); if (n === V.seite && anker) springe(anker); else gehe(h); } else if (/^#./.test(h)) { e.preventDefault(); springe(h.slice(1)); } }, true);
+    const springe = (id) => { const z = document.getElementById(id); z?.scrollIntoView(); if (z?.tabIndex >= 0 || z?.hasAttribute('tabindex')) z.focus({ preventScroll: true }); };
+    addEventListener('submit', (e) => {
+        const f = e.target; if ($('[data-werkzeug]') && !/^\/(abmelden|kontakt)/.test(f.getAttribute('action') ?? '')) return;
+        if (f.method === 'dialog') return; e.preventDefault(); e.stopImmediatePropagation(); const akt = f.getAttribute('action') ?? '';
+        if (akt === '/abmelden') { gehe('start.html'); return; }
+        let z = V.flow; const d = new FormData(f, e.submitter); if (e.submitter?.name) d.set(e.submitter.name, e.submitter.value);
+        if (z && typeof z === 'object') { const w = [...d.values()].filter((x) => typeof x === 'string'); if (/kauf-[23]/.test(V.seite) && f.elements.agb) z = z.bezahlen; else if (V.seite === 'kauf-4-zahlung.html') z = w.includes('paid') ? z.paid : null; else { const t = Object.keys(z).find((k) => k && (w.includes(k) || akt.endsWith('/' + k))); z = t ? z[t] : /freigabe/.test(V.seite) ? null : z['']; } }
+        if (z) gehe(z); else hinweis('Klickvorschau: Hier wird nichts gespeichert oder gesendet.');
+    }, true);
+    addEventListener('load', () => { const a = location.hash.split('~')[1]; if (a) springe(a); });
+})();
