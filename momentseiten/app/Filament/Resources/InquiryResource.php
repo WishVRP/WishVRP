@@ -45,7 +45,7 @@ class InquiryResource extends Resource
             TextColumn::make('occasion')->label('Anlass')->formatStateUsing(fn ($state) => config("vorlagen.anlaesse.$state")[1] ?? $state)->description(fn (Inquiry $record) => $record->details['titel'] ?? null)->placeholder('–'),
             TextColumn::make('name')->label('Name')->placeholder('nicht angegeben')->searchable()->description(fn (Inquiry $record) => $record->email ?? $record->phone),
             TextColumn::make('details.datum')->label('Termin')->date('d.m.Y')->placeholder('–')->description(fn (Inquiry $record) => isset($record->details['gaeste']) ? $record->details['gaeste'].' Gäste' : null),
-            TextColumn::make('details.paket')->label('Paket')->formatStateUsing(fn (Inquiry $record, $state) => $record->kind === 'design' ? 'Gestaltungsservice' : (Pricing::products()->get($state)['name'] ?? $state))->placeholder('–'),
+            TextColumn::make('details.paket')->label('Paket')->formatStateUsing(fn (Inquiry $record, $state) => $record->kind === 'design' ? 'Gestaltungsservice' : (Pricing::products()->get($state)['name'] ?? $state))->placeholder('–')->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('status')->label('Status')->badge()->formatStateUsing(fn ($state) => Inquiry::STATUS[$state] ?? $state)->color(fn ($state) => ['neu' => 'danger', 'in_arbeit' => 'warning', 'erledigt' => 'success'][$state] ?? 'gray'),
         ])->filters([SelectFilter::make('status')->options(Inquiry::STATUS), SelectFilter::make('brand')->label('Bereich')->options(['eventvault' => 'EventVault', 'evermemory' => 'EverMemory'])])
             ->recordAction('ansehen')->recordActions([

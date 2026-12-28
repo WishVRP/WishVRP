@@ -132,7 +132,7 @@ export function starten(form, { anlass, weg, vorlage } = {}) {
             if (kaputt) alert(`${kaputt} ${kaputt === 1 ? 'Bild konnte' : 'Bilder konnten'} nicht übertragen werden. Alle anderen Angaben sind angekommen. ${du('Ihr könnt', 'Sie können')} Bilder im Entwurf nachreichen.`);
         }
         try { sessionStorage.removeItem(speicher); } catch { /* egal */ }
-        location.assign(a.weiter);
+        form.dispatchEvent(new CustomEvent('planer:fertig', { bubbles: true, cancelable: true, detail: a })) && location.assign(a.weiter);
     };
 
     form.addEventListener('submit', (e) => { e.preventDefault(); if (jetzt < schritte.length - 1) { if (pruefen(jetzt)) geh(jetzt + 1); } else absenden(); });

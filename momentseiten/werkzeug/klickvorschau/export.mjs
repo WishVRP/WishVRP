@@ -1,5 +1,6 @@
 // Exportiert die laufende Anwendung als statische Klickvorschau (ohne Server, ohne echte Eingaben).
 // BASIS=http://localhost:8200 PLAYWRIGHT=… node werkzeug/klickvorschau/export.mjs <zielordner>
+import { createHmac } from 'node:crypto'; import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, copyFileSync, rmSync, readFileSync } from 'node:fs';
 import { anmelden, geraet, browser, BASIS } from '../../tests/e2e/hilfe.mjs';
 const ZIEL = process.argv[2], hier = new URL('.', import.meta.url).pathname; rmSync(ZIEL, { recursive: true, force: true }); mkdirSync(ZIEL + '/a', { recursive: true });
@@ -60,6 +61,42 @@ const F = await geraet(); await anmelden(F, 'familie@example.test'); const fam =
 for (const x of ['', '/moderation', '/qr', '/freigabe', '/film', '/team']) await hol(F, `/projekt/${GED}${x}`, undefined, fam); await hol(F, `/editor/${GED}/vorschau`);
 const P = await geraet(); await anmelden(P, 'partner@example.test'); await hol(P, '/partnerportal');
 
+// 4b. Planer: echte Anfragen anlegen, Bestätigungen und Dashboard als Momentaufnahme
+const motiv = (n) => ({ name: { tafel: 'Einladungskarte.jpg', garten: 'Unser Garten.jpg', tanz: 'Tanzfläche.jpg', horizont: 'Lieblingsblick.jpg', album: 'Altes Album.jpg' }[n], mimeType: 'image/jpeg', buffer: readFileSync(`${hier}../../public/motive/${n}-1600.jpg`) });
+async function anfrage(brand, weg, d, bilder = []) {
+    const s = await geraet(); await s.goto(`/${brand}/planen/?anlass=${d.anlass}&weg=${weg}`); await s.locator('.planerweg .jetzt').waitFor();
+    for (const [k, v] of Object.entries(d)) if (!['anlass', 'palette', 'name', 'email', 'telefon', 'erreichbar'].includes(k)) await s.locator(`[name=${k}]`).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+    for (let i = 1; i < 6; i++) { if (i === 3 && d.palette) await s.locator('.palette', { hasText: d.palette }).click(); if (i === 4 && bilder.length) await s.locator('[data-fotos]').setInputFiles(bilder.map(motiv)); await s.locator('[data-weiter]').click(); }
+    for (const k of ['name', 'email', 'telefon', 'erreichbar']) if (d[k]) await s.locator(`[name=${k}]`).fill(d[k]);
+    await s.locator('[data-senden]').click(); await s.waitForURL(/\/(anfrage|editor)\//); if (weg !== 'selbst') { const h = await (await s.request.get(s.url())).text(); merke(`anfrage-${brand}-${weg}.html`, h, Object.fromEntries(links(h).filter((l) => l.startsWith('/editor/')).map((l) => [l, `editor-${brand === 'eventvault' ? HOCH : GED}.html`]))); }
+}
+async function rueckruf(brand, name) { const s = await geraet(); await s.goto(`/${brand}/`); await s.locator('.kontakt [name=name]').fill(name); await s.locator('.kontakt [name=telefon]').fill('0123 456789'); await s.locator('.kontakt [name=erreichbar]').fill('vormittags'); await s.locator('.kontakt form button').click(); await s.waitForURL('**/anfrage/**'); merke(`anfrage-${brand}-rueckruf.html`, await (await s.request.get(s.url())).text()); flow[`${brand}.html`] = { anfrage: `anfrage-${brand}-rueckruf.html` }; }
+await anfrage('eventvault', 'selbst', { anlass: 'kindergeburtstag', titel: 'Emil wird 8', gaeste: '14' });
+await anfrage('eventvault', 'beratung', { anlass: 'firmenfest', titel: 'Sommerfest', gaeste: '180', name: 'Alex Muster', email: 'alex@example.test', telefon: '0123 456789', erreichbar: 'ab 16 Uhr' });
+await Promise.all([rueckruf('evermemory', 'Ruth Beispiel'), rueckruf('eventvault', 'Toni Beispiel'), anfrage('evermemory', 'beratung', { anlass: 'tier', titel: 'Balu', name: 'Sascha Beispiel', email: 'sascha@example.test', telefon: '0123 456789' })]);
+await anfrage('evermemory', 'design', { anlass: 'mensch', titel: 'Heinrich Muster', daten: '1936 – 2024', text: 'Er war Tischler und hat jeden Sonntag Kuchen gebacken.', palette: 'Waldgrün', name: 'Eva Muster', email: 'eva@example.test' }, ['horizont', 'album']);
+await anfrage('eventvault', 'design', { anlass: 'hochzeit', titel: 'Mira & Ole', datum: '2027-06-12', gaeste: '85', ort: 'Alte Mühle', text: 'Wir haben uns im Zug nach Leipzig kennengelernt.', wuensche: 'Bitte passend zu unserer Einladungskarte.', palette: 'Salbei', name: 'Mira Beispiel', email: 'mira@example.test' }, ['garten', 'tafel', 'tanz']);
+const geheim = execFileSync('php', ['artisan', 'tinker', '--execute', "echo App\\Models\\User::where('email','betrieb@example.test')->first()->app_authentication_secret;"], { cwd: hier + '../..' }).toString().trim();
+const code = () => { const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', bits = [...geheim].map((c) => abc.indexOf(c).toString(2).padStart(5, '0')).join(''), z = Buffer.alloc(8); z.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000))); const h = createHmac('sha1', Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))).update(z).digest(), o = h[19] & 15; return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0'); };
+const C = await geraet(1440, 900); await C.goto('/admin/login'); await C.locator('input[type=email]').fill('betrieb@example.test'); await C.locator('input[type=password]').fill('momentseiten-lokal'); await C.locator('button[type=submit]').first().click();
+const cf = C.locator('input[autocomplete="one-time-code"], .fi-one-time-code-input input, input[inputmode=numeric]').first(); await cf.waitFor(); await cf.click(); await C.keyboard.type(code()); await C.locator('button[type=submit]').first().click().catch(() => {}); await C.waitForURL(/\/admin$/);
+/** Fertig gerenderte Verwaltungsseite ohne Skripte; Zeilen und Reiter werden zu Sprungzielen. */
+async function foto(name) {
+    await C.waitForLoadState('networkidle'); await C.waitForTimeout(500);
+    merke(name, '<!DOCTYPE html>' + await C.evaluate(() => {
+        document.querySelectorAll('input, textarea').forEach((e) => { e.setAttribute('value', e.value); if (e.tagName === 'TEXTAREA') e.textContent = e.value; }); document.querySelectorAll('option').forEach((o) => o.toggleAttribute('selected', o.selected));
+        const d = document.documentElement.cloneNode(true); d.querySelectorAll('script, link[rel=preload], template, noscript').forEach((e) => e.remove()); d.querySelectorAll('link[href*="/fonts/"]').forEach((e) => e.remove());
+        d.querySelectorAll('*').forEach((e) => { for (const a of [...e.attributes]) if (/^(wire:|x-|@|:)/.test(a.name)) e.removeAttribute(a.name); });
+        d.querySelectorAll('.fi-tabs-item').forEach((t) => { t.dataset.geheZu = /^\s*Alle/.test(t.textContent) ? 'admin-inquiries.html' : /Designanfrage/.test(t.textContent) ? 'admin-inquiries-design.html' : '#'; });
+        d.querySelectorAll('tbody tr').forEach((t) => { const x = t.textContent; t.dataset.geheZu = /Mira & Ole/.test(x) ? 'admin-anfrage-design.html' : /Heinrich/.test(x) ? 'admin-anfrage-gedenken.html' : /Sommerfest/.test(x) ? 'admin-anfrage-beratung.html' : /Emil/.test(x) ? 'admin-anfrage-selbst.html' : /Toni/.test(x) ? 'admin-anfrage-rueckruf.html' : '#'; });
+        d.querySelectorAll('.fi-modal button, .fi-modal-close-overlay').forEach((b) => { b.dataset.geheZu = 'admin-inquiries.html'; });
+        d.querySelectorAll('[data-gehe-zu="#"]').forEach((e) => { delete e.dataset.geheZu; }); return d.outerHTML;
+    }));
+}
+await foto('admin.html'); await C.goto('/admin/inquiries'); await C.locator('tbody tr').first().waitFor(); await foto('admin-inquiries.html');
+for (const [n, t] of [['design', 'Mira & Ole'], ['gedenken', 'Heinrich Muster'], ['beratung', 'Sommerfest'], ['selbst', 'Emil wird 8'], ['rueckruf', 'Toni Beispiel']]) { await C.goto('/admin/inquiries'); await C.locator('tbody tr', { hasText: t }).first().locator('td').nth(2).click(); await C.locator('.fi-modal-window dl').waitFor(); await foto(`admin-anfrage-${n}.html`); }
+await C.goto('/admin/inquiries'); await C.locator('.fi-tabs-item', { hasText: 'Designanfrage' }).click(); await C.waitForFunction(() => document.querySelectorAll('tbody tr').length === 2); await foto('admin-inquiries-design.html');
+
 // 5. Editoren: Daten einbetten, damit sie ohne Server arbeiten
 const medien = {}; for (const [s, id, a] of [[L, HOCH, { [`/projekt/${HOCH}/freigabe`]: 'kauf-1-freigabe.html' }], [L, PARTY, {}], [F, GED, fam]]) { await hol(s, `/editor/${id}`, undefined, a); medien[`editor-${id}.html`] = await (await s.request.get(`${BASIS}/projekt/${id}/medien.json`)).json(); }
 const wand = await (await A.request.get(BASIS + '/s/demo-hochzeit/wand.json')).json();
@@ -67,7 +104,7 @@ const wand = await (await A.request.get(BASIS + '/s/demo-hochzeit/wand.json')).j
 // 6. Dateien laden und Adressen umschreiben
 let mz = 0; const dateien = new Map(), namen = new Set(seiten.keys());
 function bild(u) { const q = u.replaceAll('&amp;', '&').replaceAll('\\/', '/').replace(/^https?:\/\/localhost:\d+/, ''), k = q.replace(/\?.*$/, '').replace(/^(\/motive\/.+)\.jpg$/, '$1.webp').replace('/brand/momentseiten-logo.png', '/brand/momentseiten-logo-720.webp'); if (!dateien.has(k)) dateien.set(k, { q: k.startsWith('/m/') || !/\.\w+$/.test(k) ? q : k, n: 'a/' + (k.endsWith('.js') ? k.split('/').pop() : ++mz + (k.startsWith('/m/') ? '.webp' : k.match(/[.\/](\w+)$/)[1].replace(/^/, '.'))), s: /\/projekt\/epz/.test(k) ? F : /\/partnerportal/.test(k) ? P : L }); return dateien.get(k).n; }
-const istDatei = (k) => /^\/(build|brand|motive|bilder|fonts|m)\//.test(k) || /\/(qr\/\d+\/(png|svg)|qr\.(png|svg))$/.test(k);
+const istDatei = (k) => /^\/(build|brand|motive|bilder|fonts|m|css)\/|^\/verwaltung\.css$/.test(k) || /\/(qr\/\d+\/(png|svg)|qr\.(png|svg))$/.test(k);
 function ziel(u, a, attr) { if (/^(https?:\/\/(?!localhost)|#|mailto:|tel:|data:)/.test(u)) return null; const k = sauber(u.replaceAll('&amp;', '&')), anker = u.includes('#') ? '#' + u.split('#')[1] : ''; if (istDatei(k) && attr !== 'action') return attr === 'href-a' ? '#nicht-in-vorschau' : bild(u); const n = a[k] ?? alias[k] ?? datei(k); return namen.has(n) ? n + anker : '#nicht-in-vorschau'; }
 const pakete2 = {}, js = (x) => JSON.stringify(x).replaceAll('<', '\\u003c');
 const inJson = (t) => t.replace(/"(https?:\\?\/\\?\/localhost:\d+)?((?:\\?\/)(?:m|bilder|motive)\\?\/[^"]+)"/g, (_, h, p) => `"${bild(p)}"`);
@@ -81,13 +118,13 @@ for (const [n, { html, a }] of seiten) {
     if (n === 'anmelden.html') h = h.replace(/(<input[^>]*name="email")/, '$1 value="lena@example.test"').replace(/(<input[^>]*name="password")/, '$1 value="klickvorschau"');
     if (n.startsWith('kauf-3')) { for (const [k, v] of [['strasse', 'Testweg 1'], ['plz', '12345'], ['ort', 'Teststadt']]) h = h.replace(new RegExp(`<input([^>]*name="[^"]*${k}[^"]*"[^>]*)>`), (x, y) => `<input${y.replace(/\svalue="[^"]*"/, '')} value="${v}">`); }
     h = h.replace(/https?:\/\/localhost:\d+/g, 'https://momentseiten.de').replace(/localhost:\d+/g, 'momentseiten.de');
-    const V = { seite: n, flow: flow[n] ?? null, medien: medien[n] ? JSON.parse(inJson(js(medien[n]))) : undefined, wand: n.includes('wand') ? JSON.parse(inJson(js(wand))) : undefined };
+    const V = { seite: n, baukasten: { eventvault: `editor-${HOCH}.html`, evermemory: `editor-${GED}.html` }, flow: flow[n] ?? null, medien: medien[n] ? JSON.parse(inJson(js(medien[n]))) : undefined, wand: n.includes('wand') ? JSON.parse(inJson(js(wand))) : undefined };
     h = h.replace(/<head>/, `<head>\n<script>window.VORSCHAU=${js(V)}</script><script src="vorschau.js"></script>`);
-    const g = /^(editor|kauf|kasse|projekt|konto|familie|partnerportal|gestalten)/.test(n) ? 'konto' : /^(s-|spiel|rueck)/.test(n) ? 'demo' : 'web'; (pakete2[g] ??= []).push([n.slice(0, -5), h.replace(/<iframe([^>]*)src="([\w-]+)\.html"/g, '<iframe$1src="seite.html#$2"')]);
+    const g = /^(editor|kauf|kasse|projekt|konto|familie|partnerportal|gestalten|admin|anfrage)/.test(n) ? 'konto' : /^(s-|spiel|rueck)/.test(n) ? 'demo' : 'web'; (pakete2[g] ??= []).push([n.slice(0, -5), h.replace(/<iframe([^>]*)src="([\w-]+)\.html"/g, '<iframe$1src="seite.html#$2"')]);
 }
 for (const [g, l] of Object.entries(pakete2)) writeFileSync(`${ZIEL}/${g}.json`, '[\n' + l.map((x) => js(x)).join(',\n') + '\n]');
 const weg = /-(vietnamese|cyrillic|greek|latin-ext|extra)(-|\.)/; let schlange = [...dateien.entries()], fertig = new Set();
-const lade = async ([k, d]) => { if (fertig.has(k)) return; fertig.add(k); const r = await d.s.request.get(BASIS + d.q); if (!r.ok()) { console.log('FEHLT', r.status(), k); return; } let b = await r.body(); if (k.startsWith('/m/') && r.headers()['content-type'] !== 'image/webp') console.log('Endung prüfen', k, r.headers()['content-type']); if (k.endsWith('.css') || k.endsWith('.js')) { let t = b.toString(); t = t.replace(/url\((["']?)(\/[^)"']+)\1\)/g, (x, _, u) => { if (weg.test(u)) return 'url(data:,)'; return `url(${bild(u).slice(2)})`; }); for (const m of t.matchAll(/["']\.\/([\w.-]+\.(?:js|css))["']/g)) bild('/build/assets/' + m[1]); b = t; } writeFileSync(`${ZIEL}/${d.n}`, b); };
+const lade = async ([k, d]) => { if (fertig.has(k)) return; fertig.add(k); const r = await d.s.request.get(BASIS + d.q); if (!r.ok()) { console.log('FEHLT', r.status(), k); return; } let b = await r.body(); if (k.startsWith('/m/') && r.headers()['content-type'] !== 'image/webp') console.log('Endung prüfen', k, r.headers()['content-type']); if (k.endsWith('.css') || k.endsWith('.js')) { let t = b.toString(); t = t.replace(/url\((["']?)(\/[^)"']+)\1\)/g, (x, _, u) => { if (weg.test(u)) return 'url(data:,)'; return `url(${bild(u).slice(2)})`; }); t = t.replace(/__vite__mapDeps\(\[[\d,]*\]\)/g, '[]'); for (const m of t.matchAll(/["'`]\.\/([\w.-]+\.(?:js|css))["'`]/g)) bild('/build/assets/' + m[1]); b = t; } writeFileSync(`${ZIEL}/${d.n}`, b); };
 while ((schlange = [...dateien.entries()].filter(([k]) => !fertig.has(k))).length) for (let i = 0; i < schlange.length; i += 6) await Promise.all(schlange.slice(i, i + 6).map(lade));
 for (const x of ['vorschau.js', 'seite.html']) copyFileSync(hier + x, `${ZIEL}/${x}`); writeFileSync(`${ZIEL}/index.html`, readFileSync(hier + 'index.html', 'utf8').replaceAll('{HOCH}', HOCH).replaceAll('{GED}', GED).replaceAll('{PARTY}', PARTY));
 console.log(`${seiten.size} Seiten, ${dateien.size} Dateien`, Object.keys(flow).length, 'Abläufe'); await browser.close();

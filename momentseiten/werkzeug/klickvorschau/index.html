@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Momentseiten Klickvorschau</title>
-<meta name="claude:search" content="Klickbare Vorschau der Website Momentseiten mit den Marken EventVault und EverMemory. Man springt über eine Leiste zu Startseite, Hochzeitsseite, Fotospiel, Gedenkseite, Editor, Testkauf und Kundenbereich und schaltet zwischen Handy und Computer um. Alle Daten sind Beispiele, nichts wird gespeichert.">
+<meta name="claude:search" content="Klickbare Vorschau der Website Momentseiten mit den Marken EventVault und EverMemory. Von der Startseite mit zwei Bildhälften geht es auf ausführliche Bereichsseiten und in einen geführten Planer. Eine Leiste springt zu Dashboard mit Anfragen, Hochzeitsseite, Fotospiel, Gedenkseite, Editor, Testkauf und Kundenbereich und schaltet zwischen Handy und Computer um. Alle Daten sind Beispiele, nichts wird gespeichert.">
 <style>
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:#e7e2da;color:#1d1b19;font:16px/1.3 system-ui,sans-serif}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:#1d1b19;color:#fff}
@@ -12,17 +12,17 @@ p{margin:0;font-size:14px;color:#d8d2c8}main{flex:1;min-height:0;display:flex;ju
 @media(max-width:600px){header label,.breite{display:none}p{width:100%}}
 </style></head><body>
 <header><button type="button" id="zurueck">Zurück</button><label for="sprung">Ansehen</label>
-<select id="sprung"><optgroup label="Website"><option value="start">Startseite</option><option value="eventvault">EventVault, Hochzeit und Feiern</option><option value="evermemory">EverMemory, Gedenkseiten</option><option value="eventvault-preise">Preise EventVault</option><option value="evermemory-preise">Preise EverMemory</option><option value="tools">Gratiswerkzeuge</option></optgroup>
+<select id="sprung"><optgroup label="Website"><option value="start">Startseite</option><option value="eventvault">EventVault, Hochzeit und Feiern</option><option value="evermemory">EverMemory, Gedenkseiten</option><option value="eventvault-preise">Preise EventVault</option><option value="evermemory-preise">Preise EverMemory</option><option value="eventvault-planen">Planer für eine Feier</option><option value="evermemory-planen">Planer für eine Gedenkseite</option><option value="tools">Gratiswerkzeuge</option></optgroup>
 <optgroup label="Beispielseiten"><option value="s-demo-hochzeit">Hochzeitsseite Lena und Jonas</option><option value="s-demo-partyspiel-mitmachen">Fotospiel aus Gastsicht</option><option value="s-demo-hochzeit-wand">Leinwand für die Feier</option><option value="s-demo-gedenkseite">Gedenkseite Margarete Sommer</option></optgroup>
 <optgroup label="Selbst gestalten und kaufen"><option value="gestalten-eventvault">Neue Feier anlegen</option><option value="editor-{HOCH}">Editor Hochzeit</option><option value="editor-{GED}">Editor Gedenkseite</option><option value="kauf-1-freigabe">Testkauf</option></optgroup>
-<optgroup label="Nach dem Kauf"><option value="konto">Kundenkonto Hochzeit</option><option value="projekt-{HOCH}-moderation">Bilder freigeben</option><option value="projekt-{HOCH}-tische">Tischplan</option><option value="familie-konto">Kundenkonto Gedenkseite</option><option value="partnerportal">Partnerportal</option></optgroup><option value="" hidden>Andere Seite</option></select>
+<optgroup label="Dashboard für den Betrieb"><option value="admin">Übersicht Heute</option><option value="admin-inquiries">Alle Anfragen</option><option value="admin-inquiries-design">Nur Designanfragen</option><option value="admin-anfrage-design">Eine Designanfrage im Einzelnen</option></optgroup><optgroup label="Nach dem Kauf"><option value="konto">Kundenkonto Hochzeit</option><option value="projekt-{HOCH}-moderation">Bilder freigeben</option><option value="projekt-{HOCH}-tische">Tischplan</option><option value="familie-konto">Kundenkonto Gedenkseite</option><option value="partnerportal">Partnerportal</option></optgroup><option value="" hidden>Andere Seite</option></select>
 <span class="breite"><button type="button" data-b="" aria-pressed="true">Computer</button> <button type="button" data-b="handy" aria-pressed="false">Handy</button></span>
 <p>Beispieldaten. Nichts wird gespeichert, bezahlt oder gesendet.</p></header>
 <main><iframe id="rahmen"  title="Vorschau der Website"></iframe></main>
 <script>
 {
 let r = document.getElementById('rahmen'); const s = document.getElementById('sprung'), m = r.parentNode, verlauf = [], pakete = {};
-const paket = (n) => /^(editor|kauf|kasse|projekt|konto|familie|partnerportal|gestalten)/.test(n) ? 'konto' : /^(s-|spiel|rueck)/.test(n) ? 'demo' : 'web';
+const paket = (n) => /^(editor|kauf|kasse|projekt|konto|familie|partnerportal|gestalten|admin|anfrage)/.test(n) ? 'konto' : /^(s-|spiel|rueck)/.test(n) ? 'demo' : 'web';
 // Die Rahmenseite seite.html holt sich ihren Inhalt hier ab.
 window.holeSeite = async (n) => { const g = paket(n); pakete[g] ??= fetch(g + '.json').then((x) => x.json()).then((l) => new Map(l)).catch((e) => { delete pakete[g]; throw e; }); return (await pakete[g]).get(n); };
 window.gehe = (ziel, merken = true) => {
