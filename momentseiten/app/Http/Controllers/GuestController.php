@@ -33,7 +33,10 @@ class GuestController extends Controller
         if ($q->table_id) {
             $r->session()->put('tisch.'.$q->project_id, $q->table_id);
         }
-        $path = ['site' => '', 'play' => 'mitmachen', 'guestbook' => '#gaestebuch', 'rsvp' => 'rueckmeldung', 'upload' => 'galerie'][$q->target];
+        if ($q->target === 'thing') {
+            return $q->thing?->visible ? redirect()->to($q->project->siteUrl('ding/'.$q->thing->public_id), 302) : response()->view('besucher.qr-ungueltig', ['bekannt' => true], 410);
+        }
+        $path = ['site' => '', 'play' => 'mitmachen', 'guestbook' => '#gaestebuch', 'rsvp' => 'rueckmeldung', 'upload' => 'galerie', 'light' => 'licht'][$q->target];
 
         return redirect()->to(str_starts_with($path, '#') ? $q->project->siteUrl().$path : $q->project->siteUrl($path), 302);
     }
@@ -47,7 +50,8 @@ class GuestController extends Controller
         }
         Access::grantPin($r, $p);
 
-        return redirect($p->siteUrl());
+        // Wer über einen Code an einem Gegenstand kam, landet nach der PIN auch dort
+        return redirect($r->session()->pull('weiter.'.$p->id, $p->siteUrl()));
     }
 
     public function show(Request $r) { return view('besucher.seite', ['vorschau' => false]); }

@@ -18,6 +18,7 @@ use App\Services\MediaPipeline;
 use App\Services\Payments;
 use App\Support\Loeschjournal;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 /** Stündliche Aufgaben: Laufzeiten, Hinweise, Zeitkapseln, Löschfristen. */
@@ -64,6 +65,8 @@ class Pflege extends Command
 
         // Angaben zu Unverträglichkeiten 30 Tage nach der Feier entfernen
         Attendee::whereNotNull('dietary')->whereHas('project', fn ($q) => $q->where('event_date', '<', now()->subDays(30)))->update(['dietary' => null]);
+
+        DB::table('light_guests')->where('seen_at', '<', now()->subDay())->delete();
 
         Export::where('expires_at', '<', now())->each(function ($e) {
             $e->path && MediaPipeline::disk()->delete($e->path);

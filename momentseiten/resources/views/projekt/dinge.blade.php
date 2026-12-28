@@ -1,0 +1,12 @@
+@php($u = '/projekt/'.$project->public_id.'/dinge') @php($Q = App\Services\Qr::class)
+<x-projekt titel="Dinge, die erzählen" :project="$project">
+<p>Eine Hobelbank, ein Rezeptbuch, ein altes Foto an der Wand: Kleben Sie einen kleinen Code daran. Wer ihn mit der Handykamera ansieht, hört die Stimme und liest die Geschichte zu genau diesem Gegenstand.</p>
+@unless ($project->hasFeature('dinge'))<p class="meldung neutral">Diese Funktion gehört zu EverMemory Plus und Premium. <a href="{{ route('checkout', $project) }}">Pakete ansehen</a></p>@else
+@if ($dinge->isNotEmpty())<p class="taten"><a class="knopf leise" href="{{ $u }}/etiketten.pdf">Alle Etiketten drucken (PDF)</a>@if ($project->isLive())<a class="knopf leise" href="{{ $project->siteUrl('dinge') }}">So sehen es Besucher</a>@endif</p>@endif
+@unless ($project->isLive())<p class="meldung neutral">Die Codes funktionieren, sobald die Gedenkseite veröffentlicht ist. Sie gilt mit derselben Sichtbarkeit: Ist die Seite nur für Eingeladene offen, sind es die Gegenstände auch.</p>@endunless
+<ul class="dingverwaltung">@foreach ($dinge as $d)<li id="d{{ $d->public_id }}"><div class="dingzeile">@if ($d->media?->status === 'ready')<img src="{{ $d->media->url('sm') }}" alt="">@else<span class="dingleer"><x-symbol name="photo" /></span>@endif
+<div><h2>{{ $d->title }}</h2><p>{{ $d->place }}</p><p class="hinweis-klein">{{ $d->audio ? ['ready' => 'mit Ton', 'failed' => 'Ton nicht lesbar: '.$d->audio->error][$d->audio->status] ?? 'Ton wird vorbereitet' : 'noch ohne Ton' }}{{ $d->visible ? '' : ' · ausgeblendet' }}{{ $d->qr ? ' · '.$d->qr->scans.' Mal gescannt' : '' }}</p>
+<p class="taten">@if ($project->isLive() && $d->visible)<a class="knopf klein leise" href="{{ $project->siteUrl('ding/'.$d->public_id) }}">Ansehen</a>@endif @if ($d->qr)<a class="knopf klein leise" href="{{ $u }}/etiketten.pdf?ding={{ $d->public_id }}">Etikett drucken</a>@endif</p></div>@if ($d->qr)<span class="qrbild">{!! $Q::svg($Q::url($d->qr)) !!}</span>@endif</div>
+<details><summary>Bearbeiten</summary>@include('projekt.dingfelder', ['d' => $d])<form method="post" action="{{ $u }}/{{ $d->public_id }}" data-frage="„{{ $d->title }}“ mit Bild und Ton löschen? Der aufgeklebte Code zeigt danach nur noch einen Hinweis.">@csrf @method('delete')<button class="textlink">Gegenstand löschen</button></form></details></li>@endforeach</ul>
+<h2>{{ $dinge->isEmpty() ? 'Den ersten Gegenstand anlegen' : 'Noch einen Gegenstand anlegen' }}</h2>@include('projekt.dingfelder', ['d' => null])@endunless
+</x-projekt>

@@ -14,8 +14,8 @@ class MediaController extends Controller
     public function begin(Request $r, Project $project)
     {
         abort_unless(Access::can('edit', $project) || Access::can('contribute', $project), 404);
-        $d = $r->validate(['key' => 'required|string|max:80', 'name' => 'required|string|max:255', 'size' => 'required|integer|min:1']);
-        $u = MediaPipeline::begin($project, $d['key'], $d['name'], $d['size'], ['purpose' => Access::can('edit', $project) ? 'site' : 'family'], null);
+        $d = $r->validate(['key' => 'required|string|max:80', 'name' => 'required|string|max:255', 'size' => 'required|integer|min:1', 'purpose' => 'nullable|in:site,thing']);
+        $u = MediaPipeline::begin($project, $d['key'], $d['name'], $d['size'], ['purpose' => Access::can('edit', $project) ? ($d['purpose'] ?? 'site') : 'family'], null);
 
         return response()->json(self::state($u, $r));
     }

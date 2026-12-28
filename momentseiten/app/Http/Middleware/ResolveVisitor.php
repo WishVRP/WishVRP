@@ -19,6 +19,9 @@ class ResolveVisitor
         if ($request->is('s/*/pin') && $state === 'pin') {
             return $next($request);
         }
+        if ($state === 'pin' && $request->isMethod('GET') && ! $request->expectsJson()) {
+            $request->session()->put('weiter.'.$project->id, $request->url());
+        }
         if ($state !== 'ok') {
             if ($request->expectsJson()) {
                 abort(403);

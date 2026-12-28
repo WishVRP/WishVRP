@@ -14,7 +14,7 @@ return [
         ],
         // Vorauswahl je Anlass, alles lässt sich abwählen
         'vorschlag' => [
-            'hochzeit' => ['einladung', 'ablauf', 'rsvp', 'tischplan', 'qr', 'gastuploads', 'galerie', 'gaestebuch', 'fotoaufgaben', 'fotowand', 'musikwuensche'],
+            'hochzeit' => ['einladung', 'ablauf', 'rsvp', 'tischplan', 'qr', 'gastuploads', 'galerie', 'gaestebuch', 'fotoaufgaben', 'fotowand', 'mosaik', 'lichtermeer', 'zeitreise', 'musikwuensche'],
             'geburtstag' => ['einladung', 'rsvp', 'qr', 'gastuploads', 'galerie', 'gaestebuch'], 'jubilaeum' => ['einladung', 'ablauf', 'rsvp', 'qr', 'gastuploads', 'galerie', 'gaestebuch'],
             'taufe' => ['einladung', 'ablauf', 'rsvp', 'qr'], 'kindergeburtstag' => ['einladung', 'rsvp', 'qr'], 'verlobung' => ['einladung', 'rsvp', 'qr', 'gastuploads', 'galerie'],
             'jga' => ['ablauf', 'qr', 'gastuploads', 'galerie', 'fotoaufgaben', 'missionen'], 'abschluss' => ['einladung', 'ablauf', 'qr', 'gastuploads', 'galerie', 'abstimmung'],
@@ -36,6 +36,9 @@ return [
             'abstimmung' => ['hand-raised', 'Umfragen', 'Eine Frage an alle, jede Person hat eine Stimme.', '„Welches Lied spielen wir um Mitternacht?“', 'waehrend'],
             'rangliste' => ['chart-bar', 'Rangliste und Teams', 'Zeigt, wer beim Fotospiel vorne liegt. Gespielt wird einzeln oder Tisch gegen Tisch.', 'Tisch 4 holt kurz vor dem Dessert noch Tisch 7 ein.', 'waehrend'],
             'fotowand' => ['tv', 'Fotowand auf der Leinwand', 'Freigegebene Bilder laufen groß auf Beamer oder Fernseher. Neue Fotos kommen von allein dazu.', 'Beim Abendessen sehen alle die Bilder vom Sektempfang.', 'waehrend'],
+            'mosaik' => ['squares-2x2', 'Lebendes Mosaik', 'Auf der Leinwand entsteht aus vielen kleinen Gästefotos ein riesiges Bild von euch. Jedes freigegebene Foto fliegt an seinen Platz.', 'Um Mitternacht setzt sich der letzte Stein ein, und alle sehen, was sie zusammen gebaut haben.', 'waehrend'],
+            'lichtermeer' => ['light-bulb', 'Lichtermeer', 'Zum Eröffnungstanz tippt der DJ auf einen Knopf, und alle Handys leuchten in euren Farben. Das Licht läuft als Welle von Tisch zu Tisch.', 'Der Saal wird dunkel, die Musik beginnt, und um euch herum gehen hundert Lichter an.', 'waehrend'],
+            'zeitreise' => ['clock', 'Der Abend aus allen Augen', 'Ihr schiebt einen Regler durch den Abend und seht jeden Augenblick aus allen Handys, die gerade fotografiert haben.', '21:43 Uhr: der erste Tanz, gesehen von sieben Tischen.', 'nachher'],
             'musikwuensche' => ['musical-note', 'Musikwünsche', 'Gäste wünschen sich Lieder und stimmen über die Wünsche anderer ab. Der DJ bekommt eine eigene Liste.', 'Ein Lied mit zwölf Stimmen steht oben auf der Liste.', 'waehrend'],
             'galerie' => ['photo', 'Gemeinsames Fotoalbum', 'Alle freigegebenen Bilder an einem Ort. Ihr entscheidet bei jedem Bild, ob andere es sehen.', 'Die Cousine in Kanada konnte nicht kommen und schaut sich am nächsten Tag das Album an.', 'nachher'],
             'awards' => ['star', 'Lieblingsbild wählen', 'Die Gäste stimmen ab, welches Foto das schönste, lustigste oder rührendste ist.', '„Schönster Schnappschuss“ geht an Onkel Peter.', 'nachher'],
@@ -56,6 +59,7 @@ return [
             'lebensgeschichte' => ['book-open', 'Lebensgeschichte', 'Ein Text über das Leben, so kurz oder lang Sie möchten. Wenn die Worte fehlen, helfen einfache Fragen beim Anfang.', '„Worüber hat sie am liebsten gelacht?“ Aus drei Antworten entsteht ein erster Absatz.', 'erzaehlen'],
             'zeitleiste' => ['clock', 'Stationen des Lebens', 'Wichtige Jahre untereinander, jeweils mit einem Satz und auf Wunsch einem Bild. Ungefähre Angaben genügen.', '1938 geboren in der Mühlgasse, um 1960 die erste eigene Werkstatt.', 'erzaehlen'],
             'galerie_eigene' => ['photo', 'Bilder', 'Ihre Fotos in der Reihenfolge, die Sie wählen. Auch abfotografierte Papierbilder sind gut geeignet.', 'Das Hochzeitsbild von damals neben dem letzten Sommer im Garten.', 'erzaehlen'],
+            'dinge' => ['qr-code', 'Dinge, die erzählen', 'Ein kleiner Code klebt an einem Gegenstand. Wer ihn scannt, sieht das Bild, liest die Geschichte und hört die Stimme dazu.', 'An Opas Hobelbank hören die Enkel, wie er erklärt, warum die Kerbe an der Ecke ist.', 'erzaehlen'],
             'audio' => ['microphone', 'Stimme und Ton', 'Tonaufnahmen, zum Beispiel eine alte Sprachnachricht. Sie werden nie von allein abgespielt.', 'Ein Geburtstagsgruß vom Anrufbeantworter, den man wieder hören kann.', 'erzaehlen'],
             'video' => ['video-camera', 'Videos', 'Eigene Aufnahmen direkt auf der Seite, ohne fremde Werbung.', 'Ein kurzer Film vom achtzigsten Geburtstag.', 'erzaehlen'],
             'stammbaum' => ['share', 'Stammbaum', 'Angehörige nach Generationen geordnet. Sie entscheiden, welche Namen erscheinen.', 'Großeltern, Eltern, Geschwister und Kinder auf einen Blick.', 'erzaehlen'],

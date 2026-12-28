@@ -12,6 +12,9 @@ foreach (['eventvault', 'evermemory'] as $b) {
     Route::get("/$b", [C\SiteController::class, 'brand'])->defaults('brand', $b);
     Route::get("/$b/{page}", [C\SiteController::class, 'page'])->defaults('brand', $b)->whereIn('page', ['beispiele', 'funktionen', 'designs', 'ablauf', 'preise', 'hilfe', 'gestaltungsservice']);
 }
+foreach (config('glanzstuecke') as $k => $g) {
+    Route::get("/{$g['brand']}/$k", [C\SiteController::class, 'highlight'])->defaults('schluessel', $k);
+}
 foreach (['eventvault', 'evermemory'] as $b) {
     Route::get("/$b/planen", [C\PlanerController::class, 'show'])->defaults('brand', $b);
     Route::post("/$b/planen", [C\PlanerController::class, 'store'])->defaults('brand', $b)->middleware('throttle:12,10,r40-');
@@ -144,6 +147,21 @@ Route::middleware('auth')->group(function () {
             Route::delete('/team/mitglied/{membership}', 'remove');
             Route::post('/team/nachlass', 'legacy');
         });
+        Route::controller(C\LiveController::class)->group(function () {
+            Route::get('/live', 'index');
+            Route::post('/live/mosaik', 'saveMosaic');
+            Route::post('/live/mosaik/fertig', 'finishMosaic');
+            Route::post('/live/mosaik/poster', 'poster')->middleware('throttle:6,10,r24-');
+            Route::post('/live/licht', 'switchLight');
+            Route::post('/live/licht/farben', 'saveLight');
+            Route::post('/live/licht/code', 'lightCode');
+        });
+        Route::controller(C\ThingController::class)->group(function () {
+            Route::get('/dinge', 'index');
+            Route::get('/dinge/etiketten.pdf', 'labels')->middleware('throttle:30,1,r25-');
+            Route::post('/dinge/{thing?}', 'save');
+            Route::delete('/dinge/{thing}', 'destroy');
+        });
         Route::controller(C\GameAdminController::class)->group(function () {
             Route::get('/spiel', 'index');
             Route::post('/spiel', 'settings');
@@ -201,6 +219,15 @@ Route::prefix('/s/{slug}')->middleware('visitor')->group(function () {
         Route::get('/wand.json', 'wallData');
         Route::get('/dj', 'dj');
     });
+    Route::controller(C\LiveController::class)->group(function () {
+        Route::get('/mosaik', 'mosaic');
+        Route::get('/mosaik.json', 'mosaicData')->middleware('throttle:licht');
+        Route::get('/licht', 'light');
+        Route::get('/licht.json', 'lightData')->middleware('throttle:licht');
+        Route::get('/zeitreise', 'timeline');
+    });
+    Route::get('/dinge', [C\ThingController::class, 'all']);
+    Route::get('/ding/{thing}', [C\ThingController::class, 'show']);
 });
 
 // --- Nur lokal: Vorlagen für erzeugte Vorschaubilder (werkzeug/bilder.mjs) ---------------------------

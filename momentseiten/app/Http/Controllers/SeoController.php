@@ -28,8 +28,8 @@ class SeoController extends Controller
 
     public const STATIC = [
         'allgemein' => ['/', '/tools/', '/tools/fotoaufgaben-generator/', '/tools/bingo-generator/', '/tools/qr-tischkarten/', '/tools/lebensgeschichte-vorlage/', '/kontakt/', '/partner/bewerben/'],
-        'eventvault' => ['/eventvault/', '/eventvault/beispiele/', '/eventvault/funktionen/', '/eventvault/designs/', '/eventvault/ablauf/', '/eventvault/preise/', '/eventvault/hilfe/', '/eventvault/gestaltungsservice/'],
-        'evermemory' => ['/evermemory/', '/evermemory/beispiele/', '/evermemory/funktionen/', '/evermemory/designs/', '/evermemory/ablauf/', '/evermemory/preise/', '/evermemory/hilfe/', '/evermemory/gestaltungsservice/'],
+        'eventvault' => ['/eventvault/', '/eventvault/beispiele/', '/eventvault/mosaik/', '/eventvault/lichtermeer/', '/eventvault/zeitreise/', '/eventvault/funktionen/', '/eventvault/designs/', '/eventvault/ablauf/', '/eventvault/preise/', '/eventvault/hilfe/', '/eventvault/gestaltungsservice/'],
+        'evermemory' => ['/evermemory/', '/evermemory/beispiele/', '/evermemory/dinge-die-erzaehlen/', '/evermemory/funktionen/', '/evermemory/designs/', '/evermemory/ablauf/', '/evermemory/preise/', '/evermemory/hilfe/', '/evermemory/gestaltungsservice/'],
     ];
 
     public function index()

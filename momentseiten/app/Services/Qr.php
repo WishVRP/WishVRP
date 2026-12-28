@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Project;
 use App\Models\QrTarget;
 use App\Models\Table;
+use App\Models\Thing;
 use BaconQrCode\Common\ErrorCorrectionLevel;
 use BaconQrCode\Encoder\Encoder;
 use Dompdf\Dompdf;
@@ -16,13 +17,13 @@ class Qr
     public const QUIET = 4; // Module Ruhezone nach ISO/IEC 18004
 
     /** Codes sind zufällig (rund 71 Bit) und werden nie wiederverwendet. */
-    public static function create(Project $p, string $target = 'site', ?Table $table = null, ?string $label = null): QrTarget
+    public static function create(Project $p, string $target = 'site', ?Table $table = null, ?string $label = null, ?Thing $thing = null): QrTarget
     {
         do {
             $code = Str::lower(Str::random(14));
         } while (QrTarget::where('code', $code)->exists());
 
-        return QrTarget::create(['code' => $code, 'project_id' => $p->id, 'target' => $target, 'table_id' => $table?->id, 'label' => $label]);
+        return QrTarget::create(['code' => $code, 'project_id' => $p->id, 'target' => $target, 'table_id' => $table?->id, 'label' => $label, 'thing_id' => $thing?->id]);
     }
 
     public static function ensure(Project $p): QrTarget
@@ -103,6 +104,16 @@ class Qr
     }
 
     public static function dataUri(string $text): string { return 'data:image/png;base64,'.base64_encode(self::png($text, 700)); }
+
+    /** Jede Druckdatei wird vor der Ausgabe maschinell zurückgelesen. */
+    public static function pruefen(string $bytes, string $ext, array $expected): void
+    {
+        $got = self::decode($bytes, $ext);
+        if ($got !== null && array_diff($expected, $got)) {
+            report(new \RuntimeException('QR-Lesetest fehlgeschlagen: '.$ext));
+            throw new \DomainException('Die Druckdatei hat den Lesetest nicht bestanden und wurde nicht ausgegeben. Bitte melden Sie sich bei uns.');
+        }
+    }
 
     /**
      * Maschineller Lesetest am fertigen Ergebnis (PNG, SVG oder PDF).

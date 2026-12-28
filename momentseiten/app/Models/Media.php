@@ -35,6 +35,9 @@ use Illuminate\Support\Str;
  * @property int $focus_y
  * @property int $position
  * @property bool $is_stock
+ * @property Carbon|null $captured_at
+ * @property string|null $tone
+ * @property int|null $mosaic_slot
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -44,9 +47,12 @@ class Media extends Model
 
     protected $guarded = ['id'];
 
+    /** Aufnahmezeit aus der Kamera, sonst Zeitpunkt des Hochladens. */
+    public function zeit(): Carbon { return $this->captured_at ?? $this->created_at ?? now(); }
+
     protected function casts(): array
     {
-        return ['variants' => 'array', 'public_consent' => 'boolean', 'is_stock' => 'boolean'];
+        return ['variants' => 'array', 'public_consent' => 'boolean', 'is_stock' => 'boolean', 'captured_at' => 'datetime'];
     }
 
     protected static function booted(): void

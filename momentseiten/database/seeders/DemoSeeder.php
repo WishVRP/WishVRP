@@ -113,6 +113,7 @@ class DemoSeeder extends Seeder
         }
         $p->putSettings(['game' => ['mode' => 'teams', 'team_by' => 'eigen', 'jokers' => 3]]);
         $this->spiel($p, [['Miriam', 0], ['Tom', 1], ['Oma Hilde', 1], ['Ben', 2]]);
+        $this->abend($p);
         foreach ([['Miriam', 'Auf den kaputten Regenschirm. Ohne ihn stünden wir heute nicht hier.'], ['Oma Hilde', 'Werdet miteinander alt und bleibt dabei albern.']] as [$n, $t]) {
             $p->entries()->create(['kind' => 'guestbook', 'name' => $n, 'text' => $t, 'moderation' => 'approved']);
         }
@@ -149,6 +150,47 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /** Der Abend aus vielen Handys: 58 Ausschnitte eigener Motive mit Uhrzeit, verteilt auf die Gäste. */
+    private function abend(Project $p): void
+    {
+        $gaeste = $p->guests()->orderBy('id')->get();
+        $tische = $p->teams()->orderBy('id')->pluck('id');
+        foreach (['Tante Renate', 'Nico', 'Sophie', 'Ayşe', 'Elke', 'Uwe', 'Jan', 'Deniz', 'Mia', 'Paul'] as $i => $n) {
+            $gaeste->push(Access::createGuest($p, $n, $tische[$i % $tische->count()]));
+        }
+        $tag = now()->subDay()->startOfDay();
+        $bilder = glob(database_path('seeders/gaestebilder/*.jpg'));
+        foreach (app()->runningUnitTests() ? array_slice($bilder, 0, 8) : $bilder as $f) {
+            [$zeit, $nr] = explode('_', basename($f, '.jpg'));
+            $nr = (int) $nr;
+            [$h, $m] = array_map('intval', explode('-', $zeit));
+            // Je Augenblick lauter verschiedene Gäste
+            $g = $gaeste[($h + $nr * 3) % $gaeste->count()];
+            $x = MediaPipeline::intake($f, $p, basename($f), 'guest', $g->id, true)->refresh();
+            $x->update(['is_stock' => true, 'alt' => 'Beispielbild eines Gastes', 'moderation' => 'approved', 'captured_at' => $tag->copy()->addDays($h < 6 ? 1 : 0)->setTime($h, $m + intdiv($nr, 3), ($nr * 17) % 60)]);
+        }
+        // Auch die Bilder aus den Aufgaben gehören in den Abend
+        foreach ($p->media()->whereNotNull('guest_id')->whereNull('captured_at')->orderBy('id')->get() as $i => $x) {
+            $x->update(['captured_at' => $tag->copy()->setTime([15, 16, 17, 18, 19, 20, 20][$i % 7], [9, 36, 51, 42, 55, 38, 39][$i % 7])]);
+        }
+        $p->putSettings(['mosaik' => ['raster' => 'klein'], 'licht' => ['farben' => '#FF7A4D,#FFC46B,#FF8FA3']]);
+    }
+
+    /** @param list<array{0:string,1:string,2:string,3:?string,4:?string,5:string}> $dinge Titel, Ort, Motiv, Ton, Abschrift, Geschichte */
+    private function dinge(Project $p, array $dinge): void
+    {
+        foreach ($dinge as $i => [$titel, $ort, $motiv, $ton, $abschrift, $text]) {
+            $a = null;
+            if ($ton) {
+                $a = MediaPipeline::intake(public_path("ton/$ton.m4a"), $p, "$ton.m4a", 'thing', null, true)->refresh();
+                $a->update(['is_stock' => true]);
+            }
+            $d = $p->things()->create(['public_id' => Str::lower(Str::random(26)), 'title' => $titel, 'place' => $ort, 'story' => $text, 'transcript' => $abschrift, 'position' => $i, 'audio_id' => $a?->id,
+                'media_id' => $p->media()->where('public_id', $this->m[$motiv])->value('id')]);
+            Qr::create($p, 'thing', null, $titel, $d);
+        }
+    }
+
     private function partyspiel(): void
     {
         $p = $this->project('demo-partyspiel', 'eventvault', 'game', 'geburtstag', 'disco', 'Tilda wird 40', 'partyspiel', 'lena');
@@ -173,15 +215,23 @@ class DemoSeeder extends Seeder
         $this->bild($p, 'album', 'Illustration eines aufgeschlagenen Fotoalbums');
         $this->bild($p, 'blueten', 'Illustration mit Zweigen und Blüten');
         $this->bild($p, 'horizont', 'Illustration eines weiten Horizonts über dem Wasser');
+        $this->bild($p, 'rezeptbuch', 'Illustration eines alten Rezeptbuchs mit Kochlöffel, Eiern und Zimtstangen');
         $this->publish($p, ['unterzeile' => 'Sie hatte immer ein Bonbon in der Manteltasche', 'datum' => '1938 – 2024', 'ort' => '', 'bild' => $this->m['fenster']], [
             ['leben', 'Ein Leben am Fensterplatz', ['text' => "Margarete wuchs als jüngstes von vier Geschwistern über einer Bäckerei auf. Den Geruch von warmem Brot nannte sie später den einzigen Wecker, den sie je gebraucht habe.\n\nMit neunzehn begann sie in der Stadtbücherei und blieb dort vierzig Jahre. Wer als Kind nicht wusste, was er lesen sollte, bekam von ihr drei Bücher und die Erlaubnis, zwei davon furchtbar zu finden.\n\nIhren Mann Karl lernte sie beim Zurückbringen eines überfälligen Romans kennen. Die Gebühr hat er nie bezahlt, sie erwähnte es bis zuletzt.\n\nIm Alter saß sie am liebsten am Fenster zum Hof. Von dort kannte sie jede Katze, jedes Kind und jeden Umzugswagen.", 'bild' => $this->m['album']]],
             ['zeitleiste', 'Stationen', ['stationen' => [['jahr' => '1938', 'titel' => 'Geboren', 'text' => 'Als jüngstes von vier Geschwistern.', 'bild' => null], ['jahr' => '1957', 'titel' => 'Stadtbücherei', 'text' => 'Der erste Arbeitstag. Sie sortierte das falsche Regal und behielt die Ordnung bei.', 'bild' => null], ['jahr' => '1961', 'titel' => 'Hochzeit mit Karl', 'text' => 'Mit Kartoffelsalat für sechzig Leute, alles selbst gemacht.', 'bild' => null], ['jahr' => '1997', 'titel' => 'Ruhestand', 'text' => 'Von da an las sie dienstags im Kindergarten vor.', 'bild' => null], ['jahr' => '2024', 'titel' => 'Abschied', 'text' => 'Zu Hause, am Fenster, im Kreis der Familie.', 'bild' => $this->m['horizont']]]]],
             ['zitat', '', ['text' => 'Man muss nicht alles aufheben. Aber das Richtige.', 'quelle' => 'Margarete']],
             ['galerie', 'Bilder', ['bilder' => [$this->m['album'], $this->m['blueten'], $this->m['horizont']], 'gast' => false]],
+            ['dinge', 'Dinge, die von ihr erzählen', ['text' => 'An diesen Dingen klebt ein kleiner Code. Wer ihn mit dem Handy ansieht, landet hier.']],
             ['stammbaum', 'Familie', ['personen' => [['name' => 'Wilhelm und Erna', 'beziehung' => 'Eltern', 'generation' => '2'], ['name' => 'Karl', 'beziehung' => 'Ehemann', 'generation' => '3'], ['name' => 'Ruth', 'beziehung' => 'Schwester', 'generation' => '3'], ['name' => 'Johanna', 'beziehung' => 'Tochter', 'generation' => '4'], ['name' => 'Emil und Clara', 'beziehung' => 'Enkel', 'generation' => '5']]]],
             ['familie', 'Von uns erzählt', ['text' => '']],
             ['kondolenz', 'Kondolenzbuch', ['text' => 'Hier ist Platz für eine Erinnerung oder einen Gruß. Wir lesen alles, bevor es erscheint.']],
             ['kerzen', 'Eine Kerze anzünden', ['text' => '']],
+        ]);
+        $hinweis = 'Dies ist ein Beispielton, am Computer erzeugt. Auf einer echten Gedenkseite hören Sie hier zum Beispiel eine alte Sprachnachricht. ';
+        $this->dinge($p, [
+            ['Das Rezeptbuch', 'Küche, oberste Schublade', 'rezeptbuch', 'spieluhr', $hinweis.'Zu hören ist eine Spieluhr mit dem Wiegenlied von Johannes Brahms.', "Der Käsekuchen steht auf Seite 34, und die Seite klebt. Wer ihn nachbacken will, muss wissen, dass sie beim Zucker geschummelt hat. Aufgeschrieben sind 200 Gramm, genommen hat sie nach Gefühl.\n\nBeim Backen lief immer die Spieluhr auf dem Küchenschrank. War die Melodie zweimal durch, war der Teig fertig."],
+            ['Der Platz am Fenster', 'Wohnzimmer', 'fenster', 'regen', $hinweis.'Zu hören ist Regen an einer Fensterscheibe.', 'Hier hat sie gelesen, jeden Tag, auch wenn Besuch da war. Bei Regen am liebsten. „Dann stört einen niemand mit schönem Wetter“, sagte sie.'],
+            ['Das grüne Fotoalbum', 'Bücherregal, ganz unten', 'album', null, null, 'Unter jedem Bild steht ein Datum, nur unter einem nicht: das Paar am See. Sie hat nie verraten, wer die beiden sind. Clara glaubt, sie weiß es.'],
         ]);
         foreach ([['family', 'Johanna', 'Wenn ich krank war, las sie mir das Ende zuerst vor, damit ich mich nicht sorgen musste.'], ['condolence', 'Familie Kern, Hinterhaus', 'Sie hat unserem Sohn das Lesen beigebracht, zwischen Mülltonnen und Fahrrädern. Danke dafür.'], ['condolence', 'Eine frühere Kollegin', 'Ihr Regal steht noch genau so.'], ['candle', 'Clara', null], ['candle', 'Emil', null], ['candle', 'R. K.', null]] as [$k, $n, $t]) {
             $p->entries()->create(['kind' => $k, 'name' => $n, 'text' => $t, 'moderation' => 'approved']);
@@ -261,12 +311,18 @@ class DemoSeeder extends Seeder
         $this->bild($p, 'album', 'Illustration eines aufgeschlagenen Fotoalbums');
         $this->bild($p, 'blumen', 'Rosa Blüten im Abendlicht');
         $this->bild($p, 'flamme', 'Brennende Kerze in einem Glas');
+        $this->bild($p, 'hobelbank', 'Illustration einer Hobelbank mit altem Holzhobel und Spänen');
         $this->publish($p, ['unterzeile' => 'Tischler, Sonntagsbäcker, Opa', 'datum' => '1936 – 2024', 'ort' => '', 'bild' => $this->m['abendsonne']], [
             ['leben', 'Was er hinterlässt', ['text' => "In fast jedem Haus der Straße steht etwas von ihm: ein Regal, eine Wiege, eine Tür, die endlich nicht mehr klemmt. Rechnungen schrieb er ungern, Skizzen auf Brottüten dafür umso lieber.\n\nSonntags roch die Werkstatt nach Hefe statt nach Leim. Dann gab es Kuchen, und wer vorbeikam, blieb.", 'bild' => $this->m['album']]],
             ['zeitleiste', 'Sein Weg', ['stationen' => [['jahr' => '1936', 'titel' => 'Geboren in Musterdorf', 'text' => 'Als zweiter Sohn eines Stellmachers.', 'bild' => null], ['jahr' => '1951', 'titel' => 'Lehre', 'text' => 'Das Gesellenstück, ein Nähtisch, steht heute bei seiner Enkelin.', 'bild' => null], ['jahr' => '1960', 'titel' => 'Hochzeit mit Lotte', 'text' => 'Den Schrank für die gemeinsame Wohnung baute er in der Nacht davor fertig.', 'bild' => $this->m['blumen']], ['jahr' => '1968', 'titel' => 'Die eigene Werkstatt', 'text' => 'Zwei Hobelbänke, ein Radio und ein Hund.', 'bild' => null], ['jahr' => '2001', 'titel' => 'Ruhestand, angeblich', 'text' => 'Er reparierte weiter, nur ohne Rechnung.', 'bild' => null], ['jahr' => '2024', 'titel' => 'Abschied', 'text' => 'Wir haben ihm eine Brottüte mitgegeben und einen Bleistift.', 'bild' => $this->m['flamme']]]]],
             ['zitat', '', ['text' => 'Holz verzeiht viel, wenn man ihm Zeit lässt.', 'quelle' => 'Heinrich']],
+            ['dinge', 'Dinge, die von ihm erzählen', ['text' => 'In der Werkstatt kleben jetzt kleine Codes. Wer einen scannt, hört und liest, was es mit dem Stück auf sich hat.']],
             ['kondolenz', 'Kondolenzbuch', ['text' => 'Welches Möbelstück von ihm steht bei Ihnen? Wir freuen uns über jede Geschichte.']],
             ['kerzen', 'Eine Kerze anzünden', ['text' => '']],
+        ]);
+        $this->dinge($p, [
+            ['Opas Hobelbank', 'Werkstatt, am Fenster', 'hobelbank', 'hobelbank', 'Dies ist ein Beispielton, am Computer erzeugt. Auf einer echten Gedenkseite hören Sie hier zum Beispiel Heinrichs Stimme. Zu hören ist ein Hobel, der über Holz gezogen wird.', "Die Kerbe vorn links stammt von Paul. Er war fünf und wollte helfen. Heinrich hat nicht geschimpft, sondern das Datum danebengeschrieben: 14. März 1994. Man kann es noch lesen, wenn man mit dem Finger darüberfährt.\n\nDer Hobel ist älter als die Bank. Er hat ihn 1958 von seinem Meister bekommen, mit einem einzigen Satz dazu: „Mach was draus.“"],
+            ['Die Skizzen auf den Brottüten', 'Schublade unter der Bank', 'album', null, null, 'Lotte hat sie alle aufgehoben, 212 Stück. Auf der ersten ist die Wiege für Karin, auf der letzten ein Vogelhaus. Das Vogelhaus hängt inzwischen.'],
         ]);
         foreach ([['condolence', 'Familie Ahrens', 'Unsere Haustür schließt seit 1987 leise. Wir denken jedes Mal an ihn.'], ['condolence', 'Karin', 'Der Nähtisch hat inzwischen das vierte Kind groß werden sehen.'], ['candle', 'Lotte', null], ['candle', 'Paul', null]] as [$k, $n, $t]) {
             $p->entries()->create(['kind' => $k, 'name' => $n, 'text' => $t, 'moderation' => 'approved']);

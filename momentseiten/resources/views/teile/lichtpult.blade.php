@@ -1,0 +1,7 @@
+{{-- Schaltpult für Gastgebende und DJ. Ohne Skript lösen die Knöpfe dasselbe über das Formular aus. --}}
+@php($L = App\Services\Licht::class) @php($stand ??= $L::stand($project)) @php($tische ??= $L::tische($project))
+<div class="pult" data-pult="{{ $project->siteUrl('licht.json') }}"><script type="application/json" data-stand>@json($stand)</script><script type="application/json" data-tische>@json($tische ?: collect(range(0, 4))->map(fn ($i) => ['x' => $i / 4]))</script>
+<canvas class="saal" role="img" aria-label="Vorschau: so leuchten die Handys im Saal"></canvas>
+<p class="pultstand"><strong data-zustand>{{ $stand['an'] ? 'Das Licht läuft.' : 'Bereit.' }}</strong><span data-dabeizahl>{{ $stand['dabei'] }} Handys leuchten mit</span></p>
+<form method="post" action="/projekt/{{ $project->public_id }}/live/licht">@csrf<fieldset class="programmwahl"><legend>Was soll das Licht machen?</legend>@foreach ($L::PROGRAMME as $k => [$n, $x])<label><input type="radio" name="programm" value="{{ $k }}" @checked($stand['programm'] === $k)><span><b>{{ $n }}</b><small>{{ $x }}</small></span></label>@endforeach</fieldset>
+<div class="pultknoepfe"><label>Wie lange? <select name="minuten">@foreach ($L::DAUER as $k => $n)<option value="{{ $k }}" @selected($k === 4)>{{ $n }}</option>@endforeach</select></label><button class="knopf gross" name="aktion" value="start"><x-symbol name="light-bulb" />Licht an</button><button class="knopf leise" name="aktion" value="stopp">Licht aus</button></div></form></div>

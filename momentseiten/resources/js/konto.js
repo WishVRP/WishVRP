@@ -18,3 +18,6 @@ if (brief) {
     const sichern = () => { clearTimeout(t); auto.textContent = 'Änderungen werden gesichert …'; t = setTimeout(async () => { const d = new FormData(brief); d.set('aktion', 'sichern'); const r = await fetch(brief.action, { method: 'POST', body: d, headers: { Accept: 'application/json' } }).catch(() => null); auto.textContent = r?.ok ? 'Alles gesichert' : 'Noch nicht gesichert. Bitte Angaben und Verbindung prüfen.'; }, 1200); };
     brief.addEventListener('input', sichern);
 }
+// Lichtpult und Gegenstände
+if (document.querySelector('[data-pult]')) import('./licht.js').then((m) => m.pult(document.querySelector('[data-pult]')));
+document.querySelectorAll('form[data-ding]').forEach((f) => import('./dinge.js').then((m) => m.starten(f)));

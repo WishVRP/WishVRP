@@ -83,3 +83,30 @@ document.querySelectorAll('[data-live]').forEach((w) => {
     const zeig = (k) => { const f = document.createElement('iframe'); f.src = k.dataset.seite; f.title = `Beispielseite ${k.dataset.titel}`; g.replaceChildren(f); knoepfe.forEach((x) => x.setAttribute('aria-pressed', x === k)); };
     knoepfe.forEach((k) => k.addEventListener('click', () => zeig(k))); w.querySelector('[data-start]').addEventListener('click', () => zeig(knoepfe[0]));
 });
+
+// Große Auftritte: laden erst, wenn sie in die Nähe des Bildschirms kommen
+const nah = (sel, los) => document.querySelectorAll(sel).forEach((w) => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); los(w); } }, { rootMargin: '900px' }); o.observe(w); });
+nah('[data-mosaikflug]', (w) => import('./mosaikflug.js').then((m) => m.starten(w)).catch(() => {}));
+nah('[data-lichtdemo]', async (w) => {
+    const { saal } = await import('./licht.js'), c = w.querySelector('canvas'), k = w.querySelector('[data-tanz]'), paare = { warm: ['#FF7A4D', '#FFC46B', '#FF8FA3'], rose: ['#FF5C8A', '#FFB3C7', '#FFF0D8'], meer: ['#38B6FF', '#7CF0D2', '#F2F7FF'], gruen: ['#7BE07B', '#E9F5A8', '#FFD27A'] };
+    const male = saal(c, Array.from({ length: 10 }, (_, i) => ({ x: i / 9 })), 11), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches; let start = null, da = false, laeuft = false;
+    const wahl = (n) => w.querySelector(`[name=${n}]:checked`).value;
+    const l = () => { if (!da) { laeuft = false; return; } male(wahl('lichtart'), start === null ? null : ruhig ? 6.2 : (performance.now() - start) / 1000, paare[wahl('lichtfarbe')]); requestAnimationFrame(l); };
+    new IntersectionObserver(([e]) => { da = e.isIntersecting; if (da && !laeuft) { laeuft = true; l(); } }).observe(c);
+    k.addEventListener('click', () => { start = start === null ? performance.now() : null; k.setAttribute('aria-pressed', start !== null); k.querySelector('span').textContent = start === null ? 'Eröffnungstanz beginnen' : 'Licht aus'; });
+    w.addEventListener('change', (e) => { if (e.target.name === 'lichtart' && start !== null) start = performance.now(); });
+});
+document.querySelectorAll('[data-zeitdemo]').forEach((w) => {
+    const l = JSON.parse(w.querySelector('script').textContent), r = w.querySelector('input'), bilder = [...w.querySelectorAll('img')]; let jetzt = -1;
+    const zeig = () => { const n = Number(r.value); if (n === jetzt) return; jetzt = n; const [uhr, was, motiv, zahl] = l[n]; w.querySelector('[data-uhr]').textContent = uhr; w.querySelector('[data-was]').textContent = was; w.querySelector('[data-zahl]').textContent = zahl === 1 ? 'aus einem Handy' : `aus ${zahl} Handys`; r.setAttribute('aria-valuetext', `${uhr} Uhr, ${was}`); bilder.forEach((b, i) => { b.src = `/motive/${motiv}-800.jpg`; b.closest('li').hidden = i >= zahl; }); w.querySelector('ul').dataset.zahl = zahl; };
+    r.addEventListener('input', zeig); r.max = l.length - 1; r.value = l.findIndex((x) => x[0] === '21:43'); zeig();
+});
+document.querySelectorAll('[data-dingdemo]').forEach((w) => {
+    const teile = [...w.querySelectorAll('[data-ding]')];
+    w.addEventListener('click', (e) => {
+        const g = e.target.closest('[data-waehle]'), s = e.target.closest('[data-scan]');
+        if (g) { w.querySelectorAll('[data-waehle]').forEach((k) => k.setAttribute('aria-pressed', k === g)); teile.forEach((t) => { t.hidden = t.dataset.ding !== g.dataset.waehle; if (t.hidden) t.querySelector('audio')?.pause(); }); }
+        if (s) { const t = s.closest('[data-ding]'); t.classList.add('gescannt'); s.setAttribute('aria-expanded', 'true'); const z = t.querySelector('[data-abspielen]:not([hidden]), [data-antwort]'); setTimeout(() => z?.focus({ preventScroll: true }), 450); t.querySelector('.dinghandy').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    });
+});
+document.querySelectorAll('[data-hoeren]').forEach((w) => import('./hoeren.js').then((m) => m.starten(w)));

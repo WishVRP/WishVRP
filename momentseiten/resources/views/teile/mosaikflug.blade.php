@@ -1,0 +1,4 @@
+@php($H = $H ?? 'h2')
+<section class="mosaikflug" id="mosaik" data-mosaikflug data-ziel="/motive/paar-1600.jpg" data-bogen="/motive/mosaik-teile.webp" data-x=".5" data-stand="anfang"><div class="flugbuehne"><img src="/motive/paar-800.jpg" width="800" height="600" alt="" loading="lazy"><canvas aria-hidden="true"></canvas>
+<div class="flugtext erst"><{{ $H }}>Alle machen Fotos. Und plötzlich …</{{ $H }}><p>Scrollt langsam weiter.</p></div>
+<div class="flugtext dann"><p class="gross">… werden daraus ihr.</p><p>Das lebende Mosaik auf eurer Leinwand: Jedes Gästefoto fliegt an seinen Platz. Um Mitternacht setzt sich der letzte Stein ein, und am Morgen habt ihr das Poster für die Wand.</p><p class="taten"><a class="knopf" href="/s/demo-hochzeit/mosaik?beamer=1" rel="nofollow">Auf der Leinwand ansehen</a>@unless ($allein ?? false)<a class="knopf leise" href="/eventvault/mosaik/">So funktioniert es</a>@endunless</p></div></div></section>

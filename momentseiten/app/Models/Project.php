@@ -119,6 +119,9 @@ class Project extends Model
     /** @return HasMany<Capsule, $this> */
     public function capsules(): HasMany { return $this->hasMany(Capsule::class); }
 
+    /** @return HasMany<Thing, $this> */
+    public function things(): HasMany { return $this->hasMany(Thing::class)->orderBy('position')->orderBy('id'); }
+
     /** @return HasMany<QrTarget, $this> */
     public function qrTargets(): HasMany { return $this->hasMany(QrTarget::class); }
 

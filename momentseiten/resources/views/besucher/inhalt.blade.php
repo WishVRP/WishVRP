@@ -14,7 +14,7 @@
 @continue($s['hidden'])
 @php($d = $s['data']) @php($def = App\Support\Sections::all()[$s['type']]) @php($an = empty($def['feature']) || $project->hasFeature($def['feature']))
 @continue(! $vorschau && ! $an)
-@php($weit = in_array($s['type'], ['galerie', 'stammbaum', 'zeitleiste'], true))
+@php($weit = in_array($s['type'], ['galerie', 'stammbaum', 'zeitleiste', 'dinge'], true))
 @php($leer = collect($d)->flatten()->filter(fn ($x) => is_string($x) ? $x !== '' : (bool) $x)->isEmpty() && empty($def['feature']))
 @continue($leer && ! $vorschau)
 <section class="abschnitt {{ $s['type'] === 'zitat' ? 'zitat' : '' }}" id="{{ $s['type'] }}" data-abschnitt="{{ $s['id'] }}">
@@ -58,6 +58,7 @@
 @case('faq')@foreach ($d['fragen'] as $f)<details><summary>{{ $f['frage'] }}</summary><p>{!! nl2br(e($f['antwort'])) !!}</p></details>@endforeach @break
 @case('rueckmeldung')<p class="prosa">{!! nl2br(e($d['text'])) !!}@if ($d['frist']) Antwort bitte bis {{ Illuminate\Support\Carbon::parse($d['frist'])->translatedFormat('j. F Y') }}.@endif</p><p class="taten mitte-flex"><a class="knopf" href="{{ $project->siteUrl('rueckmeldung') }}">Rückmeldung geben</a></p>@break
 @case('mitmachen')<p class="prosa">{!! nl2br(e($d['text'])) !!}</p><p class="taten mitte-flex"><a class="knopf" href="{{ $project->siteUrl('mitmachen') }}">Mitmachen</a></p>@break
+@case('dinge')<p class="prosa">{!! nl2br(e($d['text'])) !!}</p>@php($dl = $project->things()->with('media', 'audio')->where('visible', true)->limit(12)->get())@if ($dl->isNotEmpty())@include('besucher.dingliste', ['dinge' => $dl])@else<p class="nochleer">Gegenstände legen Sie unter „Dinge, die erzählen“ an.</p>@endif @break
 @case('gaestebuch') @case('kondolenz') @case('familie')
     @php($art = ['gaestebuch' => 'guestbook', 'kondolenz' => 'condolence', 'familie' => 'family'][$s['type']])
     @if ($d['text'])<p class="prosa">{!! nl2br(e($d['text'])) !!}</p>@endif

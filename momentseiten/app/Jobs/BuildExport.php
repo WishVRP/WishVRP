@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\User;
 use App\Notifications\ServiceMail;
 use App\Services\MediaPipeline;
+use App\Services\Mosaik;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Process;
@@ -38,6 +39,7 @@ class BuildExport implements ShouldQueue
                 'zip' => [$this->originals($e->project, $work), 'zip'],
                 'archive' => [$this->archive($e->project, $work), 'zip'],
                 'film' => [$this->film($e, $work), 'mp4'],
+                'mosaik' => [$this->mosaik($e->project, $work), 'jpg'],
                 default => throw new \DomainException('Unbekannte Exportart.'),
             };
             $path = "exporte/$e->project_id/$e->public_id.$ext";
@@ -45,7 +47,7 @@ class BuildExport implements ShouldQueue
             MediaPipeline::disk()->put($path, $h);
             is_resource($h) && fclose($h);
             $e->update(['status' => 'ready', 'path' => $path, 'bytes' => filesize($file), 'expires_at' => now()->addDays(14)]);
-            User::find($e->user_id)?->notify(new ServiceMail($e->kind === 'film' ? 'Der Film ist fertig' : 'Der Export liegt bereit', ['Die Datei steht 14 Tage zum Herunterladen bereit.'], 'Zum Projekt', route('project', $e->project)));
+            User::find($e->user_id)?->notify(new ServiceMail(['film' => 'Der Film ist fertig', 'mosaik' => 'Euer Mosaikposter ist fertig'][$e->kind] ?? 'Der Export liegt bereit', ['Die Datei steht 14 Tage zum Herunterladen bereit.'], 'Zum Projekt', route('project', $e->project)));
         } finally {
             Process::run(['rm', '-rf', $work]);
         }
@@ -72,6 +74,13 @@ class BuildExport implements ShouldQueue
     private function name(Media $m): string
     {
         return $m->created_at->format('Y-m-d_His').'_'.Str::slug($m->guest->alias ?? 'eigene', '-', 'de').'_'.substr($m->public_id, 0, 6).'.'.pathinfo((string) $m->original_path, PATHINFO_EXTENSION);
+    }
+
+    private function mosaik(Project $p, string $work): string
+    {
+        Mosaik::poster($p, "$work/mosaik.jpg");
+
+        return "$work/mosaik.jpg";
     }
 
     /** Alle Originale (ohne Standortdaten), auch noch nicht freigegebene – sie gehören den Gastgebenden. */
@@ -115,8 +124,9 @@ class BuildExport implements ShouldQueue
         }
         $doc = $p->publishedRevision->content ?? $p->content;
         $entries = $p->entries()->with('media')->where('moderation', 'approved')->oldest()->get();
-        $zip->addFromString('index.html', view('druck.archiv', ['project' => $p, 'doc' => $doc, 'dateien' => $files, 'eintraege' => $entries])->render());
-        $zip->addFromString('daten.json', json_encode(['titel' => $p->title, 'inhalt' => $doc, 'eintraege' => $entries->map->only('kind', 'name', 'text', 'created_at')], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $things = $p->things()->with('media', 'audio')->get();
+        $zip->addFromString('index.html', view('druck.archiv', ['project' => $p, 'doc' => $doc, 'dateien' => $files, 'eintraege' => $entries, 'dinge' => $things])->render());
+        $zip->addFromString('daten.json', json_encode(['titel' => $p->title, 'inhalt' => $doc, 'eintraege' => $entries->map->only('kind', 'name', 'text', 'created_at'), 'dinge' => $things->map->only('title', 'place', 'story', 'transcript')], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
         $zip->close();
 
         return "$work/archiv.zip";

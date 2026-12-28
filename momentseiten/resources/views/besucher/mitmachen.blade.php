@@ -43,6 +43,7 @@
     </div>
     @if ($verlauf->isNotEmpty())<section class="kasten"><h2>Eure Aufgaben @if ($g['mode'] !== 'frei')<span>· {{ $punkte }} Punkte</span>@endif</h2><ul class="verlauf">@foreach ($verlauf as $s)<li><b>{{ $s->challenge->title }}</b><span>{{ ['pending' => 'wird geprüft', 'approved' => 'freigegeben', 'rejected' => 'nicht angenommen', 'revoked' => 'zurückgenommen'][$s->status] }}</span></li>@endforeach</ul></section>@endif
     @endif
+    @if ($project->hasFeature('lichtermeer'))<a class="kasten lichtkarte" href="{{ $project->siteUrl('licht') }}"><x-symbol name="light-bulb" /><span><b>Leuchtet mit beim Lichtermeer</b>Alle Handys im Saal werden zusammen ein großes Licht.</span></a>@endif
     @if ($project->hasFeature('gastuploads'))
     <section class="kasten"><h2>Eigene Bilder teilen</h2><form class="aufnahme" data-mehrfach="{{ $project->siteUrl('upload') }}">@csrf
         <div class="dateiknopf"><x-symbol name="photo" /><span data-dateitext>Fotos und Videos auswählen</span><input type="file" multiple accept="image/*,video/*" aria-label="Fotos und Videos auswählen" data-datei></div>

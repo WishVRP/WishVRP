@@ -61,6 +61,15 @@ class SiteController extends Controller
         return view("seiten.$page", ['brand' => $brand, 'seo' => new Seo($meta[0], $meta[1], "/$brand/$page/", $brand), 'pakete' => Pricing::products($brand, ['paket', 'service', 'anfrage']), 'ev' => $ev, 'stil' => $r->query('stil')]);
     }
 
+    /** Eigene Seite für Mosaik, Lichtermeer, Zeitreise und erzählende Dinge. */
+    public function highlight(Request $r, string $schluessel)
+    {
+        $this->open($r);
+        $g = config("glanzstuecke.$schluessel");
+
+        return view('seiten.glanzstueck', ['g' => $g, 'schluessel' => $schluessel, 'brand' => $g['brand'], 'ev' => $g['brand'] === 'eventvault', 'seo' => new Seo($g['titel'], $g['text'], "/{$g['brand']}/$schluessel/", $g['brand'])]);
+    }
+
     public function tools(Request $r)
     {
         $this->open($r);

@@ -8,13 +8,13 @@
 $basisE = ['einladung', 'qr', 'rsvp', 'ablauf', 'galerie_eigene', 'tischplan'];
 $premium = [...$basisE, 'galerie', 'gastuploads', 'gaestebuch', 'export'];
 $spiele = ['fotoaufgaben', 'missionen', 'bingo', 'quiz', 'rangliste', 'abstimmung'];
-$deluxe = [...$premium, ...$spiele, 'fotowand', 'musikwuensche', 'awards', 'zeitkapsel', 'film'];
+$deluxe = [...$premium, ...$spiele, 'fotowand', 'musikwuensche', 'awards', 'zeitkapsel', 'film', 'mosaik', 'lichtermeer', 'zeitreise'];
 $memBasic = ['lebensgeschichte', 'zeitleiste', 'galerie_eigene', 'galerie', 'qr', 'export'];
-$memPlus = [...$memBasic, 'familienbeitraege', 'audio', 'kondolenzbuch', 'kerzen', 'gastuploads', 'gaestebuch'];
+$memPlus = [...$memBasic, 'familienbeitraege', 'audio', 'kondolenzbuch', 'kerzen', 'gastuploads', 'gaestebuch', 'dinge'];
 $memPremium = [...$memPlus, 'video', 'stammbaum', 'weitere_verwalter', 'film'];
 
 return [
-    'version' => '2026-12-test-1',
+    'version' => '2026-12-test-2',
     'waehrung' => 'EUR',
     'ust_satz' => 19,
     'produkte' => [

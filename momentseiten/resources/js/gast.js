@@ -68,4 +68,12 @@ if (rl) setInterval(async () => {
         rl.replaceChildren(...j.rows.map((r) => { const li = document.createElement('li'); if (r.rank === 1 && r.points) li.className = 'vorn'; const b = document.createElement('b'), n = document.createElement('span'), p = document.createElement('span'); b.textContent = r.rank; n.textContent = r.name; p.textContent = r.points; li.append(b, n, p); return li; }));
     } catch { /* nächster Versuch folgt */ }
 }, 8000);
+// Musikwünsche nachladen, ohne das Lichtpult zu unterbrechen
+const mw = document.querySelector('[data-wuensche]'); if (mw) setInterval(async () => { try { const r = await fetch(location.href); if (r.ok) mw.replaceChildren(...new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('[data-wuensche]').children); } catch { /* nächster Versuch folgt */ } }, 20000);
 const neu = document.querySelector('[data-neuladen]'); if (neu) setTimeout(() => location.reload(), neu.dataset.neuladen * 1000);
+
+if (document.querySelector('[data-mosaik]')) import('./mosaik.js').then((m) => m.starten(document.querySelector('[data-mosaik]')));
+if (document.querySelector('[data-licht]')) import('./licht.js').then((m) => m.handy(document.querySelector('[data-licht]')));
+if (document.querySelector('[data-pult]')) import('./licht.js').then((m) => m.pult(document.querySelector('[data-pult]')));
+if (document.querySelector('[data-zeitreise]')) import('./zeitreise.js').then((m) => m.starten(document.querySelector('[data-zeitreise]')));
+document.querySelectorAll('[data-hoeren]').forEach((w) => import('./hoeren.js').then((m) => m.starten(w)));

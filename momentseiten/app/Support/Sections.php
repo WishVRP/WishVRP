@@ -37,6 +37,7 @@ class Sections
             'danke' => ['bereich' => self::EV, 'name' => 'Danksagung', 'fields' => ['text' => $f('Text', 'textarea'), 'bild' => $f('Bild', 'media')]],
             'leben' => ['bereich' => self::EM, 'name' => 'Lebensgeschichte', 'fields' => ['text' => $f('Text', 'textarea'), 'bild' => $f('Bild', 'media')]],
             'zeitleiste' => ['bereich' => self::EM, 'name' => 'Zeitleiste', 'fields' => ['stationen' => $list('Stationen', ['jahr' => $f('Jahr oder Zeitraum'), 'titel' => $f('Station'), 'text' => $f('Text', 'textarea'), 'bild' => $f('Bild', 'media')], 'Station')]],
+            'dinge' => ['bereich' => self::EM, 'name' => 'Dinge, die erzählen', 'feature' => 'dinge', 'fields' => ['text' => $f('Einleitung', 'textarea')]],
             'kondolenz' => ['bereich' => self::EM, 'name' => 'Kondolenzbuch', 'feature' => 'kondolenzbuch', 'fields' => ['text' => $f('Einleitung', 'textarea')]],
             'kerzen' => ['bereich' => self::EM, 'name' => 'Virtuelle Kerzen', 'feature' => 'kerzen', 'fields' => ['text' => $f('Einleitung', 'textarea')]],
             'familie' => ['bereich' => self::EM, 'name' => 'Beiträge der Familie', 'feature' => 'familienbeitraege', 'fields' => ['text' => $f('Einleitung', 'textarea')]],

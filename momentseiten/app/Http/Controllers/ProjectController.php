@@ -76,7 +76,7 @@ class ProjectController extends Controller
         Access::authorize('export', $project);
         $e = $project->exports()->where('public_id', $export)->where('status', 'ready')->where('expires_at', '>', now())->firstOrFail();
         Audit::log('export.geladen', $project, ['art' => $e->kind]);
-        $ext = $e->kind === 'film' ? 'mp4' : 'zip';
+        $ext = ['film' => 'mp4', 'mosaik' => 'jpg'][$e->kind] ?? 'zip';
 
         return MediaPipeline::disk()->download($e->path, 'momentseiten-'.$e->kind.'-'.$e->created_at->format('Y-m-d').'.'.$ext);
     }

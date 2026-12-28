@@ -29,6 +29,15 @@ const teile = {
         await p.goto(`/editor/${ids['demo-hochzeit']}`); await p.waitForTimeout(1500); await schuss(p, 'host-editor'); await p.getByRole('button', { name: 'Design', exact: true }).click(); await p.waitForTimeout(500); await schuss(p, 'host-farben');
         await p.setViewportSize({ width: 1000, height: 625 }); for (const [n, x, z] of [['host-projekt', ''], ['host-gaeste', '/gaeste', 'h2:text-is("Haushalte")'], ['host-tische', '/tische', 'h2:text-is("Tische")'], ['host-moderation', '/moderation'], ['host-qr', '/qr'], ['host-spiel', '/spiel'], ['host-freigabe', '/freigabe']]) { await p.goto(u + x); await schuss(p, n, z); }
     },
+    async glanz() {
+        const h = '/s/demo-hochzeit', los = async (u, n, b, ho, vor, login) => { const p = await neu(b, ho); if (login) await anmelden(p, login); await p.goto(u); await p.waitForTimeout(900); if (vor) await vor(p); await schuss(p, n, null); await p.context().close(); };
+        await Promise.all([
+            los(`${h}/mosaik?beamer=1`, 'mosaik-wand', 1280, 720), los(`${h}/mosaik`, 'mosaik-handy', 390, 800, (p) => p.selectOption('[data-name]', 'Miriam')), los(`${h}/licht`, 'licht-handy', 390, 800),
+            los(`${h}/zeitreise`, 'zeitreise-laptop', 1280, 800, async (p) => { await p.locator('.zeitkopf, [data-zeitreise]').first().evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 20)); }), los(`${h}/zeitreise`, 'zeitreise-handy', 390, 800),
+        ]);
+        const ding = php("echo App\\Models\\Thing::where('title','Opas Hobelbank')->value('public_id');");
+        await Promise.all([los(`/s/demo-lebensweg/ding/${ding}`, 'ding-handy', 390, 800), los(`/projekt/${IDS['demo-hochzeit']}/live`, 'licht-pult', 1000, 625, async (p) => { await p.locator('[data-pult]').evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 60)); await p.waitForTimeout(500); }, 'lena@example.test'), los(`/projekt/${IDS['demo-lebensweg']}/dinge`, 'ding-verwaltung', 1000, 625, null, 'familie@example.test')]);
+    },
     async gedenken() { const u = '/s/demo-gedenkseite'; await Promise.all([handy(u, 'gedenk-anfang'), handy('/s/demo-lebensweg', 'gedenk-zeitleiste', 'h2:has-text("Sein Weg")'), handy(u, 'gedenk-buch', 'h2:has-text("Kondolenzbuch")'), handy(u, 'gedenk-kerze', 'h2:has-text("Eine Kerze")'), handy(u, 'gedenk-familie', 'h2:has-text("Familie")')].map((f) => f())); const p = await neu(1280, 800); await anmelden(p, 'familie@example.test'); const ids = IDS, g = ids['demo-gedenkseite']; await p.goto(`/editor/${g}`); await p.waitForTimeout(1500); await schuss(p, 'gedenk-editor'); await p.setViewportSize({ width: 1000, height: 625 }); for (const [n, x] of [['gedenk-freigabe', '/freigabe'], ['gedenk-team', '/team'], ['gedenk-qr', '/qr']]) { await p.goto(`/projekt/${g}${x}`); await schuss(p, n); } },
     async szenen() {
         const a = CODE, b = CODE;

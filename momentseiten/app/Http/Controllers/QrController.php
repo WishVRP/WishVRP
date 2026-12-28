@@ -58,7 +58,7 @@ class QrController extends Controller
             default => Qr::pdf('druck.qr', ['project' => $project, 'url' => $url, 'bild' => Qr::dataUri($url), 'label' => $qr->label]),
         };
         $ext = $format === 'trauerkarte' ? 'pdf' : $format;
-        $this->verify($bytes, $ext, [$url]);
+        Qr::pruefen($bytes, $ext, [$url]);
 
         return response($bytes, 200, ['Content-Type' => ['png' => 'image/png', 'svg' => 'image/svg+xml', 'pdf' => 'application/pdf'][$ext], 'Content-Disposition' => "attachment; filename=\"qr-$qr->id.$ext\""]);
     }
@@ -71,19 +71,9 @@ class QrController extends Controller
             throw new \DomainException('Legt zuerst Tische und Tischcodes an.');
         }
         $pdf = Qr::pdf('druck.tischkarten', ['project' => $project, 'karten' => $codes->map(fn ($q) => ['name' => $q->table->name, 'url' => Qr::url($q), 'bild' => Qr::dataUri(Qr::url($q))])]);
-        $this->verify($pdf, 'pdf', $codes->map(fn ($q) => Qr::url($q))->all());
+        Qr::pruefen($pdf, 'pdf', $codes->map(fn ($q) => Qr::url($q))->all());
 
         return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="tischkarten.pdf"']);
-    }
-
-    /** Jede Druckdatei wird vor der Ausgabe maschinell zurückgelesen. */
-    private function verify(string $bytes, string $ext, array $expected): void
-    {
-        $got = Qr::decode($bytes, $ext);
-        if ($got !== null && array_diff($expected, $got)) {
-            report(new \RuntimeException('QR-Lesetest fehlgeschlagen: '.$ext));
-            throw new \DomainException('Die Druckdatei hat den Lesetest nicht bestanden und wurde nicht ausgegeben. Bitte melden Sie sich bei uns.');
-        }
     }
 
     public function plaque(Request $r, Project $project)

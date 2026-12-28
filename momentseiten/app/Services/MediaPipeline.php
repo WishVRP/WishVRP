@@ -10,6 +10,7 @@ use App\Models\Upload;
 use App\Support\Loeschjournal;
 use DomainException;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
@@ -135,9 +136,9 @@ class MediaPipeline
             // Standort aus dem Original entfernen, Aufnahmezeit behalten
             self::run(['exiftool', '-overwrite_original', '-q', '-q', '-m', '-gps:all=', '-xmp:geotag=', '-Keys:GPSCoordinates=', '-UserData:GPSCoordinates=', '-ItemList:GPSCoordinates=', $named], 60, false);
 
+            $data = ['captured_at' => self::aufnahmezeit($named)];
             $dir = "projekte/$m->project_id/$m->public_id";
             $variants = [];
-            $data = [];
             if ($kind === 'image') {
                 $base = $named;
                 if ($ext === 'heic') {
@@ -153,6 +154,7 @@ class MediaPipeline
                     $variants[$k] = 'webp';
                 }
                 [$data['width'], $data['height']] = getimagesize("$work/lg.webp");
+                $variants['xs'] = self::kachel("$work/sm.webp", $work, $data);
             } elseif ($kind === 'video') {
                 self::run(['ffmpeg', '-v', 'error', '-y', '-i', $named, '-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1', '-vf', "scale='min(1280,iw)':-2", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', "$work/video.mp4"], 1500);
                 self::run(['ffmpeg', '-v', 'error', '-y', '-i', "$work/video.mp4", '-frames:v', '1', "$work/poster.png"], 60);
@@ -160,7 +162,7 @@ class MediaPipeline
                 self::run(['convert', "$work/poster.png", '-resize', '480x480>', '-quality', '76', "$work/sm.webp"], 60);
                 [$data['width'], $data['height']] = getimagesize("$work/poster.webp");
                 $data['duration'] = self::duration("$work/video.mp4");
-                $variants = ['video' => 'mp4', 'poster' => 'webp', 'sm' => 'webp'];
+                $variants = ['video' => 'mp4', 'poster' => 'webp', 'sm' => 'webp', 'xs' => self::kachel("$work/sm.webp", $work, $data)];
             } else {
                 self::run(['ffmpeg', '-v', 'error', '-y', '-i', $named, '-vn', '-map_metadata', '-1', '-c:a', 'aac', '-b:a', '128k', "$work/audio.m4a"], 600);
                 $data['duration'] = self::duration("$work/audio.m4a");
@@ -182,6 +184,25 @@ class MediaPipeline
         } finally {
             Process::run(['rm', '-rf', $work]);
         }
+    }
+
+    /** Kleines Quadrat und mittlere Farbe für das Mosaik. */
+    private static function kachel(string $quelle, string $work, array &$data): string
+    {
+        self::run(['convert', $quelle, '-resize', '180x180^', '-gravity', 'center', '-extent', '180x180', '-quality', '72', "$work/xs.webp"], 60);
+        $f = trim(self::run(['convert', "$work/xs.webp", '-resize', '1x1!', '-colorspace', 'sRGB', '-depth', '8', '-format', '%[hex:p{0,0}]', 'info:'], 30, false));
+        $data['tone'] = preg_match('/^[0-9a-f]{6}/i', $f, $t) ? '#'.strtolower($t[0]) : null;
+
+        return 'webp';
+    }
+
+    /** Wann wurde wirklich fotografiert? Fehlt die Angabe oder ist sie unsinnig, gilt später die Zeit des Hochladens. */
+    private static function aufnahmezeit(string $datei): ?Carbon
+    {
+        $z = trim(strtok(self::run(['exiftool', '-api', 'QuickTimeUTC', '-s3', '-d', '%Y-%m-%d %H:%M:%S', '-DateTimeOriginal', '-CreationDate', '-MediaCreateDate', $datei], 30, false)."\n", "\n") ?: '');
+        $t = preg_match('/^20\d\d-\d\d-\d\d \d\d:\d\d:\d\d$/', $z) ? rescue(fn () => Carbon::parse($z), null, false) : null;
+
+        return $t && $t->lte(now()->addHours(14)) ? $t : null;
     }
 
     private static function run(array $cmd, int $timeout, bool $must = true): string

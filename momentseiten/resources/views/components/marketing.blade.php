@@ -29,10 +29,10 @@
         <div><x-logo art="dunkel" loading="lazy" /><p>{{ config('marke.claim') }}</p>@if ($b)<p>{{ $b['absender'] }}</p>@endif</div>
         @if ($brand === 'eventvault')
         <div><h2>Feiern</h2><ul><li><a href="/hochzeit/">Hochzeit</a></li><li><a href="/hochzeit/fotos/">Hochzeitsfotos sammeln</a></li><li><a href="/hochzeit/spiele/">Hochzeitsspiele</a></li><li><a href="/events/">Weitere Feiern</a></li></ul></div>
-        <div><h2>Angebot</h2><ul><li><a href="/eventvault/beispiele/">Beispielseiten</a></li><li><a href="/eventvault/preise/">Preise</a></li><li><a href="/eventvault/gestaltungsservice/">Gestalten lassen</a></li><li><a href="/tools/">Kostenlose Werkzeuge</a></li><li><a href="/eventvault/hilfe/">Hilfe</a></li></ul></div>
+        <div><h2>Angebot</h2><ul><li><a href="/eventvault/beispiele/">Beispielseiten</a></li><li><a href="/eventvault/mosaik/">Lebendes Mosaik</a></li><li><a href="/eventvault/lichtermeer/">Lichtermeer</a></li><li><a href="/eventvault/zeitreise/">Abend aus allen Augen</a></li><li><a href="/eventvault/preise/">Preise</a></li><li><a href="/eventvault/gestaltungsservice/">Gestalten lassen</a></li><li><a href="/tools/">Kostenlose Werkzeuge</a></li><li><a href="/eventvault/hilfe/">Hilfe</a></li></ul></div>
         @elseif ($brand === 'evermemory')
         <div><h2>Erinnern</h2><ul><li><a href="/gedenkseite/">Gedenkseite</a></li><li><a href="/qr-code-grabstein/">QR-Code am Grab</a></li><li><a href="/tools/lebensgeschichte-vorlage/">Lebensgeschichte schreiben</a></li></ul></div>
-        <div><h2>Angebot</h2><ul><li><a href="/evermemory/beispiele/">Beispielseiten</a></li><li><a href="/evermemory/preise/">Preise</a></li><li><a href="/evermemory/gestaltungsservice/">Gestalten lassen</a></li><li><a href="/evermemory/hilfe/">Hilfe</a></li></ul></div>
+        <div><h2>Angebot</h2><ul><li><a href="/evermemory/beispiele/">Beispielseiten</a></li><li><a href="/evermemory/dinge-die-erzaehlen/">Dinge, die erzählen</a></li><li><a href="/evermemory/preise/">Preise</a></li><li><a href="/evermemory/gestaltungsservice/">Gestalten lassen</a></li><li><a href="/evermemory/hilfe/">Hilfe</a></li></ul></div>
         @else
         <div><h2>Bereiche</h2><ul><li><a href="/eventvault/">EventVault</a></li><li><a href="/evermemory/">EverMemory</a></li></ul></div>
         <div><h2>Mehr</h2><ul><li><a href="/tools/">Kostenlose Werkzeuge</a></li><li><a href="/partner/">Für Partner</a></li></ul></div>
