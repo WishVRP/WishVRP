@@ -1,0 +1,20 @@
+# TLS-Zertifikate holt Caddy selbst. Zugriffsprotokolle bleiben aus: Adressen von Gästen und QR-Kennungen sollen nicht in Logs stehen.
+www.momentseiten.de {
+	redir https://momentseiten.de{uri} permanent
+}
+momentseiten.de {
+	root * /srv/momentseiten/current/public
+	encode zstd gzip
+	@fest path /build/*
+	header @fest Cache-Control "public, max-age=31536000, immutable"
+	@bild path /motive/* /bilder/* /brand/* /fonts/*
+	header @bild Cache-Control "public, max-age=604800"
+	header -Server
+	request_body {
+		max_size 20MB
+	}
+	php_fastcgi unix//run/php/php8.3-fpm-momentseiten.sock {
+		resolve_root_symlink
+	}
+	file_server
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=Momentseiten Zeitplan
+
+[Service]
+Type=oneshot
+User=momentseiten
+WorkingDirectory=/srv/momentseiten/current
+ExecStart=/usr/bin/php artisan schedule:run

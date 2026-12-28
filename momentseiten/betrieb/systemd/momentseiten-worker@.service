@@ -1,0 +1,20 @@
+[Unit]
+Description=Momentseiten Hintergrundaufträge %i
+After=postgresql.service clamav-daemon.service
+
+[Service]
+User=momentseiten
+WorkingDirectory=/srv/momentseiten/current
+ExecStart=/usr/bin/php artisan queue:work --tries=4 --timeout=3500 --max-time=3600 --memory=512
+Restart=always
+RestartSec=3
+TimeoutStopSec=600
+Nice=10
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/momentseiten
+
+[Install]
+WantedBy=multi-user.target

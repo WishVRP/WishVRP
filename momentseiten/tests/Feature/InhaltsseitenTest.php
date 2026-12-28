@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\BuildExport;
 use App\Models\Article;
+use App\Models\Export;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,5 +40,17 @@ class InhaltsseitenTest extends TestCase
         Article::create(['path' => '/hochzeit/entwurf/', 'brand' => 'eventvault', 'title' => 'E', 'h1' => 'E', 'description' => 'E', 'answer' => 'E', 'body' => 'E', 'faq' => [], 'meta' => [], 'status' => 'draft', 'author' => 'x']);
         $this->assertSame(404, $this->seite('/hochzeit/entwurf/')->getStatusCode());
         $this->assertStringNotContainsString('/hochzeit/entwurf/', $this->get('/sitemaps/eventvault.xml')->getContent());
+    }
+
+    public function test_robots_regeln_werden_nicht_von_einer_festen_datei_ueberdeckt(): void
+    {
+        $this->assertFileDoesNotExist(public_path('robots.txt'));
+        $this->assertFileDoesNotExist(public_path('sitemap.xml'));
+        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:');
+    }
+
+    public function test_warteschlange_gibt_lange_auftraege_nicht_doppelt_aus(): void
+    {
+        $this->assertGreaterThan((new BuildExport(new Export))->timeout, config('queue.connections.database.retry_after'));
     }
 }

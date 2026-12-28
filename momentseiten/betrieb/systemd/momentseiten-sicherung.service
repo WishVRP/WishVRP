@@ -1,0 +1,8 @@
+[Unit]
+Description=Momentseiten Sicherung
+
+[Service]
+Type=oneshot
+User=momentseiten
+WorkingDirectory=/srv/momentseiten/current
+ExecStart=/srv/momentseiten/current/betrieb/sicherung.sh
