@@ -15,7 +15,7 @@ export async function teil(name, f) { schritt = name; const t = Date.now(); awai
 export async function geraet(breite = 1280, hoehe = 860) {
     const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, baseURL: BASIS, acceptDownloads: true, isMobile: breite < 700, hasTouch: breite < 700 });
     c.on('page', (s) => { s.on('pageerror', (e) => fehler.push(`${schritt}: ${e}`)); s.on('response', (r) => r.status() >= 500 && fehler.push(`${schritt}: ${r.status()} ${r.url()}`)); s.on('dialog', (d) => d.accept()); });
-    c.setDefaultTimeout(15000);
+    c.setDefaultTimeout(+(process.env.WARTEN ?? 10000));
     return c.newPage();
 }
 export async function anmelden(s, mail, pw = PASSWORT) { await s.goto('/anmelden'); await s.getByLabel('E-Mail').fill(mail); await s.getByLabel('Passwort', { exact: true }).fill(pw); await s.getByRole('button', { name: 'Anmelden' }).click(); await s.waitForURL('**/konto**'); }

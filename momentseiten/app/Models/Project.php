@@ -26,9 +26,11 @@ class Project extends Model
         static::creating(function (self $p) {
             $p->public_id ??= Str::lower(Str::random(22));
             // Zufallsanteil: Kundenadressen sind nicht erratbar.
-            $p->slug ??= (Str::limit(Str::slug($p->title, language: 'de'), 40, '') ?: 'seite').'-'.Str::lower(Str::random(10));
+            $p->slug ??= self::makeSlug($p->title);
         });
     }
+
+    public static function makeSlug(string $title): string { return (trim(Str::limit(Str::slug($title, language: 'de'), 40, ''), '-') ?: 'seite').'-'.Str::lower(Str::random(10)); }
 
     public function getRouteKeyName(): string { return 'public_id'; }
 

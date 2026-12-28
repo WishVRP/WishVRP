@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\PriceVersion;
 use App\Models\Project;
+use App\Models\ServiceOrder;
 use DomainException;
 use Illuminate\Support\Collection;
 
@@ -57,6 +58,16 @@ class Pricing
         return ! empty($p['tage']) ? $from->addDays($p['tage']) : $from->addMonthsNoOverflow($p['monate'] ?? 0);
     }
 
+    /** Ein von der Verwaltung hinterlegtes Festpreisangebot macht ein Anfrageprodukt für genau dieses Projekt buchbar. */
+    private static function offered(?Project $project, array $p): array
+    {
+        if ($p['typ'] === 'anfrage' && $project && $amount = ServiceOrder::where(['project_id' => $project->id, 'product' => $p['key'], 'status' => 'entwurf'])->value('quote_amount')) {
+            return ['preis' => $amount, 'typ' => 'service'] + $p;
+        }
+
+        return $p;
+    }
+
     /**
      * Serverseitige Kalkulation mit Anrechnung und Preisdeckel.
      *
@@ -68,7 +79,7 @@ class Pricing
         if (! $keys) {
             throw new DomainException('Bitte wählen Sie ein Angebot.');
         }
-        $products = array_map(self::product(...), $keys);
+        $products = array_map(fn ($k) => self::offered($project, self::product($k)), $keys);
         foreach ($products as $p) {
             if (! self::buyable($p)) {
                 throw new DomainException($p['name'].' ist derzeit nicht direkt buchbar. '.($p['gesperrt'] ?? ''));

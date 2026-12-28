@@ -1,0 +1,2 @@
+<x-filament-widgets::widget><div class="mv-kacheln">@foreach ($punkte as $n => [$z, $u])<a href="{{ $u }}" class="{{ $z ? 'mv-aktiv' : '' }}"><span>{{ $n }}</span><strong>{{ $z }}</strong></a>@endforeach</div>
+@if ($betrieb)<x-filament::section :heading="$offen ? 'Liveverkauf gesperrt: '.count($offen).' offene Punkte' : 'Alle Startfreigaben liegen vor'">@if ($offen)<ul class="mv-punkte">@foreach ($offen as $o)<li>{{ $o }}</li>@endforeach</ul>@endif</x-filament::section>@endif</x-filament-widgets::widget>

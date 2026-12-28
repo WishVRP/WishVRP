@@ -80,6 +80,9 @@ class ServiceController extends Controller
                     $x['data']['bilder'] = $d['fotos'];
                 }
             }
+            if (! $s->project->published_revision_id && $s->project->title !== $d['titel']) {
+                $s->project->slug = Project::makeSlug($d['titel']); // Adresse passend zum Namen
+            }
             $s->project->update(['title' => $d['titel'], 'occasion' => $d['anlass'] ?? $s->project->occasion, 'event_date' => $em ? null : ($d['termin'] ?? null), 'content' => $c, 'content_version' => $s->project->content_version + 1]);
         }
         if (! $final) {
@@ -176,6 +179,7 @@ class ServiceController extends Controller
         $s->project->update(['visibility' => $r->sichtbarkeit]);
         Publisher::publish($s->project->fresh(), $rev);
         $s->refresh()->update(['status' => 'ausgeliefert']);
+        \App\Services\Service::withdraw($s);
         Audit::log('auftrag.freigegeben', $s->project, ['revision' => $rev->number]);
         $r->user()->notify(new ServiceMail('Ihre Seite ist online', ['Sie haben Fassung '.$rev->number.' freigegeben. Die Seite ist jetzt veröffentlicht.', 'QR-Codes und Druckdateien finden Sie in Ihrem Projekt.'], 'Zum Projekt', route('project', $s->project)));
 

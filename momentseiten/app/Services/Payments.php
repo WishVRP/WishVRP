@@ -19,6 +19,7 @@ use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Stripe\StripeClient;
 
 class Payments
 {
@@ -95,6 +96,28 @@ class Payments
 
             return $result;
         });
+    }
+
+    /** Erstattung auslösen. Den Stand ändert erst das bestätigte Ereignis (Stripe-Webhook bzw. Testereignis). */
+    public static function refund(Order $o, int $amount): string
+    {
+        if (! $o->paid_at || $amount < 1 || $amount > $o->total - $o->refunded) {
+            throw new DomainException('Dieser Betrag lässt sich nicht erstatten.');
+        }
+        Audit::log('zahlung.erstattung_angefordert', $o->project, ['order' => $o->number, 'betrag' => $amount]);
+        if (config('marke.zahlung.gateway') === 'test' && ! app()->isProduction()) {
+            self::handle('test', Str::uuid()->toString(), 'refunded', $o, $o->refunded + $amount, now());
+
+            return 'Die simulierte Erstattung ist verbucht.';
+        }
+        $session = $o->payments()->where('gateway', 'stripe')->latest('id')->value('reference');
+        if (config('marke.zahlung.gateway') !== 'stripe' || ! $session) {
+            throw new DomainException('Zu dieser Bestellung gibt es keine Zahlung beim Zahlungsdienst.');
+        }
+        $stripe = new StripeClient(config('services.stripe.secret'));
+        $stripe->refunds->create(['payment_intent' => $stripe->checkout->sessions->retrieve($session)->payment_intent, 'amount' => $amount], ['idempotency_key' => "rf-$o->public_id-$o->refunded-$amount"]);
+
+        return 'Die Erstattung ist beim Zahlungsdienst beauftragt. Der Status ändert sich nach dessen Bestätigung.';
     }
 
     private static function paid(Order $o, int $amount): string
