@@ -1,0 +1,16 @@
+{
+  "stand": "2026-12-28",
+  "bilder": [
+    { "datei": "src/assets/ulbrich-esse.jpg", "motiv": "Messerschmied Andreas Ulbrich an der Esse", "herkunft": "Projektdateien Messermanufaktur Ulbrich, dort bereits öffentlich eingesetzt", "autor": "nicht dokumentiert (vom Kunden geliefert)", "rechte": "Zustimmung zur öffentlichen Referenz laut Auftraggeber vom 28.12.2026", "nutzung": "nur Fallstudie Ulbrich und deren Vorschauen" },
+    { "datei": "src/assets/ulbrich-messer.jpg", "motiv": "Damast-Klappmesser, Messer echt, Hintergrund KI-generiert (laut Projektdokumentation)", "herkunft": "Projektdateien Messermanufaktur Ulbrich", "autor": "nicht dokumentiert (vom Kunden geliefert)", "rechte": "Zustimmung zur öffentlichen Referenz laut Auftraggeber vom 28.12.2026", "nutzung": "nur Fallstudie Ulbrich" },
+    { "datei": "src/assets/ulbrich-desktop.jpg", "motiv": "Eigene Ansicht der öffentlichen Kundenwebsite, 28.12.2026, 1440 px", "herkunft": "scripts/kundenansicht.mjs", "autor": "FMGR", "rechte": "Zustimmung zur öffentlichen Referenz laut Auftraggeber vom 28.12.2026", "nutzung": "Fallstudie, Leistungen, Startseite" },
+    { "datei": "src/assets/ulbrich-mobil.jpg", "motiv": "Eigene Ansicht der öffentlichen Kundenwebsite, 28.12.2026, Smartphone", "herkunft": "scripts/kundenansicht.mjs", "autor": "FMGR", "rechte": "Zustimmung zur öffentlichen Referenz laut Auftraggeber vom 28.12.2026", "nutzung": "Fallstudie, Leistungen, Startseite" },
+    { "datei": "public/lupe/*", "motiv": "3D-Lupe", "herkunft": "scripts/render-lupe.mjs, eigene Geometrie", "autor": "FMGR", "rechte": "eigenes Werk", "nutzung": "unbeschränkt" },
+    { "datei": "public/marke/*", "motiv": "FMGR-Logo", "herkunft": "vom Auftraggeber geliefertes PNG vom 28.12.2026, vektorisiert", "autor": "Auftraggeber", "rechte": "Auftraggeber", "nutzung": "FMGR" }
+  ],
+  "schriften": [
+    { "name": "Space Grotesk", "lizenz": "SIL OFL 1.1", "datei": "src/fonts/SpaceGrotesk-OFL.txt" },
+    { "name": "Manrope", "lizenz": "SIL OFL 1.1", "datei": "src/fonts/Manrope-OFL.txt" }
+  ],
+  "nichtVerwendet": "Pexels und Unsplash verweigern automatisierte Abrufe, Wikimedia Commons war gedrosselt. Es wurden keine ungeprüften Fotos übernommen."
+}

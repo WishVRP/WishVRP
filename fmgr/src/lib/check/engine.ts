@@ -1,0 +1,259 @@
+import { Parser } from "htmlparser2";
+import type { FetchMeta, Finding, Group, Report, Status } from "./types";
+
+export const RULES_VERSION = "1.0";
+export const RULES_DATE = "28.12.2026";
+
+const MAX = 240;
+const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
+const cut = (s: string) => { const c = clean(s); return c.length > MAX ? c.slice(0, MAX - 1) + "…" : c; };
+
+type Link = { href: string; text: string; label: string };
+export type PageFacts = {
+  titles: string[]; descriptions: string[]; lang: string; headings: { level: number; text: string }[];
+  canonicals: string[]; robots: string[]; viewport: string; links: Link[]; linkCount: number;
+  images: { total: number; noAlt: number; emptyAlt: number; noSize: number; sample: string };
+  jsonld: { types: string[]; errors: number; blocks: number }; words: number; scripts: number; prices: string[]; questions: number;
+  /** Auswertung wegen extremer Verschachtelung vorzeitig beendet */
+  stopped: boolean;
+};
+
+/** Browser selbst begrenzen die Tiefe auf 512. Der Parser wird bei sehr tiefen Bäumen quadratisch langsam. */
+const MAX_DEPTH = 1500;
+class TooDeep extends Error {}
+const VOID_TEXT = new Set(["script", "style", "noscript", "template"]);
+
+/** Liest gelieferte HTML-Angaben als Datenstrom. Kein DOM, keine Skriptausführung, linearer Aufwand. */
+export function readPage(html: string): PageFacts {
+  const f: PageFacts = {
+    titles: [], descriptions: [], lang: "", headings: [], canonicals: [], robots: [], viewport: "", links: [], linkCount: 0,
+    images: { total: 0, noAlt: 0, emptyAlt: 0, noSize: 0, sample: "" }, jsonld: { types: [], errors: 0, blocks: 0 }, words: 0, scripts: 0, prices: [], questions: 0, stopped: false,
+  };
+  let depth = 0, svg = 0, skip = 0, title: string | null = null, ld: string | null = null;
+  let heading: { level: number; text: string } | null = null;
+  let link: Link | null = null;
+  let tail = "";
+  const add = (cur: string, t: string) => (cur.length < 600 ? cur + t : cur);
+
+  const parser = new Parser(
+    {
+      onopentag(name, a) {
+        if (++depth > MAX_DEPTH) throw new TooDeep();
+        if (name === "svg") svg++;
+        if (name === "script") {
+          if (/^application\/ld\+json/i.test(a.type ?? "")) { ld = ""; f.jsonld.blocks++; } else f.scripts++;
+        }
+        if (VOID_TEXT.has(name)) { skip++; return; }
+        if (skip) return;
+        if (name === "html") f.lang = clean(a.lang ?? a["xml:lang"] ?? "").slice(0, 35);
+        else if (name === "title" && !svg) title = "";
+        else if (name === "meta") {
+          const n = (a.name ?? "").toLowerCase().trim();
+          if (n === "description") f.descriptions.push(cut(a.content ?? ""));
+          if (n === "robots" || n === "googlebot") f.robots.push(cut(a.content ?? "").toLowerCase());
+          if (n === "viewport") f.viewport = cut(a.content ?? "");
+        } else if (name === "link" && /(^|\s)canonical(\s|$)/i.test(a.rel ?? "")) f.canonicals.push((a.href ?? "").trim().slice(0, 2000));
+        else if (/^h[1-6]$/.test(name)) heading = { level: +name[1], text: "" };
+        else if (name === "a" && a.href !== undefined) { f.linkCount++; link = { href: a.href.trim().slice(0, 2000), text: "", label: clean(a["aria-label"] ?? a.title ?? "") }; }
+        else if (name === "img") {
+          f.images.total++;
+          if (a.alt === undefined) { f.images.noAlt++; f.images.sample ||= (a.src ?? "").startsWith("data:") ? "eingebettetes Bild" : cut((a.src ?? "").split("?")[0].split("/").pop() ?? ""); }
+          else if (!a.alt.trim()) f.images.emptyAlt++;
+          if (!(/^\d+/.test(a.width ?? "") && /^\d+/.test(a.height ?? ""))) f.images.noSize++;
+          if (a.alt) { if (link) link.text = add(link.text, ` ${a.alt} `); if (heading) heading.text = add(heading.text, ` ${a.alt} `); }
+        }
+      },
+      ontext(t) {
+        if (ld !== null) { if (ld.length < 300_000) ld += t; return; }
+        if (skip) return;
+        if (title !== null) { title = add(title, t); return; }
+        if (svg) return;
+        if (heading) heading.text = add(heading.text, t);
+        if (link) link.text = add(link.text, t);
+        const w = t.match(/[\p{L}\p{N}]{2,}/gu);
+        if (w) f.words += w.length;
+        const probe = tail + t;
+        if (f.prices.length < 3) for (const m of probe.slice(0, 20_000).matchAll(/(?:\d{1,3}(?:\.\d{3})+|\d{1,6})(?:,\d{2}|,[–-])?\s?(?:€|Euro\b|EUR\b)/g)) if (f.prices.length < 3 && !f.prices.includes(clean(m[0]))) f.prices.push(clean(m[0]));
+        tail = t.slice(-12);
+      },
+      onclosetag(name) {
+        depth--;
+        if (name === "svg" && svg) svg--;
+        if (name === "script" && ld !== null) { readLd(ld, f); ld = null; }
+        if (VOID_TEXT.has(name)) { if (skip) skip--; return; }
+        if (skip) return;
+        if (name === "title" && title !== null) { f.titles.push(cut(title)); title = null; }
+        else if (/^h[1-6]$/.test(name) && heading) {
+          heading.text = cut(heading.text);
+          if (heading.text.endsWith("?")) f.questions++;
+          if (f.headings.length < 500) f.headings.push(heading);
+          heading = null;
+        } else if (name === "a" && link) { link.text = cut(link.text); if (f.links.length < 3000) f.links.push(link); link = null; }
+      },
+    },
+    { decodeEntities: true, lowerCaseTags: true, lowerCaseAttributeNames: true },
+  );
+  try { parser.write(html); parser.end(); } catch (e) { if (!(e instanceof TooDeep)) throw e; f.stopped = true; }
+  return f;
+}
+
+function readLd(raw: string, f: PageFacts) {
+  try {
+    const stack: unknown[] = [JSON.parse(raw)];
+    let steps = 0;
+    while (stack.length && steps++ < 5000) {
+      const n = stack.pop();
+      if (Array.isArray(n)) { for (const c of n) stack.push(c); continue; }
+      if (n && typeof n === "object") {
+        const o = n as Record<string, unknown>;
+        for (const t of [o["@type"]].flat()) if (typeof t === "string" && f.jsonld.types.length < 25) { const c = cut(t).slice(0, 60); if (!f.jsonld.types.includes(c)) f.jsonld.types.push(c); }
+        for (const v of Object.values(o)) if (v && typeof v === "object") stack.push(v);
+      }
+    }
+  } catch { f.jsonld.errors++; }
+}
+
+const GENERIC_TITLE = /^(home|homepage|startseite|start|willkommen|herzlich willkommen|index|untitled|unbenannt|meine (website|seite)|new page|neue seite)\b[\s!.|–-]*$/i;
+const GENERIC_LINK = /^(hier|hier klicken|klicken sie hier|mehr|mehr erfahren|mehr lesen|weiter|weiterlesen|weitere infos?|link|details|read more|more|click here|»|›|→|>+)[\s.…!:»›→>]*$/i;
+
+export function evaluate(html: string, meta: FetchMeta, now = new Date()): Report {
+  const p = readPage(html);
+  if (p.stopped) meta = { ...meta, truncated: true };
+  const out: Finding[] = [];
+  const add = (id: string, group: Group, title: string, status: Status, gewicht: number, befund: string, rest: Partial<Finding> = {}) =>
+    out.push({ id, group, title, status, gewicht, befund, ...rest });
+  const file = meta.mode === "datei";
+  /** Wenig Text, aber Skripte: Inhalt entsteht vermutlich erst im Browser. Dann urteilen wir nicht. */
+  const shell = p.words < 50 && p.scripts > 0;
+  const NIE = "Im gelieferten HTML nicht erkennbar. Vermutlich entsteht der Inhalt erst durch JavaScript im Browser.";
+
+  // Abruf
+  if (file) {
+    add("abruf", "Abruf", "Seite ist abrufbar", "entfaellt", 10, "Bei einer Datei nicht prüfbar.");
+    add("https", "Abruf", "Verschlüsselte Verbindung (HTTPS)", "entfaellt", 9, "Bei einer Datei nicht prüfbar.");
+  } else {
+    add("abruf", "Abruf", "Seite ist abrufbar", "erfuellt", 10, `Die Seite antwortet mit Status ${meta.status ?? 200}${meta.redirects ? ` nach ${meta.redirects} Weiterleitung${meta.redirects > 1 ? "en" : ""}` : ""}.`);
+    add("https", "Abruf", "Verschlüsselte Verbindung (HTTPS)", meta.https ? "erfuellt" : "offen", 9, meta.https ? "Die Seite wird über HTTPS ausgeliefert." : "Die Seite wird ohne HTTPS ausgeliefert.", {
+      auswirkung: "Browser können die Seite als „nicht sicher“ kennzeichnen. Formulardaten wären unverschlüsselt.", massnahme: "SSL-Zertifikat im Hosting aktivieren und alle Aufrufe auf https:// weiterleiten.", aufwand: "ca. 30–60 Minuten",
+    });
+  }
+
+  // Inhalt
+  const t = p.titles[0] ?? "";
+  add("titel", "Inhalt", "Seitentitel vorhanden", t && p.titles.length === 1 ? "erfuellt" : "offen", 10,
+    !t ? "Es gibt keinen Seitentitel." : p.titles.length > 1 ? `Es gibt ${p.titles.length} Seitentitel im HTML.` : "Ein Seitentitel ist vorhanden.",
+    { beleg: t || undefined, auswirkung: "Der Titel ist oft die Überschrift Ihres Suchergebnisses. Fehlt er, wählt Google selbst einen Text.", massnahme: "Genau einen Titel vergeben, der Leistung und Firma nennt.", aufwand: "ca. 10 Minuten" });
+  if (!t) add("titel-aussage", "Inhalt", "Seitentitel nennt das Thema", "entfaellt", 8, "Ohne Titel nicht prüfbar.");
+  else {
+    const generic = GENERIC_TITLE.test(t);
+    add("titel-aussage", "Inhalt", "Seitentitel nennt das Thema", generic ? "offen" : "erfuellt", 9, generic ? "Der Titel ist sehr allgemein und nennt keine Leistung." : "Der Titel geht über „Startseite“ oder „Willkommen“ hinaus. Ob er zum Angebot passt, beurteilt am besten ein Mensch.",
+      { beleg: t, auswirkung: "Suchende erkennen nicht, was sie auf der Seite erwartet.", massnahme: "Leistung zuerst nennen, dann Besonderheit oder Ort, zuletzt den Firmennamen.", aufwand: "ca. 15 Minuten" });
+  }
+  const d = p.descriptions[0] ?? "";
+  add("beschreibung", "Inhalt", "Meta-Beschreibung vorhanden", d && p.descriptions.length === 1 ? "erfuellt" : "offen", 6, !d ? "Es gibt keine Meta-Beschreibung." : p.descriptions.length > 1 ? `Es gibt ${p.descriptions.length} Meta-Beschreibungen.` : "Eine Beschreibung ist vorhanden.",
+    { beleg: d || undefined, auswirkung: "Google kann den Text im Suchergebnis nutzen, wählt aber häufig auch einen Ausschnitt aus der Seite.", massnahme: "In ein bis zwei Sätzen sagen, was es gibt, für wen und was als Nächstes möglich ist.", aufwand: "ca. 15 Minuten" });
+  add("sprache", "Inhalt", "Sprache ist angegeben", /^[a-z]{2,3}(-[a-z0-9]+)*$/i.test(p.lang) ? "erfuellt" : "offen", 3, p.lang ? `Angegebene Sprache: ${p.lang}` : "Im HTML fehlt die Sprachangabe.",
+    { auswirkung: "Vorleseprogramme wählen sonst möglicherweise die falsche Aussprache.", massnahme: "Im <html>-Element lang=\"de\" ergänzen.", aufwand: "ca. 5 Minuten" });
+  const h1 = p.headings.filter((h) => h.level === 1 && h.text);
+  if (!h1.length && shell) add("h1", "Inhalt", "Hauptüberschrift (H1)", "unbekannt", 8, NIE);
+  else add("h1", "Inhalt", "Hauptüberschrift (H1)", h1.length ? "erfuellt" : "offen", 8, !h1.length ? "Es gibt keine Hauptüberschrift mit Text." : h1.length === 1 ? "Eine Hauptüberschrift ist vorhanden." : `Es gibt ${h1.length} Hauptüberschriften. Das ist erlaubt, eine einzige ist meist klarer.`,
+    { beleg: h1[0]?.text, auswirkung: "Besucher und Suchsysteme erkennen das Thema der Seite schlechter.", massnahme: "Eine Überschrift als H1 auszeichnen, die das Angebot der Seite benennt.", aufwand: "ca. 15 Minuten" });
+  if (p.headings.length < 2) add("struktur", "Inhalt", "Reihenfolge der Überschriften", shell ? "unbekannt" : "entfaellt", 3, shell ? NIE : "Zu wenige Überschriften für eine Aussage.");
+  else {
+    const jump = p.headings.find((h, i) => i > 0 && h.level > p.headings[i - 1].level + 1);
+    add("struktur", "Inhalt", "Reihenfolge der Überschriften", jump ? "offen" : "erfuellt", 3, jump ? "Eine Überschriftenebene wird übersprungen." : `${p.headings.length} Überschriften ohne übersprungene Ebene.`,
+      { beleg: jump ? `H${jump.level}: ${jump.text || "(leer)"}` : undefined, auswirkung: "Die Gliederung ist für Vorleseprogramme schwerer nachvollziehbar.", massnahme: "Ebenen der Reihe nach verwenden: H1, H2, H3. Die Größe gehört ins Design, nicht in die Ebene.", aufwand: "ca. 30 Minuten" });
+  }
+  add("text", "Inhalt", "Lesbarer Text im HTML", p.words >= 100 ? "erfuellt" : shell ? "unbekannt" : "offen", 8, p.words >= 100 ? `Rund ${p.words} Wörter stehen direkt im HTML.` : shell ? NIE : `Nur rund ${p.words} Wörter stehen im HTML.`,
+    { auswirkung: "Ohne Text können Besucher und Suchsysteme Ihr Angebot kaum einordnen.", massnahme: "Leistung, Ablauf, Preisrahmen und Kontakt als normalen Text ergänzen, nicht nur im Bild.", aufwand: "ca. 2–3 Stunden" });
+
+  // Indexierung
+  const noindex = p.robots.find((r) => /\b(noindex|none)\b/.test(r));
+  add("noindex", "Indexierung", "Kein Ausschluss im HTML", noindex ? "offen" : "erfuellt", 10, noindex ? "Die Seite bittet Suchmaschinen, sie nicht aufzunehmen." : "Kein noindex im HTML. Die Seite könnte also aufgenommen werden. Ob sie es ist, zeigt nur die Search Console.",
+    { beleg: noindex, auswirkung: "Google nimmt die Seite nicht in die Suche auf, solange der Hinweis besteht.", massnahme: "Klären, ob der Ausschluss gewollt ist. Wenn nicht: noindex entfernen.", aufwand: "ca. 15 Minuten" });
+  if (file) add("noindex-header", "Indexierung", "Kein Ausschluss durch den Server", "entfaellt", 10, "Server-Angaben sind in einer Datei nicht enthalten.");
+  else {
+    const x = /\b(noindex|none)\b/i.test(meta.xRobots ?? "");
+    add("noindex-header", "Indexierung", "Kein Ausschluss durch den Server", x ? "offen" : "erfuellt", 10, x ? "Der Server sendet einen Ausschluss (X-Robots-Tag)." : "Der Server sendet kein noindex.",
+      { beleg: x ? cut(meta.xRobots!) : undefined, auswirkung: "Google nimmt die Seite nicht in die Suche auf, solange der Hinweis besteht.", massnahme: "X-Robots-Tag in der Serverkonfiguration prüfen.", aufwand: "ca. 30 Minuten" });
+  }
+  if (meta.robots) add("robots", "Indexierung", "robots.txt erlaubt Google den Abruf", meta.robots.googlebot ? "erfuellt" : "offen", 9, !meta.robots.found ? "Es gibt keine robots.txt. Damit ist der Abruf nicht eingeschränkt." : meta.robots.googlebot ? "Googlebot darf diese Seite abrufen." : "Googlebot darf diese Seite laut robots.txt nicht abrufen.",
+    { auswirkung: "Google kann den Inhalt dann nicht lesen. Die Adresse kann trotzdem ohne Beschreibung in der Suche auftauchen.", massnahme: "Sperre in der robots.txt prüfen und bei Bedarf entfernen.", aufwand: "ca. 15 Minuten" });
+  else add("robots", "Indexierung", "robots.txt erlaubt Google den Abruf", file ? "entfaellt" : "unbekannt", 9, file ? "Bei einer Datei nicht prüfbar." : "Die robots.txt war nicht auswertbar.");
+  const can = [...new Set(p.canonicals)];
+  if (!can.length) add("canonical", "Indexierung", "Bevorzugte Adresse (Canonical)", "entfaellt", 4, "Keine Angabe vorhanden. Das ist kein Fehler, hilft aber, wenn derselbe Inhalt unter mehreren Adressen steht.");
+  else {
+    let same: boolean | null = null, bad = can.length > 1;
+    try {
+      const target = new URL(can[0], meta.mode === "datei" ? undefined : meta.shownUrl);
+      if (!/^https?:$/.test(target.protocol)) bad = true;
+      if (!file) { const o = new URL(meta.shownUrl); same = o.host === target.host && o.pathname.replace(/\/$/, "") === target.pathname.replace(/\/$/, ""); }
+    } catch { bad = true; }
+    add("canonical", "Indexierung", "Bevorzugte Adresse (Canonical)", bad ? "offen" : same === false ? "manuell" : "erfuellt", 7,
+      can.length > 1 ? "Es gibt mehrere, unterschiedliche Angaben." : bad ? "Die Angabe ist keine gültige Webadresse." : same === false ? "Die Seite verweist auf eine andere Adresse. Das kann gewollt sein. Bitte prüfen." : "Eine Angabe ist vorhanden und eindeutig.",
+      { beleg: cut(can[0].split("?")[0]), auswirkung: "Google ignoriert widersprüchliche Angaben oder bevorzugt eine andere Adresse.", massnahme: "Genau eine vollständige Adresse der gewünschten Seite angeben.", aufwand: "ca. 30 Minuten" });
+  }
+
+  // Links und Bilder
+  let internal = 0; const generic: string[] = []; let empty = 0;
+  for (const l of p.links) {
+    let same = false;
+    if (/^(mailto|tel|javascript|data):/i.test(l.href) || l.href.startsWith("#") || !l.href) continue;
+    try { same = file ? !/^(https?:)?\/\//i.test(l.href) : new URL(l.href, meta.shownUrl).host.replace(/^www\./, "") === new URL(meta.shownUrl).host.replace(/^www\./, ""); } catch { continue; }
+    if (same) internal++;
+    const name = l.text || l.label;
+    if (!name) empty++; else if (GENERIC_LINK.test(name) && !l.label) generic.push(name);
+  }
+  add("links", "Links und Bilder", "Links zu weiteren eigenen Seiten", internal ? "erfuellt" : shell ? "unbekannt" : "offen", 5, internal ? `${internal} interne Links gefunden.` : shell ? NIE : "Es wurden keine internen Links gefunden.",
+    { auswirkung: "Besucher und Suchsysteme finden weitere Seiten schlechter.", massnahme: "Passende Leistungen, Preise und Kontakt als normale Links einbauen.", aufwand: "ca. 30 Minuten" });
+  if (!p.links.length) add("linktexte", "Links und Bilder", "Verständliche Linktexte", shell ? "unbekannt" : "entfaellt", 3, shell ? NIE : "Keine Links vorhanden.");
+  else {
+    const n = generic.length + empty;
+    add("linktexte", "Links und Bilder", "Verständliche Linktexte", n ? "offen" : "erfuellt", empty ? 5 : 3, n ? `${n} von ${p.links.length} Links sagen nicht, wohin sie führen${empty ? ` (${empty} davon ohne Text)` : ""}.` : "Alle gefundenen Links haben einen aussagekräftigen Text.",
+      { beleg: generic[0] ? `„${generic[0]}“` : undefined, auswirkung: "Wer Links vorgelesen bekommt oder überfliegt, versteht das Ziel nicht.", massnahme: "Linktext nach dem Ziel benennen, zum Beispiel „Preise für Schmiedekurse“.", aufwand: "ca. 30 Minuten" });
+  }
+  const im = p.images;
+  if (!im.total) { for (const [id, ti] of [["alt", "Bildbeschreibungen (Alt-Texte)"], ["bildmasse", "Bildgrößen im HTML angegeben"]]) add(id, "Links und Bilder", ti, shell ? "unbekannt" : "entfaellt", 4, shell ? NIE : "Keine Bilder im HTML."); }
+  else {
+    add("alt", "Links und Bilder", "Bildbeschreibungen (Alt-Texte)", im.noAlt ? "offen" : "erfuellt", 6, `${im.total} Bilder: bei ${im.noAlt} fehlt das Alt-Attribut, ${im.emptyAlt} sind als dekorativ gekennzeichnet (leer, das ist erlaubt).`,
+      { beleg: im.sample || undefined, auswirkung: "Blinde Menschen erfahren nicht, was das Bild zeigt. Der Bildersuche fehlt ein Hinweis.", massnahme: "Informative Bilder kurz beschreiben. Reine Schmuckbilder mit leerem alt=\"\" kennzeichnen.", aufwand: `ca. ${Math.max(10, Math.min(120, im.noAlt * 3))} Minuten` });
+    add("bildmasse", "Links und Bilder", "Bildgrößen im HTML angegeben", im.noSize ? "manuell" : "erfuellt", 4, im.noSize ? `Bei ${im.noSize} von ${im.total} Bildern stehen Breite und Höhe nicht im HTML. Der Platz kann auch per CSS reserviert sein.` : "Alle Bilder nennen Breite und Höhe.");
+  }
+
+  // Technik
+  add("viewport", "Technik", "Darstellung auf Smartphones vorbereitet", /width\s*=\s*device-width/i.test(p.viewport) ? "erfuellt" : "offen", 8, p.viewport ? "Eine Viewport-Angabe ist vorhanden." : "Die Viewport-Angabe fehlt.",
+    { beleg: p.viewport || undefined, auswirkung: "Smartphones zeigen die Seite verkleinert wie am Desktop.", massnahme: "Viewport-Angabe ergänzen und die mobile Ansicht danach wirklich prüfen.", aufwand: "ab 10 Minuten, bei altem Design deutlich mehr" });
+  add("jsonld", "Technik", "Strukturierte Daten fehlerfrei lesbar", !p.jsonld.blocks ? "entfaellt" : p.jsonld.errors ? "offen" : "erfuellt", 4,
+    !p.jsonld.blocks ? "Keine JSON-LD-Daten vorhanden. Sie sind freiwillig." : p.jsonld.errors ? `${p.jsonld.errors} von ${p.jsonld.blocks} Blöcken sind kein gültiges JSON.` : `${p.jsonld.blocks} Block${p.jsonld.blocks > 1 ? "e" : ""} mit gültiger Syntax.`,
+    { beleg: p.jsonld.types.length ? `Typen: ${p.jsonld.types.slice(0, 8).join(", ")}` : undefined, auswirkung: "Suchmaschinen können fehlerhafte Blöcke nicht verwenden.", massnahme: "Den Block mit unserem JSON-LD-Prüfer korrigieren.", aufwand: "ca. 20 Minuten" });
+
+  // Anbieter
+  const hay = p.links.map((l) => `${l.text} ${l.label} ${l.href}`.toLowerCase());
+  const imprint = hay.some((h) => /impressum|imprint|legal-notice/.test(h));
+  const contact = hay.some((h) => /kontakt|contact|mailto:|tel:/.test(h));
+  add("anbieter", "Angaben zum Anbieter", "Impressum und Kontakt verlinkt", imprint && contact ? "erfuellt" : shell ? "unbekannt" : "offen", 6,
+    imprint && contact ? "Links zu Impressum und Kontakt sind erkennbar." : shell ? NIE : `Nicht erkennbar: ${[!imprint && "Impressum", !contact && "Kontakt"].filter(Boolean).join(" und ")}.`,
+    { auswirkung: "Besucher wissen nicht, wer hinter dem Angebot steht oder wie sie Sie erreichen.", massnahme: "Impressum und Kontakt von jeder Seite aus verlinken.", aufwand: "ca. 20 Minuten" });
+  add("antworten", "Angaben zum Anbieter", "Antworten zu Angebot und Preis", "manuell", 2,
+    `${p.prices.length ? "Preisangabe im Text erkannt." : "Keine Preisangabe im Text erkannt."} ${p.questions ? `${p.questions} Überschriften sind als Frage formuliert.` : ""} Ob die wichtigsten Kundenfragen beantwortet sind, muss ein Mensch lesen.`.replace(/\s+/g, " "),
+    { beleg: p.prices.length ? p.prices.join(" · ") : undefined });
+
+  const count = (...s: Status[]) => out.filter((f) => s.includes(f.status)).length;
+  const fulfilled = count("erfuellt"), checkable = count("erfuellt", "offen");
+  const darf = (ok: boolean) => (ok ? "darf die Seite abrufen" : "ist gesperrt");
+  const ki = meta.robots ? ` Laut robots.txt gilt: OAI-SearchBot (ChatGPT-Suche) ${darf(meta.robots.oaiSearch)}, PerplexityBot ${darf(meta.robots.perplexity)}. Eine Erwähnung folgt daraus nicht.` : "";
+  const manual = [
+    { frage: "Ist die Seite wirklich bei Google aufgenommen?", weg: "In der Google Search Console die Adresse in der URL-Prüfung eingeben." },
+    { frage: "Nennen KI-Suchen Ihr Unternehmen?", weg: `Neutrale Kundenfragen mehrfach in Google, ChatGPT und Perplexity stellen und Datum, Antwort und Quelle notieren.${ki}` },
+    { frage: "Lädt die Seite schnell genug?", weg: "Mit PageSpeed Insights messen. Dabei Labor- und echte Nutzerdaten unterscheiden." },
+  ];
+  return {
+    version: RULES_VERSION, checkedAt: now.toISOString(), meta, findings: out, fulfilled, checkable, openChecks: count("manuell", "unbekannt") + manual.length,
+    tasks: out.filter((f) => f.status === "offen").sort((a, b) => b.gewicht - a.gewicht).slice(0, 3), manual,
+  };
+}
+
+/** Entfernt Zugangsdaten, Parameter und Anker, bevor eine Adresse angezeigt oder weitergegeben wird. */
+export function safeUrl(input: string): string {
+  try { const u = new URL(input); return `${u.protocol}//${u.host}${u.pathname}`; } catch { return ""; }
+}

@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { ClosingCheck, PageHead } from "@/components/sections";
+import { Library } from "@/components/library";
+import { corePages } from "@/config/pages";
+import { published } from "@/lib/content";
+import { coreMeta } from "@/lib/seo";
+export const metadata = coreMeta("/wissen/");
+const paths = [
+  { t: "Ich werde bei Google nicht gefunden", s: ["google-findet-meine-website-nicht", "noindex-robots-canonical", "suchintention-erkennen", "titel-und-beschreibung-schreiben"] },
+  { t: "Ich will verstehen, was meine Zahlen bedeuten", s: ["viele-impressionen-wenige-klicks", "saisonale-schwankungen", "google-ki-suche-messen", "anfragen-messen"] },
+  { t: "Ich plane eine neue Website", s: ["website-relaunch-seo-ablauf", "weiterleitungsplan-erstellen", "seo-kosten-kleine-unternehmen", "interne-links"] },
+];
+export default function Page() {
+  const docs = published(), by = (s: string) => docs.find((d) => d.bereich === "wissen" && d.slug === s);
+  const items = [
+    ...docs.map((d) => ({ path: d.path, h: d.h1, k: d.kurz, art: d.art, thema: d.thema, such: [d.begriff, d.title, ...d.fragen].join(" ") })),
+    ...corePages.filter((p) => p.group === "werkzeug").map((p) => ({ path: p.path, h: p.name, k: p.description, art: "Werkzeug", thema: "Werkzeuge", such: p.term })),
+  ];
+  return (
+    <>
+      <PageHead crumbs={[{ name: "Wissen", path: "/wissen/" }]} title="Nachschlagen, verstehen, selbst machen" intro="Anleitungen für Betriebe. Jede beginnt mit der kurzen Antwort und endet mit einer Aufgabe." />
+      <section className="sek papier" aria-labelledby="pfade"><div className="w">
+        <h2 id="pfade" className="vh">Themenpfade</h2>
+        <div className="pfade">{paths.map((p) => <div key={p.t}><h3>{p.t}</h3><ol>{p.s.map((s) => by(s)).filter((d) => !!d).map((d) => <li key={d.path}><Link href={d.path}>{d.h1}</Link></li>)}</ol></div>)}</div>
+      </div></section>
+      <section className="sek hell" aria-labelledby="alle"><div className="w"><div className="kopf"><h2 id="alle">Alle Beiträge und Werkzeuge</h2></div><Library items={items} /></div></section>
+      <ClosingCheck title="Theorie an der eigenen Seite testen" />
+    </>
+  );
+}
