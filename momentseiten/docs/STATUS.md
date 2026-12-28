@@ -10,7 +10,7 @@ Stand 28. Dezember 2026. Alles läuft lokal. Es gab keine Veröffentlichung, kei
 
 ## Fertig und geprüft
 
-- [x] Startseite mit zwei Bereichen, zwei Marken, sechs Schriften- und Farbwelten, Vorlagen für Hochzeit, Feier, Mensch und Tier
+- [x] Startseite mit zwei Bereichen, zwei Marken, 12 Vorlagen für Hochzeit, Feier, Mensch und Tier
 - [x] Editor ohne Konto, 14 Tage Entwurf, Übernahme ins Konto, Fassungen, Vorschau, Freigabe
 - [x] Gestaltungsservice: Briefing, Bilder, Bestellung, Zuweisung, Rückfragen, Fassungen, Kommentare je Abschnitt, Freigabe
 - [x] Partyspiel einzeln kaufbar: Tischcodes, Teams, Aufgaben, Missionen, Joker, Punkte, Moderation, Rangliste, Urkunden, Bingo, Quiz, Abstimmung, Leinwand
@@ -27,9 +27,9 @@ Stand 28. Dezember 2026. Alles läuft lokal. Es gab keine Veröffentlichung, kei
 
 | Prüfung | Ergebnis |
 |---|---|
-| Regel- und Integrationstests | 70 von 70 bestanden, 691 Prüfungen |
+| Regel- und Integrationstests | 71 von 71 bestanden, 694 Prüfungen |
 | Typprüfung PHP (Larastan Stufe 5), Lint (Pint) | ohne Fehler |
-| Browserlauf Hochzeit, Browserlauf Gedenkseite | bestanden |
+| Browserlauf Hochzeit (fünfmal in Folge), Browserlauf Gedenkseite | bestanden |
 | Zugänglichkeit: 32 Seiten in 5 Breiten mit axe, Überlauf, Tastaturfokus | keine Beanstandungen |
 | Crawl: 128 Adressen, 72 in Sitemaps | keine Beanstandungen, größte Textüberschneidung 36 % |
 | Ladezeit im Labor, gedrosseltes Handyprofil, 10 Seiten | LCP 0,7 bis 1,4 s, CLS höchstens 0,001, Klickreaktion höchstens 72 ms |

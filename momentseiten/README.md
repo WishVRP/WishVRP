@@ -65,7 +65,7 @@ node werkzeug/tempo.mjs                  # Ladezeiten im Labor
 tests/e2e/feier100.sh                    # 100 Gäste, eigene Datenbank und eigener Port
 ```
 
-Die Browserläufe brauchen den Server und den Worker auf Port 8000. Die Hintergrundprüfung mit 100 Gästen startet beides selbst.
+Die Browserläufe brauchen den Server und den Worker auf Port 8000. Der Lauf mit 100 Gästen startet beides selbst. Neue Konten sind auf 10 je 10 Minuten und Adresse begrenzt, bei häufigen Wiederholungen vorher `php artisan cache:clear`.
 
 ## Dokumente
 

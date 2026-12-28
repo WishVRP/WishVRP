@@ -40,10 +40,13 @@ await lauf(async () => {
     });
     const gaeste = [await geraet(390, 844), await geraet(360, 740)];
     await teil('Zwei Gäste öffnen den Tischcode, ziehen Aufgaben und reichen Bilder ein', async () => {
+        // Aufgaben sind zufällig. Genug Joker, damit beide sicher eine Kameraaufgabe bekommen.
+        await A.goto(`/projekt/${id}/spiel`); await A.locator('[name=jokers]').fill('12'); await Promise.all([A.waitForNavigation(), A.locator('form:has([name=jokers]) button:not([name])').first().click()]); ok(await A.locator('[name=jokers]').inputValue() === '12', 'Joker gespeichert');
         await Promise.all(gaeste.map(async (g, i) => {
             await g.goto(kurz); await g.getByLabel('Name oder Spitzname').fill(['Ada', 'Bo'][i]); await g.getByRole('button', { name: 'Loslegen' }).click();
             await g.getByRole('button', { name: 'Aufgabe ziehen' }).click(); await g.locator('article.aufgabe').waitFor();
-            for (let n = 0; n < 6 && !(await g.locator('form[data-einreichung] [data-datei]').count()); n++) await g.locator('form[action$="/ueberspringen"] button').click();
+            const form = g.locator('form[data-einreichung]'); await form.waitFor();
+            for (let n = 0; n < 12 && !(await form.locator('[data-datei]').count()); n++) { const alt = await form.getAttribute('action'); await g.locator('form[action$="/ueberspringen"] button').click(); await g.waitForFunction((x) => document.readyState === 'complete' && ![null, undefined, x].includes(document.querySelector('form[data-einreichung]')?.getAttribute('action')), alt); }
             await g.locator('form[data-einreichung] [data-datei]').setInputFiles(foto(`gast${i}.jpg`, ['coral', 'teal'][i])); await g.locator('form[data-einreichung] input[value="1"]').check(); await g.getByRole('button', { name: 'Einreichen' }).click(); await g.getByText('wird geprüft').waitFor({ timeout: 30000 });
         }));
     });

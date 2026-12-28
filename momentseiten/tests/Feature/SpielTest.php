@@ -142,4 +142,19 @@ class SpielTest extends TestCase
         $this->artisan('momentseiten:pflege');
         $this->assertNotNull(Capsule::first()->notified_at);
     }
+
+    public function test_joker_bringt_sofort_eine_andere_aufgabe(): void
+    {
+        $p = $this->project($this->user(), 'ev-deluxe', 'eventvault', true);
+        $this->aufgabe($p);
+        $this->aufgabe($p, ['title' => 'Zweite']);
+        $url = "/s/$p->slug";
+        $keks = $this->post("$url/mitmachen", ['alias' => 'Ada'])->getCookie('gast_'.$p->public_id, false);
+        $this->withUnencryptedCookie($keks->getName(), $keks->getValue());
+        $this->post("$url/aufgabe");
+        $a = Assignment::sole();
+        $this->post("$url/aufgabe/$a->id/ueberspringen")->assertRedirect();
+        $this->assertSame('skipped', $a->fresh()->status);
+        $this->assertNotSame($a->challenge_id, Assignment::where('status', 'open')->sole()->challenge_id);
+    }
 }

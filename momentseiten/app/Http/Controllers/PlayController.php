@@ -78,8 +78,9 @@ class PlayController extends Controller
     {
         $p = $this->need($r, 'fotoaufgaben');
         Game::skip($p, $this->g($r), $this->mine($r, $assignment));
+        $neu = Game::draw($p, $this->g($r));
 
-        return redirect($p->siteUrl('mitmachen').'#aufgabe');
+        return redirect($p->siteUrl('mitmachen').'#aufgabe')->with($neu ? [] : ['ok' => 'Ihr habt alle passenden Aufgaben gesehen. Respekt!']);
     }
 
     public function submit(Request $r, int $assignment)
