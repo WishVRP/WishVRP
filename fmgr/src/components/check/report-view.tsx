@@ -24,7 +24,7 @@ export function ReportDetails({ report }: { report: Report }) {
   const n = report.tasks.length;
   return (
     <>
-      <section className="sek hell" aria-labelledby="aufgaben-titel">
+      <section className="pruefbericht sek hell" aria-labelledby="aufgaben-titel">
         <div className="w">
           <div className="kopf">
             <h2 id="aufgaben-titel">{n ? (n === 1 ? "Das würden wir zuerst angehen" : `Diese ${n === 3 ? "drei" : "zwei"} Punkte würden wir zuerst angehen`) : "Keine offenen Punkte bei den prüfbaren Kriterien"}</h2>
@@ -34,7 +34,7 @@ export function ReportDetails({ report }: { report: Report }) {
           <ReportActions report={report} />
         </div>
       </section>
-      <section className="sek papier" aria-labelledby="alle-titel">
+      <section className="pruefbericht sek papier" aria-labelledby="alle-titel">
         <div className="w">
           <div className="kopf"><h2 id="alle-titel">Alle Kriterien im Einzelnen</h2><p className="leise">„Nicht anwendbar“ und „Nicht erkennbar“ zählen nicht in das Ergebnis. Regelstand {report.version}. <Link href="/seo-check/methodik/">So prüfen wir</Link></p></div>
           <div className="stapel">

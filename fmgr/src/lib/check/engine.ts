@@ -204,7 +204,7 @@ export function evaluate(html: string, meta: FetchMeta, now = new Date()): Repor
     const name = l.text || l.label;
     if (!name) empty++; else if (GENERIC_LINK.test(name) && !l.label) generic.push(name);
   }
-  add("links", "Links und Bilder", "Links zu weiteren eigenen Seiten", internal ? "erfuellt" : shell ? "unbekannt" : "offen", 5, internal ? `${internal} interne Links gefunden.` : shell ? NIE : "Es wurden keine internen Links gefunden.",
+  add("links", "Links und Bilder", "Links zu weiteren eigenen Seiten", internal ? "erfuellt" : shell ? "unbekannt" : "offen", 5, internal ? `${internal === 1 ? "1 interner Link" : `${internal} interne Links`} gefunden.` : shell ? NIE : "Es wurden keine internen Links gefunden.",
     { auswirkung: "Besucher und Suchsysteme finden weitere Seiten schlechter.", massnahme: "Passende Leistungen, Preise und Kontakt als normale Links einbauen.", aufwand: "ca. 30 Minuten" });
   if (!p.links.length) add("linktexte", "Links und Bilder", "Verständliche Linktexte", shell ? "unbekannt" : "entfaellt", 3, shell ? NIE : "Keine Links vorhanden.");
   else {
@@ -215,9 +215,9 @@ export function evaluate(html: string, meta: FetchMeta, now = new Date()): Repor
   const im = p.images;
   if (!im.total) { for (const [id, ti] of [["alt", "Bildbeschreibungen (Alt-Texte)"], ["bildmasse", "Bildgrößen im HTML angegeben"]]) add(id, "Links und Bilder", ti, shell ? "unbekannt" : "entfaellt", 4, shell ? NIE : "Keine Bilder im HTML."); }
   else {
-    add("alt", "Links und Bilder", "Bildbeschreibungen (Alt-Texte)", im.noAlt ? "offen" : "erfuellt", 6, `${im.total} Bilder: bei ${im.noAlt} fehlt das Alt-Attribut, ${im.emptyAlt} sind als dekorativ gekennzeichnet (leer, das ist erlaubt).`,
+    add("alt", "Links und Bilder", "Bildbeschreibungen (Alt-Texte)", im.noAlt ? "offen" : "erfuellt", 6, `${im.total === 1 ? "1 Bild" : `${im.total} Bilder`}, davon ohne Alt-Attribut: ${im.noAlt}. Als dekorativ gekennzeichnet (leer, das ist erlaubt): ${im.emptyAlt}.`,
       { beleg: im.sample || undefined, auswirkung: "Blinde Menschen erfahren nicht, was das Bild zeigt. Der Bildersuche fehlt ein Hinweis.", massnahme: "Informative Bilder kurz beschreiben. Reine Schmuckbilder mit leerem alt=\"\" kennzeichnen.", aufwand: `ca. ${Math.max(10, Math.min(120, im.noAlt * 3))} Minuten` });
-    add("bildmasse", "Links und Bilder", "Bildgrößen im HTML angegeben", im.noSize ? "manuell" : "erfuellt", 4, im.noSize ? `Bei ${im.noSize} von ${im.total} Bildern stehen Breite und Höhe nicht im HTML. Der Platz kann auch per CSS reserviert sein.` : "Alle Bilder nennen Breite und Höhe.");
+    add("bildmasse", "Links und Bilder", "Bildgrößen im HTML angegeben", im.noSize ? "manuell" : "erfuellt", 4, im.noSize ? `Bilder ohne Breite und Höhe im HTML: ${im.noSize} von ${im.total}. Der Platz kann auch per CSS reserviert sein.` : "Alle Bilder nennen Breite und Höhe.");
   }
 
   // Technik

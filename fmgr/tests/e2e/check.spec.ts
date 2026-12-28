@@ -15,6 +15,8 @@ test("Check: Ergebnis, Aufgaben, Druckansicht und Übergabe an die Anfrage", asy
   await expect(page.locator("main")).not.toContainText("geheim");
   await expect(page.locator(".aufgaben > li")).toHaveCount(3);
   await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("link", { name: "Wichtigste Punkte ansehen" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Was die Kurzprüfung sieht" })).toBeHidden();
   const pdf = await page.pdf({ path: info.outputPath("bericht.pdf"), format: "A4" });
   expect(pdf.length).toBeGreaterThan(20_000);
   await page.emulateMedia({ media: "screen" });

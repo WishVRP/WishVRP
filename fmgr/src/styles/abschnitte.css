@@ -113,3 +113,5 @@
 .prosa blockquote { border-left: 4px solid var(--kobalt); padding: .3rem 0 .3rem 1.4rem; } .prosa blockquote p { white-space: pre-line; } .prosa blockquote p + p { margin-top: .8rem; }
 fieldset legend { margin-bottom: 1rem; }
 .quellen ul { padding-left: 1.2rem; }
+@page { size: A4; margin: 16mm 15mm; }
+@media print { main:has(#ergebnis-titel) > section:not(.hero, .pruefbericht) { display: none; } .pruefbericht h2, .pruefbericht h3 { break-after: avoid; } }

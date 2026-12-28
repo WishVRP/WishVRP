@@ -80,8 +80,9 @@ export function CheckTool({ intro, urlCheck, pageSpeed, children }: { intro: Rea
           <div className="hero-text">
             {report ? (
               <>
+                <p className="nurdruck">FMGR, kostenloser SEO-Check einer einzelnen Seite</p>
                 <ReportSummary report={report} headingId="ergebnis-titel" />
-                <p className="reihe"><a className="knopf" href="#aufgaben-titel">{report.tasks.length ? "Wichtigste Punkte ansehen" : "Einzelheiten ansehen"}</a><button type="button" className="knopf zweit" onClick={() => { setState({ s: "bereit" }); requestAnimationFrame(() => input.current?.focus()); }}>Andere Seite prüfen</button></p>
+                <p className="reihe keindruck"><a className="knopf" href="#aufgaben-titel">{report.tasks.length ? "Wichtigste Punkte ansehen" : "Einzelheiten ansehen"}</a><button type="button" className="knopf zweit" onClick={() => { setState({ s: "bereit" }); requestAnimationFrame(() => input.current?.focus()); }}>Andere Seite prüfen</button></p>
               </>
             ) : (
               <>

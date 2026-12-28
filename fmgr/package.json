@@ -18,7 +18,7 @@
     "recherche": "node --import tsx scripts/recherche.ts",
     "messen": "node scripts/messen.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "crawl": "node scripts/crawl.mjs",

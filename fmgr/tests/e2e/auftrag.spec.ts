@@ -64,7 +64,7 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
     await expect(p.getByText("Angebot angenommen")).toBeVisible();
     await admin.reload(); await admin.getByRole("link", { name: "Zum Projekt" }).click(); await admin.waitForURL(/projekte\/[0-9a-f-]{36}/);
     await admin.getByRole("button", { name: "Einladung senden" }).click();
-    await expect(admin.getByText(/Einladung/).first()).toBeVisible();
+    await expect(admin.getByText(/Einladung liegt im Testpostfach/)).toBeVisible();
     const id = admin.url().match(/[0-9a-f-]{36}/)![0];
     await konto(p, await post(/Zugang/, mail), "Alex Beispiel");
     await p.waitForURL(/portal/);
