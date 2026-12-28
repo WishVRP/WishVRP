@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Revision;
+use App\Models\ServiceOrder;
 use App\Services\Access;
 use App\Services\ConflictException;
 use App\Services\Publisher;
@@ -11,6 +12,7 @@ use App\Support\Sections;
 use App\Support\SiteRenderer;
 use App\Support\Track;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -51,7 +53,7 @@ class EditorController extends Controller
         $token = Str::random(48);
         $content = Sections::default($brand, $occasion, $template, $title, $kind);
         if ($date) {
-            $d = \Illuminate\Support\Carbon::parse($date);
+            $d = Carbon::parse($date);
             $content['cover']['datum'] = $brand === 'eventvault' ? $d->translatedFormat('j. F Y') : '';
             foreach ($content['sections'] as &$s) {
                 if ($s['type'] === 'countdown') {
@@ -72,7 +74,7 @@ class EditorController extends Controller
     {
         Access::authorize('edit', $project);
 
-        return view('gestalten.editor', ['project' => $project, 'schema' => Sections::for($project->brand), 'service' => \App\Models\ServiceOrder::where('project_id', $project->id)->whereNotIn('status', ['ausgeliefert', 'storniert'])->latest('id')->first()]);
+        return view('gestalten.editor', ['project' => $project, 'schema' => Sections::for($project->brand), 'service' => ServiceOrder::where('project_id', $project->id)->whereNotIn('status', ['ausgeliefert', 'storniert'])->latest('id')->first()]);
     }
 
     public function save(Request $r, Project $project)

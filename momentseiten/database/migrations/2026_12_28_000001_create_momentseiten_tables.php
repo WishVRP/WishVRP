@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     private function t(string $name, Closure $cb): void
     {
         Schema::create($name, function (Blueprint $t) use ($cb) {

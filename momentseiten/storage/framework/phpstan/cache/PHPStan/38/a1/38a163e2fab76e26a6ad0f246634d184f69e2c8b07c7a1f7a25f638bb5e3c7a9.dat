@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-b7464e3202631d4c3801e78d19b44321a31d03c4558c999131d288aa3666d5b5-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:47:"filament\auth\multifactor\app\appauthentication";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

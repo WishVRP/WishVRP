@@ -6,8 +6,10 @@ use App\Models\Invitation;
 use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\Partner;
+use App\Models\Project;
 use App\Models\ServiceOrder;
 use App\Notifications\ServiceMail;
+use App\Services\Publisher;
 use App\Services\Qr;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -136,7 +138,7 @@ class ZugriffTest extends TestCase
     public function test_entwurf_gehoert_dem_browser_und_wird_beim_anmelden_uebernommen(): void
     {
         $this->post('/gestalten/eventvault', ['titel' => 'A & B', 'anlass' => 'hochzeit', 'vorlage' => 'toskana'])->assertRedirect();
-        $p = \App\Models\Project::first();
+        $p = Project::first();
         $this->get("/editor/$p->public_id")->assertOk();
         $this->post('/registrieren', ['name' => 'Neu', 'email' => 'neu@example.test', 'password' => 'einlangespasswort', 'password_confirmation' => 'einlangespasswort'])->assertRedirect();
         $this->assertSame(auth()->id(), $p->fresh()->owner_id);
@@ -157,12 +159,12 @@ class ZugriffTest extends TestCase
         // Während der Gestaltung kann niemand am Auftrag vorbei veröffentlichen
         $this->actingAs($u)->post("/editor/$p->public_id/veroeffentlichen", ['sichtbarkeit' => 'link', 'geprueft' => 1])->assertSessionHasErrors();
         $this->assertSame('private', $p->fresh()->visibility);
-        $r1 = \App\Services\Publisher::snapshot($p->fresh(), 'vorschau');
+        $r1 = Publisher::snapshot($p->fresh(), 'vorschau');
         $s->update(['status' => 'vorschau', 'review_revision_id' => $r1->id]);
         $this->post("/auftrag/$s->public_id/aenderungen")->assertSessionHasErrors();
         $this->post("/auftrag/$s->public_id/kommentar", ['text' => 'Bitte heller'])->assertSessionHas('ok');
         $this->post("/auftrag/$s->public_id/aenderungen")->assertSessionHas('ok');
-        $r2 = \App\Services\Publisher::snapshot($p->fresh(), 'vorschau');
+        $r2 = Publisher::snapshot($p->fresh(), 'vorschau');
         $s->refresh()->update(['status' => 'vorschau', 'review_revision_id' => $r2->id]);
         $this->post("/auftrag/$s->public_id/freigeben", ['fassung' => $r1->id, 'sichtbarkeit' => 'link'])->assertSessionHasErrors();
         $this->post("/auftrag/$s->public_id/freigeben", ['fassung' => $r2->id, 'sichtbarkeit' => 'link'])->assertRedirect();

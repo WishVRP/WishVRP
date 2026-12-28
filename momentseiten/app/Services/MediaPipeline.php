@@ -7,6 +7,7 @@ use App\Models\Guest;
 use App\Models\Media;
 use App\Models\Project;
 use App\Models\Upload;
+use App\Support\Loeschjournal;
 use DomainException;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
@@ -205,7 +206,9 @@ class MediaPipeline
             return 'unavailable';
         }
         $db = config('marke.medien.clamav_db');
-        $r = Process::timeout(120)->run(array_merge([$bin, '--no-summary', '--infected'], $db ? ["--database=$db"] : [], [$file]));
+        // clamdscan nutzt den laufenden Dienst; clamscan lädt alle Signaturen je Datei neu und ist nur für lokale Tests gedacht.
+        $opt = str_ends_with($bin, 'clamdscan') ? ['--fdpass'] : ($db ? ["--database=$db"] : []);
+        $r = Process::timeout(120)->run([$bin, '--no-summary', '--infected', ...$opt, $file]);
 
         return match ($r->exitCode()) {
             0 => 'clean', 1 => 'infected', default => 'unavailable',
@@ -227,6 +230,7 @@ class MediaPipeline
         if ($m->original_path && str_starts_with($m->original_path, 'quarantaene/')) {
             self::disk()->delete($m->original_path);
         }
+        Loeschjournal::merke('medium', $m->public_id);
         $m->delete();
     }
 }

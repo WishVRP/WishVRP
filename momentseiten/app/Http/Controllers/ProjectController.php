@@ -10,6 +10,7 @@ use App\Services\Access;
 use App\Services\MediaPipeline;
 use App\Services\Qr;
 use App\Support\Audit;
+use App\Support\Loeschjournal;
 use App\Support\Sections;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -123,6 +124,7 @@ class ProjectController extends Controller
         $id = $p->public_id;
         $p->update(['published_revision_id' => null]);
         $p->delete();
+        Loeschjournal::merke('projekt', $id);
         Audit::log('projekt.geloescht', null, ['projekt' => $id]);
     }
 }

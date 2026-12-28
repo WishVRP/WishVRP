@@ -15,7 +15,9 @@ use App\Models\Upload;
 use App\Notifications\ServiceMail;
 use App\Services\MediaPipeline;
 use App\Services\Payments;
+use App\Support\Loeschjournal;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Notification;
 
 /** Stündliche Aufgaben: Laufzeiten, Hinweise, Zeitkapseln, Löschfristen. */
 class Pflege extends Command
@@ -40,7 +42,7 @@ class Pflege extends Command
                 $p->putSettings(['ablaufhinweis' => $key]);
                 $mail = new ServiceMail('Laufzeit endet am '.$p->expires_at->format('d.m.Y'), ['Die Seite „'.$p->title.'“ ist noch bis '.$p->expires_at->format('d.m.Y').' erreichbar.', 'Sie können verlängern, dann funktionieren gedruckte QR-Codes unverändert weiter. Danach bleiben die Daten noch '.self::EXPORT_FRIST_TAGE.' Tage für Export oder Verlängerung gespeichert.'], 'Projekt öffnen', route('project', $p));
                 $p->owner?->notify($mail);
-                $p->legacy_contact && $step === 7 && \Illuminate\Support\Facades\Notification::route('mail', $p->legacy_contact)->notify(new ServiceMail('Eine Seite läuft bald ab', ['Sie sind als Nachlasskontakt der Seite „'.$p->title.'“ hinterlegt. Ihre Laufzeit endet am '.$p->expires_at->format('d.m.Y').'.', 'Für Verlängerung oder Übergabe schreiben Sie uns bitte über das Kontaktformular.'], 'Kontakt', url('/kontakt/')));
+                $p->legacy_contact && $step === 7 && Notification::route('mail', $p->legacy_contact)->notify(new ServiceMail('Eine Seite läuft bald ab', ['Sie sind als Nachlasskontakt der Seite „'.$p->title.'“ hinterlegt. Ihre Laufzeit endet am '.$p->expires_at->format('d.m.Y').'.', 'Für Verlängerung oder Übergabe schreiben Sie uns bitte über das Kontaktformular.'], 'Kontakt', url('/kontakt/')));
             }
         }
         // Abgelaufene Seiten schließen, Exportfrist setzen
@@ -71,6 +73,7 @@ class Pflege extends Command
         Media::where('status', 'quarantine')->where('created_at', '<', now()->subDays(2))->update(['status' => 'failed', 'error' => 'Verarbeitung nach mehreren Versuchen abgebrochen']);
         Media::where('status', 'quarantine')->where('created_at', '<', now()->subMinutes(30))->each(fn ($m) => ProcessMedia::dispatch($m->id));
         Media::where('moderation', 'rejected')->whereNotNull('guest_id')->where('updated_at', '<', now()->subDays(30))->each(fn ($m) => MediaPipeline::delete($m));
+        Loeschjournal::kuerzen();
         MarketingEvent::where('created_at', '<', now()->subMonths(14))->delete();
         $this->info('Pflege abgeschlossen.');
 

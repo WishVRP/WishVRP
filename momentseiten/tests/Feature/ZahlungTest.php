@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Partner;
 use App\Models\Voucher;
 use App\Services\Payments;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -142,7 +143,7 @@ class ZahlungTest extends TestCase
         $u = $this->user();
         $o = Payments::order($u, $this->project($u), ['ev-basic']);
         $this->app['env'] = 'production';
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
         $this->actingAs($u)->post("/testzahlung/$o->public_id", ['typ' => 'paid'])->assertNotFound();
         $this->assertSame('pending', $o->fresh()->status);
     }

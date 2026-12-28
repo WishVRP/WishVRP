@@ -30,7 +30,7 @@ class Auswertung
 
         return [
             'schritte' => collect(Track::NAMES)->mapWithKeys(fn ($n) => [$n => ['eventvault' => (int) $ev->where('name', $n)->where('brand', 'eventvault')->sum('n'), 'evermemory' => (int) $ev->where('name', $n)->where('brand', 'evermemory')->sum('n'), 'ohne' => (int) $ev->where('name', $n)->whereNull('brand')->sum('n')]])->all(),
-            'produkte' => $o->groupBy(fn ($x) => $x->items->first()?->name ?? 'unbekannt')->map($gruppe)->sortByDesc('bezahlt')->all(),
+            'produkte' => $o->groupBy(fn ($x) => $x->items->first()->name ?? 'unbekannt')->map($gruppe)->sortByDesc('bezahlt')->all(),
             'quellen' => $o->groupBy(fn ($x) => $x->partner_id ? 'Partner' : ($x->source ?? 'direkt oder unbekannt'))->map($gruppe)->sortByDesc('bezahlt')->all(),
             'upgrades' => $o->whereNotNull('paid_at')->filter(fn ($x) => collect($x->snapshot['items'])->sum('credit') > 0)->count(),
             'speicher' => (int) Media::sum('bytes'), 'gesamt' => $gruppe($o),

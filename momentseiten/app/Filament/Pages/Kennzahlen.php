@@ -4,8 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Filament\Support\NurBetrieb;
 use App\Support\Auswertung;
-use Livewire\Attributes\Url;
 use Filament\Pages\Page;
+use Livewire\Attributes\Url;
 
 class Kennzahlen extends Page
 {

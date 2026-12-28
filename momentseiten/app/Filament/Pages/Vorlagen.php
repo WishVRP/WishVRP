@@ -3,8 +3,8 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Support\NurBetrieb;
-use Illuminate\Support\Facades\DB;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\DB;
 
 class Vorlagen extends Page
 {

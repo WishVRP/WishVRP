@@ -84,7 +84,7 @@ body.allgemein { --zweit: #7a5a20; --tief: #2a2723; --hell: #efe8da; }
 @media (max-width: 800px) { .fuss .spalten { grid-template-columns: 1fr 1fr; } .fuss .spalten > :first-child { grid-column: 1 / -1; } }
 
 /* ---- Inhalte ---- */
-main > section, #mehr > section, .breite { padding-inline: var(--rand); }
+main > section, main > .nicht-drucken > section, #mehr > section, .breite { padding-inline: var(--rand); }
 .block { padding-block: clamp(3.2rem, 8vw, 7rem); }
 .krumen { padding: 1rem var(--rand) 0; font-size: .92rem; color: var(--leise); } .krumen ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem .5rem; } .krumen li + li::before { content: '/'; margin-right: .5rem; } .krumen a { padding: .3rem 0; }
 .vorspann { font-size: clamp(1.12rem, 1.05rem + .4vw, 1.32rem); line-height: 1.55; max-width: 40rem; color: var(--leise); }

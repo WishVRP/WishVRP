@@ -10,11 +10,13 @@ use App\Models\User;
 use App\Notifications\ServiceMail;
 use App\Services\Access;
 use App\Services\Publisher;
+use App\Services\Service;
 use App\Support\Audit;
 use App\Support\Pricing;
 use App\Support\Track;
 use DomainException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -72,7 +74,7 @@ class ServiceController extends Controller
         if (filled($d['titel'] ?? null)) {
             // Angaben direkt in den Entwurf übernehmen, damit die Gestaltung nicht bei null beginnt
             $c = $s->project->content;
-            $c['cover'] = array_merge($c['cover'], ['titel' => $d['titel'], 'bild' => $d['titelbild'], 'datum' => $d['termin'] ?? null ? \Illuminate\Support\Carbon::parse($d['termin'])->translatedFormat('j. F Y') : $c['cover']['datum']]);
+            $c['cover'] = array_merge($c['cover'], ['titel' => $d['titel'], 'bild' => $d['titelbild'], 'datum' => $d['termin'] ?? null ? Carbon::parse($d['termin'])->translatedFormat('j. F Y') : $c['cover']['datum']]);
             foreach ($c['sections'] as &$x) {
                 if (in_array($x['type'], ['text', 'leben'], true)) {
                     $x['data']['text'] = $d['texte'] ?? '';
@@ -125,7 +127,7 @@ class ServiceController extends Controller
     public function preview(string $service)
     {
         $s = $this->find($service, 'view');
-        abort_unless($s->reviewRevision, 404);
+        abort_unless((bool) $s->reviewRevision, 404);
 
         return view('besucher.seite', ['project' => $s->project, 'doc' => $s->reviewRevision->content, 'vorschau' => true, 'guest' => null]);
     }
@@ -179,7 +181,7 @@ class ServiceController extends Controller
         $s->project->update(['visibility' => $r->sichtbarkeit]);
         Publisher::publish($s->project->fresh(), $rev);
         $s->refresh()->update(['status' => 'ausgeliefert']);
-        \App\Services\Service::withdraw($s);
+        Service::withdraw($s);
         Audit::log('auftrag.freigegeben', $s->project, ['revision' => $rev->number]);
         $r->user()->notify(new ServiceMail('Ihre Seite ist online', ['Sie haben Fassung '.$rev->number.' freigegeben. Die Seite ist jetzt veröffentlicht.', 'QR-Codes und Druckdateien finden Sie in Ihrem Projekt.'], 'Zum Projekt', route('project', $s->project)));
 

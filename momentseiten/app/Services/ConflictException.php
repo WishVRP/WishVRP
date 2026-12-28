@@ -2,4 +2,5 @@
 
 namespace App\Services;
 
-class ConflictException extends \RuntimeException {}
+class ConflictException extends \RuntimeException
+{}

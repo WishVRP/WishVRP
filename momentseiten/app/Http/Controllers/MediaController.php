@@ -36,7 +36,7 @@ class MediaController extends Controller
         $bytes = $r->getContent();
         abort_if(strlen($bytes) > config('marke.medien.chunk_kb') * 1024 + 1024, 413);
 
-        return response()->json(self::state(MediaPipeline::append($u, (int) $r->header('Upload-Offset', 0), $bytes), $r));
+        return response()->json(self::state(MediaPipeline::append($u, (int) $r->header('Upload-Offset', '0'), $bytes), $r));
     }
 
     public function index(Project $project)

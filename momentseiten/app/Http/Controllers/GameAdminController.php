@@ -9,6 +9,7 @@ use App\Models\Guest;
 use App\Models\Media;
 use App\Models\Project;
 use App\Models\Question;
+use App\Models\Report;
 use App\Models\Song;
 use App\Models\Submission;
 use App\Services\Access;
@@ -143,7 +144,7 @@ class GameAdminController extends Controller
             'erledigt' => $project->submissions()->with(['challenge', 'guest', 'media'])->where('status', '!=', 'pending')->latest('updated_at')->limit(30)->get(),
             'medien' => $project->media()->with('guest')->whereNotNull('guest_id')->where('purpose', 'guest')->where('moderation', 'pending')->oldest()->limit(60)->get(),
             'eintraege' => $project->entries()->with('media')->where('moderation', 'pending')->oldest()->limit(60)->get(),
-            'meldungen' => \App\Models\Report::where('project_id', $project->id)->where('kind', 'meldung')->where('status', 'open')->with('media')->get(),
+            'meldungen' => Report::where('project_id', $project->id)->where('kind', 'meldung')->where('status', 'open')->with('media')->get(),
             'gaeste' => $project->guests()->latest()->limit(200)->get(), 'songs' => $project->songs()->withCount('votes')->orderByDesc('votes_count')->get()]);
     }
 
@@ -164,7 +165,7 @@ class GameAdminController extends Controller
         $m = Media::where('project_id', $project->id)->where('public_id', $media)->firstOrFail();
         $r->validate(['status' => 'required|in:approved,rejected']);
         $m->update(['moderation' => $r->status]);
-        \App\Models\Report::where('media_id', $m->id)->update(['status' => 'done']);
+        Report::where('media_id', $m->id)->update(['status' => 'done']);
 
         return back();
     }

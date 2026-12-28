@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Challenge;
+
 /** Preise und Grenzen in redaktionellen Texten kommen aus derselben Preisliste wie die Kasse: {preis:ev-basic}, {laufzeit:…}, {gaeste:…}, {speicher:…}, {werktage:…}, {aufgaben}. */
 class Platzhalter
 {
@@ -12,7 +14,7 @@ class Platzhalter
                 return config('preise.kosten.provision_prozent').' Prozent';
             }
             if ($m[1] === 'aufgaben') {
-                return (string) \App\Models\Challenge::whereNull('project_id')->count();
+                return (string) Challenge::whereNull('project_id')->count();
             }
             $p = Pricing::products()->get($m[2] ?? '') ?? throw new \RuntimeException("Unbekanntes Produkt in Text: $m[0]");
 

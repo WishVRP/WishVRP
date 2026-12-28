@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PriceVersion;
 use App\Support\LaunchGate;
 use App\Support\Pricing;
+use Database\Seeders\StammdatenSeeder;
 use DomainException;
 use Tests\TestCase;
 
@@ -85,7 +86,7 @@ class PreiseTest extends TestCase
 
     public function test_reihenfolge_der_pakete_bleibt_trotz_jsonb(): void
     {
-        $this->seed(\Database\Seeders\StammdatenSeeder::class);
+        $this->seed(StammdatenSeeder::class);
         Pricing::flush();
         $this->assertSame(['ev-basic', 'ev-premium', 'ev-deluxe'], Pricing::products('eventvault', 'paket')->keys()->all());
     }

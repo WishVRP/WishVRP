@@ -5,10 +5,9 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\PriceVersionResource\Pages;
 use App\Filament\Support\NurBetrieb;
 use App\Models\PriceVersion;
-use App\Support\Pricing;
-use Illuminate\Support\Facades\DB;
 use App\Support\Audit;
 use App\Support\Money;
+use App\Support\Pricing;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\KeyValueEntry;
@@ -16,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\DB;
 
 class PriceVersionResource extends Resource
 {

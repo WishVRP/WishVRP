@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ServiceOrderResource\RelationManagers;
 
 use App\Models\ServiceComment;
+use App\Models\ServiceOrder;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -10,6 +11,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
+/** @method ServiceOrder getOwnerRecord() */
 class Kommentare extends RelationManager
 {
     protected static string $relationship = 'comments';

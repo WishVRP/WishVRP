@@ -12,7 +12,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property string|null $remember_token
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string $role
+ * @property int|null $organization_id
+ * @property string|null $app_authentication_secret
+ * @property array<array-key, mixed>|null $app_authentication_recovery_codes
+ */
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, MustVerifyEmail
 {
     use HasFactory, Notifiable;
@@ -30,10 +45,13 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'app_authentication_secret' => 'encrypted', 'app_authentication_recovery_codes' => 'encrypted:array'];
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo { return $this->belongsTo(Organization::class); }
 
+    /** @return HasMany<Membership, $this> */
     public function memberships(): HasMany { return $this->hasMany(Membership::class); }
 
+    /** @return HasMany<Order, $this> */
     public function orders(): HasMany { return $this->hasMany(Order::class); }
 
     public function isStaff(): bool { return in_array($this->role, ['operator', 'designer'], true); }

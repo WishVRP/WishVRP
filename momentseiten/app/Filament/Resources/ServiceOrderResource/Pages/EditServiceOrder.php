@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ServiceOrderResource\Pages;
 use App\Filament\Resources\ServiceOrderResource;
 use App\Filament\Support\Feld;
 use App\Http\Controllers\ServiceController;
+use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Services\Service;
 use Filament\Actions\Action;
@@ -13,6 +14,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Contracts\View\View;
 
+/** @property ServiceOrder $record */
 class EditServiceOrder extends EditRecord
 {
     protected static string $resource = ServiceOrderResource::class;

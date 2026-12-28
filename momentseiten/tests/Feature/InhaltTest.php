@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\ProjectController;
 use App\Models\Export;
+use App\Services\MediaPipeline;
 use App\Services\Qr;
 use App\Support\Sections;
 use Illuminate\Support\Facades\Notification;
@@ -80,7 +80,7 @@ class InhaltTest extends TestCase
             $e = Export::latest('id')->first();
             $this->assertSame('ready', $e->status, (string) $e->error);
             $zip = new ZipArchive;
-            $zip->open(\App\Services\MediaPipeline::disk()->path($e->path));
+            $zip->open(MediaPipeline::disk()->path($e->path));
             $names = array_map(fn ($i) => $zip->getNameIndex($i), range(0, $zip->numFiles - 1));
             if ($art === 'archive') {
                 $html = $zip->getFromName('index.html');
@@ -116,7 +116,7 @@ class InhaltTest extends TestCase
         $this->media($p);
         $q = $p->qrTargets()->first();
         $this->actingAs($u)->post("/projekt/$p->public_id/loeschen", ['bestaetigung' => 'LÖSCHEN'])->assertRedirect('/konto');
-        $this->assertSame([], \App\Services\MediaPipeline::disk()->allFiles());
+        $this->assertSame([], MediaPipeline::disk()->allFiles());
         $this->assertNull($q->fresh()->project_id);
         $this->get("/q/$q->code")->assertStatus(410);
     }

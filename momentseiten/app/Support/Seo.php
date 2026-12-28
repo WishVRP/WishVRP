@@ -21,7 +21,7 @@ class Seo
             $cur .= $p.'/';
             $last = $i === count($parts) - 1;
             if ($p !== '' && ($last || isset($names[$p]))) {
-                $c[] = [$last ? ($this->article?->h1 ?? $names[$p] ?? preg_split('/ [–:] /u', $this->title)[0]) : $names[$p], $cur];
+                $c[] = [$last ? ($this->article->h1 ?? $names[$p] ?? preg_split('/ [–:] /u', $this->title)[0]) : $names[$p], $cur];
             }
         }
 

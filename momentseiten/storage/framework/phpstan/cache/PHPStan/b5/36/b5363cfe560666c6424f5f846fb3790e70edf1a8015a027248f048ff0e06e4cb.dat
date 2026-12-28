@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-fff3b7406b8841cbe4c33010709bf23caf5e5cc70c4f826ce0435ba7b76e570c-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:42:"illuminate\database\schema\postgresbuilder";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Project;
 use Tests\TestCase;
 
 class GrenzenTest extends TestCase
@@ -10,7 +11,7 @@ class GrenzenTest extends TestCase
     public function test_zugriffsgrenzen_sind_je_adresse_getrennt(): void
     {
         $this->post('/gestalten/eventvault', ['titel' => 'A', 'anlass' => 'hochzeit', 'vorlage' => 'toskana']);
-        $p = \App\Models\Project::first();
+        $p = Project::first();
         foreach (range(1, 15) as $i) {
             $this->putJson("/editor/$p->public_id", ['version' => $i, 'content' => $p->content])->assertOk();
         }

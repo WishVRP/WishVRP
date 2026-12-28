@@ -131,7 +131,7 @@ class Qr
         } catch (\Throwable) {
             return null;
         } finally {
-            array_map('unlink', array_unique(array_merge([$file], glob("$base*") ?: [])) ?: []);
+            array_map('unlink', array_unique(array_merge([$file], glob("$base*") ?: [])));
         }
     }
 }

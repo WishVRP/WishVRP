@@ -17,6 +17,7 @@ use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Support\Gewinn;
 use App\Support\Pricing;
+use Database\Seeders\StammdatenSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -41,7 +42,7 @@ class VerwaltungTest extends TestCase
 
     public function test_alle_seiten_oeffnen(): void
     {
-        $this->seed(\Database\Seeders\StammdatenSeeder::class);
+        $this->seed(StammdatenSeeder::class);
         $k = $this->user();
         $p = $this->project($k);
         $s = ServiceOrder::create(['public_id' => 'verwaltungstest', 'token_hash' => 'x', 'project_id' => $p->id, 'product' => 'ev-service', 'briefing' => ['titel' => 'Feier', 'farben' => ['#112233']]]);
@@ -125,7 +126,7 @@ class VerwaltungTest extends TestCase
 
     public function test_neue_preisversion_gilt_erst_nach_aktivierung(): void
     {
-        $this->seed(\Database\Seeders\StammdatenSeeder::class);
+        $this->seed(StammdatenSeeder::class);
         Pricing::flush();
         $this->actingAs($this->staff());
         $preise = Pricing::products()->filter(fn ($p) => $p['preis'] !== null)->map(fn ($p) => number_format($p['preis'] / 100, 2, ',', ''))->all();

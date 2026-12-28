@@ -3,14 +3,17 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class InhaltsseitenTest extends TestCase
 {
     /** Der Testclient entfernt den Schrägstrich am Ende, deshalb direkt über den Kernel. */
-    private function seite(string $pfad): \Symfony\Component\HttpFoundation\Response
+    private function seite(string $pfad): Response
     {
-        return app(\Illuminate\Contracts\Http\Kernel::class)->handle(\Illuminate\Http\Request::create($pfad));
+        return app(Kernel::class)->handle(Request::create($pfad));
     }
 
     public function test_redaktionelle_seiten_sind_vollstaendig_und_abrufbar(): void

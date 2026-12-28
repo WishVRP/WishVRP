@@ -3,9 +3,9 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ServiceOrderResource\Pages;
-use App\Models\ServiceOrder;
 use App\Http\Controllers\ServiceController;
 use App\Models\Report;
+use App\Models\ServiceOrder;
 use App\Support\Pricing;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;

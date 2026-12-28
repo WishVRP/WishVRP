@@ -38,6 +38,7 @@ class BuildExport implements ShouldQueue
                 'zip' => [$this->originals($e->project, $work), 'zip'],
                 'archive' => [$this->archive($e->project, $work), 'zip'],
                 'film' => [$this->film($e, $work), 'mp4'],
+                default => throw new \DomainException('Unbekannte Exportart.'),
             };
             $path = "exporte/$e->project_id/$e->public_id.$ext";
             $h = fopen($file, 'rb');
@@ -70,7 +71,7 @@ class BuildExport implements ShouldQueue
 
     private function name(Media $m): string
     {
-        return $m->created_at->format('Y-m-d_His').'_'.Str::slug($m->guest?->alias ?? 'eigene', '-', 'de').'_'.substr($m->public_id, 0, 6).'.'.pathinfo((string) $m->original_path, PATHINFO_EXTENSION);
+        return $m->created_at->format('Y-m-d_His').'_'.Str::slug($m->guest->alias ?? 'eigene', '-', 'de').'_'.substr($m->public_id, 0, 6).'.'.pathinfo((string) $m->original_path, PATHINFO_EXTENSION);
     }
 
     /** Alle Originale (ohne Standortdaten), auch noch nicht freigegebene – sie gehören den Gastgebenden. */
@@ -88,7 +89,7 @@ class BuildExport implements ShouldQueue
                 $n++;
             }
         }
-        $zip->addFromString('LIESMICH.txt', "Export von Momentseiten vom ".now()->format('d.m.Y').".\n$n Dateien. Standortdaten wurden beim Hochladen entfernt.\n");
+        $zip->addFromString('LIESMICH.txt', 'Export von Momentseiten vom '.now()->format('d.m.Y').".\n$n Dateien. Standortdaten wurden beim Hochladen entfernt.\n");
         $zip->close();
 
         return "$work/export.zip";
@@ -112,7 +113,7 @@ class BuildExport implements ShouldQueue
                 }
             }
         }
-        $doc = $p->publishedRevision?->content ?? $p->content;
+        $doc = $p->publishedRevision->content ?? $p->content;
         $entries = $p->entries()->with('media')->where('moderation', 'approved')->oldest()->get();
         $zip->addFromString('index.html', view('druck.archiv', ['project' => $p, 'doc' => $doc, 'dateien' => $files, 'eintraege' => $entries])->render());
         $zip->addFromString('daten.json', json_encode(['titel' => $p->title, 'inhalt' => $doc, 'eintraege' => $entries->map->only('kind', 'name', 'text', 'created_at')], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));

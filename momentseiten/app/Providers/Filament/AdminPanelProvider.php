@@ -3,6 +3,8 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Start;
+use App\Filament\Support\Initialen;
+use App\Http\Middleware\SecurityHeaders;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -37,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             // Zweiter Faktor ist Pflicht: ohne eingerichtete App kein Zugriff auf die Verwaltung.
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()->brandName('Momentseiten')], isRequired: true)
-            ->defaultAvatarProvider(\App\Filament\Support\Initialen::class)
+            ->defaultAvatarProvider(Initialen::class)
             ->navigationGroups(['Aufträge', 'Angebot', 'Partner', 'Inhalte', 'Auswertung', 'System'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link rel="stylesheet" href="/verwaltung.css">'))
             ->colors(['primary' => Color::hex('#8A6A2F'), 'gray' => Color::Stone])
@@ -51,7 +53,7 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
             ])
             ->middleware([
-                \App\Http\Middleware\SecurityHeaders::class,
+                SecurityHeaders::class,
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

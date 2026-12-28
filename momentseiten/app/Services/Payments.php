@@ -14,6 +14,7 @@ use App\Models\Voucher;
 use App\Notifications\ServiceMail;
 use App\Support\Audit;
 use App\Support\LaunchGate;
+use App\Support\Money;
 use App\Support\Pricing;
 use DomainException;
 use Illuminate\Support\Carbon;
@@ -138,8 +139,8 @@ class Payments
         self::commission($o);
         $o->user->notify(new ServiceMail('Vertragsbestätigung '.$o->number, [
             'Vielen Dank. Ihre Zahlung ist bestätigt und die Leistungen sind freigeschaltet.',
-            ...collect($o->snapshot['items'])->map(fn ($i) => $i['name'].': '.\App\Support\Money::eur($i['price']))->all(),
-            'Gesamt: '.\App\Support\Money::eur($o->total),
+            ...collect($o->snapshot['items'])->map(fn ($i) => $i['name'].': '.Money::eur($i['price']))->all(),
+            'Gesamt: '.Money::eur($o->total),
         ], 'Bestellung ansehen', url('/konto/bestellung/'.$o->public_id)));
 
         return 'processed';

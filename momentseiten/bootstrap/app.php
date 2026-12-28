@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Middleware\ResolveVisitor;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SitzungStarten;
+use App\Http\Middleware\TrailingSlash;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,8 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [\App\Http\Middleware\TrailingSlash::class, \App\Http\Middleware\SecurityHeaders::class], replace: [\Illuminate\Session\Middleware\StartSession::class => \App\Http\Middleware\SitzungStarten::class]);
-        $middleware->alias(['visitor' => \App\Http\Middleware\ResolveVisitor::class]);
+        $middleware->web(append: [TrailingSlash::class, SecurityHeaders::class], replace: [StartSession::class => SitzungStarten::class]);
+        $middleware->alias(['visitor' => ResolveVisitor::class]);
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
         $middleware->redirectGuestsTo('/anmelden');
         $middleware->redirectUsersTo('/konto');
@@ -26,8 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->expectsJson(),
         );
         // Fachliche Hinweise (Kontingent voll, Spiel beendet …) verständlich zurückgeben
-        $exceptions->dontReport(\DomainException::class);
-        $exceptions->render(fn (\DomainException $e, Request $r) => $r->expectsJson()
+        $exceptions->dontReport(DomainException::class);
+        $exceptions->render(fn (DomainException $e, Request $r) => $r->expectsJson()
             ? response()->json(['message' => $e->getMessage()], 422)
             : back()->withInput()->withErrors(['hinweis' => $e->getMessage()]));
     })->create();

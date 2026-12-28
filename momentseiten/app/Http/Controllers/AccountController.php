@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Export;
 use App\Models\Project;
 use App\Models\Report;
 use App\Models\ServiceOrder;
+use App\Models\User;
 use App\Notifications\ServiceMail;
-use App\Services\MediaPipeline;
 use App\Support\Audit;
+use App\Support\Loeschjournal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -21,7 +23,7 @@ class AccountController extends Controller
 
         return view('konto.index', ['projects' => $projects, 'orders' => $u->orders()->with('items')->latest()->get(),
             'services' => ServiceOrder::whereIn('project_id', $projects->where('owner_id', $u->id)->pluck('id'))->latest()->get(),
-            'exports' => \App\Models\Export::whereIn('project_id', $projects->where('owner_id', $u->id)->pluck('id'))->where('status', 'ready')->latest()->get()]);
+            'exports' => Export::whereIn('project_id', $projects->where('owner_id', $u->id)->pluck('id'))->where('status', 'ready')->latest()->get()]);
     }
 
     public function order(Request $r, string $order)
@@ -57,17 +59,23 @@ class AccountController extends Controller
         if (! Hash::check($r->passwort, $u->password)) {
             return back()->withErrors(['passwort' => 'Das Passwort stimmt nicht.']);
         }
+        Audit::log('konto.geloescht');
+        Auth::logout();
+        self::erase($u);
+        $r->session()->invalidate();
+
+        return redirect('/')->with('ok', 'Ihr Konto ist gelöscht.');
+    }
+
+    public static function erase(User $u): void
+    {
         foreach (Project::where('owner_id', $u->id)->get() as $p) {
             ProjectController::erase($p);
         }
         $u->memberships()->delete();
-        Audit::log('konto.geloescht');
-        Auth::logout();
+        Loeschjournal::merke('konto', (string) $u->id);
         $u->orders()->exists()
             ? $u->forceFill(['name' => 'Gelöschtes Konto', 'email' => "geloescht-$u->id@invalid.example", 'password' => bin2hex(random_bytes(24)), 'app_authentication_secret' => null])->save()
             : $u->delete();
-        $r->session()->invalidate();
-
-        return redirect('/')->with('ok', 'Ihr Konto ist gelöscht.');
     }
 }

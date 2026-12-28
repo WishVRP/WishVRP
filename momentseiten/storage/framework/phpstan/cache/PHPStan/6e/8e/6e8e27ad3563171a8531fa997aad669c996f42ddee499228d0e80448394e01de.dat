@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-8c98a63cbaa2ffb8ed272e9e718b9c5f45678597174737e257bfc21419ef0a57-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:50:"illuminate\view\compilers\concerns\compilesclasses";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

@@ -7,7 +7,6 @@ use App\Filament\Support\Feld;
 use App\Filament\Support\NurBetrieb;
 use App\Models\Partner;
 use App\Services\Partnerverwaltung;
-use Illuminate\Support\Str;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -17,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class PartnerResource extends Resource
 {
@@ -55,7 +55,7 @@ class PartnerResource extends Resource
         ])->recordActions([
             Action::make('freigeben')->label('Freigeben')->visible(fn (Partner $record) => ! $record->code)->schema([TextInput::make('code')->label('Partnercode')->required()->alphaNum()->maxLength(20)->unique('partners', 'code')->default(fn (Partner $record) => Str::upper(Str::substr(Str::slug($record->organization->name, ''), 0, 8)))])
                 ->requiresConfirmation()->action(fn (Partner $record, array $data) => Feld::versuch(fn () => Partnerverwaltung::approve($record, $data['code']), 'Freigegeben')),
-            Action::make('auszahlung')->label('Auszahlung vormerken')->visible(fn (Partner $record) => $record->offen > 0)->requiresConfirmation()->modalDescription('Erfasst alle offenen Provisionen aus Bestellungen, deren Zahlung mindestens 14 Tage zurückliegt. Es wird kein Geld überwiesen.')
+            Action::make('auszahlung')->label('Auszahlung vormerken')->visible(fn (Partner $record) => $record->getAttribute('offen') > 0)->requiresConfirmation()->modalDescription('Erfasst alle offenen Provisionen aus Bestellungen, deren Zahlung mindestens 14 Tage zurückliegt. Es wird kein Geld überwiesen.')
                 ->action(fn (Partner $record) => Feld::versuch(fn () => Partnerverwaltung::payout($record), 'Vorgemerkt')),
             EditAction::make(),
         ]);

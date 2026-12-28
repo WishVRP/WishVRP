@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Organization;
 use App\Models\Partner;
 use App\Services\Qr;
+use App\Support\Pricing;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -16,7 +18,7 @@ class PartnerController extends Controller
     {
         $r->attributes->set('oeffentlich', true);
 
-        return view('seiten.partner-bewerben', ['gewerke' => self::TRADES, 'seo' => new \App\Support\Seo('Partner werden bei Momentseiten', 'Für Fotografie, Locations, DJs, Bestattung und Steinmetzbetriebe: eigener Link, QR-Muster und Provision auf bezahlte Bestellungen. Jetzt unverbindlich bewerben.', '/partner/bewerben/')]);
+        return view('seiten.partner-bewerben', ['gewerke' => self::TRADES, 'seo' => new Seo('Partner werden bei Momentseiten', 'Für Fotografie, Locations, DJs, Bestattung und Steinmetzbetriebe: eigener Link, QR-Muster und Provision auf bezahlte Bestellungen. Jetzt unverbindlich bewerben.', '/partner/bewerben/')]);
     }
 
     public function store(Request $r)
@@ -59,7 +61,7 @@ class PartnerController extends Controller
         $p = $this->mine($r);
         $em = in_array($p->trade, ['bestatter', 'tierbestatter', 'steinmetz'], true);
         $url = url('/p/'.$p->code);
-        $pdf = Qr::pdf('druck.infoblatt', ['em' => $em, 'url' => $url, 'bild' => Qr::dataUri($url), 'partner' => $p, 'pakete' => \App\Support\Pricing::products($em ? 'evermemory' : 'eventvault', ['paket', 'service'])]);
+        $pdf = Qr::pdf('druck.infoblatt', ['em' => $em, 'url' => $url, 'bild' => Qr::dataUri($url), 'partner' => $p, 'pakete' => Pricing::products($em ? 'evermemory' : 'eventvault', ['paket', 'service'])]);
         abort_unless(Qr::decode($pdf, 'pdf') === [$url] || Qr::decode($pdf, 'pdf') === null, 500);
 
         return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="informationsblatt.pdf"']);

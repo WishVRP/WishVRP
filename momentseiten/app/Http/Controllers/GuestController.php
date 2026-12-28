@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Favorite;
+use App\Models\Guest;
 use App\Models\Household;
-use App\Models\Media;
 use App\Models\Project;
 use App\Models\QrTarget;
 use App\Models\Report;
@@ -13,6 +13,7 @@ use App\Models\Upload;
 use App\Services\Access;
 use App\Services\MediaPipeline;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -61,7 +62,7 @@ class GuestController extends Controller
         return view('besucher.galerie', ['bilder' => $q->paginate(48), 'favoriten' => $fav]);
     }
 
-    private function guest(Request $r): \App\Models\Guest
+    private function guest(Request $r): Guest
     {
         return $r->attributes->get('guest') ?? abort(403, 'Bitte wählt zuerst einen Namen.');
     }
@@ -88,7 +89,7 @@ class GuestController extends Controller
         $g = $r->attributes->get('guest');
         $m = null;
         if (filled($d['medium'] ?? null)) {
-            $m = $p->media()->where('public_id', $d['medium'])->when($g, fn ($q) => $q->where('guest_id', $g->id), fn ($q) => $q->where('user_id', $r->user()?->id ?? 0))->firstOrFail();
+            $m = $p->media()->where('public_id', $d['medium'])->when($g, fn ($q) => $q->where('guest_id', $g->id), fn ($q) => $q->where('user_id', $r->user()->id ?? 0))->firstOrFail();
         }
         if ($d['art'] !== 'candle' && blank($d['text'] ?? null) && ! $m) {
             return back()->withInput()->withErrors(['text' => 'Bitte schreibt etwas oder fügt eine Aufnahme hinzu.']);
@@ -122,11 +123,11 @@ class GuestController extends Controller
         return view('besucher.rueckmeldung', ['haushalt' => $h, 'teile' => $p->eventParts, 'frist' => $this->deadline($p)]);
     }
 
-    private function deadline(Project $p): ?\Illuminate\Support\Carbon
+    private function deadline(Project $p): ?Carbon
     {
         $s = collect($p->publishedRevision->content['sections'])->firstWhere('type', 'rueckmeldung');
 
-        return filled($s['data']['frist'] ?? null) ? \Illuminate\Support\Carbon::parse($s['data']['frist'])->endOfDay() : null;
+        return filled($s['data']['frist'] ?? null) ? Carbon::parse($s['data']['frist'])->endOfDay() : null;
     }
 
     public function saveRsvp(Request $r)
@@ -169,7 +170,7 @@ class GuestController extends Controller
         $p = $this->p($r);
         abort_unless($p->hasFeature('zeitkapsel'), 404);
         $d = $r->validate(['name' => 'required|string|max:80', 'text' => 'required|string|max:4000', 'oeffnen' => 'required|date|after:tomorrow']);
-        if (\Illuminate\Support\Carbon::parse($d['oeffnen'])->gt($p->expires_at)) {
+        if (Carbon::parse($d['oeffnen'])->gt($p->expires_at)) {
             throw new \DomainException('Das Öffnungsdatum muss innerhalb der gebuchten Laufzeit liegen, also vor dem '.$p->expires_at->format('d.m.Y').'.');
         }
         $p->capsules()->create(['guest_id' => $r->attributes->get('guest')?->id, 'name' => $d['name'], 'text' => $d['text'], 'opens_at' => $d['oeffnen']]);

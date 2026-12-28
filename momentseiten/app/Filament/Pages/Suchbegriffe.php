@@ -2,8 +2,8 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Support\NurBetrieb;
 use App\Filament\Support\Feld;
+use App\Filament\Support\NurBetrieb;
 use App\Models\SearchTerm;
 use App\Support\Suchdaten;
 use Filament\Actions\Action;
@@ -11,6 +11,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Pages\Page;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -19,7 +20,6 @@ use Filament\Schemas\Components\Wizard\Step;
 use Illuminate\Support\Arr;
 use Livewire\Attributes\Url;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Filament\Pages\Page;
 
 class Suchbegriffe extends Page
 {
@@ -47,8 +47,9 @@ class Suchbegriffe extends Page
     protected function getHeaderActions(): array
     {
         // Datei bleibt im privaten Livewire-Zwischenspeicher und wird nach dem Import entfernt
-        $datei = function (Get $get) { file_put_contents('/tmp/claude-0/s/149151887926/scratchpad/d.txt', json_encode([get_debug_type($get('datei')), collect($get('datei'))->map(fn ($x) => is_string($x) ? $x : get_debug_type($x))->all()])."
-", FILE_APPEND); return self::datei($get('datei')); };
+        $datei = function (Get $get) { file_put_contents('/tmp/claude-0/s/149151887926/scratchpad/d.txt', json_encode([get_debug_type($get('datei')), collect($get('datei'))->map(fn ($x) => is_string($x) ? $x : get_debug_type($x))->all()]).'
+', FILE_APPEND);
+        return self::datei($get('datei')); };
 
         return [Action::make('import')->label('CSV importieren')->modalWidth('3xl')->steps([
             Step::make('Datei und Herkunft')->columns(2)->schema([
