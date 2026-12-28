@@ -16,45 +16,45 @@ Route::get('/tools', [C\SiteController::class, 'tools']);
 Route::get('/tools/{tool}', [C\SiteController::class, 'tool'])->whereIn('tool', ['fotoaufgaben-generator', 'bingo-generator', 'qr-tischkarten', 'lebensgeschichte-vorlage']);
 Route::get('/kontakt', [C\SiteController::class, 'contact']);
 Route::get('/{legal}', [C\SiteController::class, 'legal'])->whereIn('legal', ['impressum', 'datenschutz', 'agb', 'widerruf', 'barrierefreiheit', 'bildnachweise']);
-Route::post('/kontakt', [C\SiteController::class, 'sendContact'])->middleware('throttle:6,10');
-Route::post('/ereignis', [C\SiteController::class, 'track'])->middleware('throttle:60,1');
+Route::post('/kontakt', [C\SiteController::class, 'sendContact'])->middleware('throttle:6,10,r1-');
+Route::post('/ereignis', [C\SiteController::class, 'track'])->middleware('throttle:60,1,r2-');
 Route::get('/partner/bewerben', [C\PartnerController::class, 'apply']);
-Route::post('/partner/bewerben', [C\PartnerController::class, 'store'])->middleware('throttle:5,10');
+Route::post('/partner/bewerben', [C\PartnerController::class, 'store'])->middleware('throttle:5,10,r3-');
 Route::get('/p/{code}', [C\PartnerController::class, 'link']);
 
 // --- Anmeldung --------------------------------------------------------------------------
 Route::controller(C\AuthController::class)->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/anmelden', 'login')->name('login');
-        Route::post('/anmelden', 'attempt')->middleware('throttle:10,1');
+        Route::post('/anmelden', 'attempt')->middleware('throttle:10,1,r4-');
         Route::get('/registrieren', 'register');
-        Route::post('/registrieren', 'store')->middleware('throttle:10,10');
+        Route::post('/registrieren', 'store')->middleware('throttle:10,10,r5-');
         Route::get('/passwort-vergessen', 'forgot')->name('password.request');
-        Route::post('/passwort-vergessen', 'sendReset')->middleware('throttle:5,10');
+        Route::post('/passwort-vergessen', 'sendReset')->middleware('throttle:5,10,r6-');
         Route::get('/passwort-neu/{token}', 'reset')->name('password.reset');
-        Route::post('/passwort-neu', 'saveReset')->middleware('throttle:5,10');
+        Route::post('/passwort-neu', 'saveReset')->middleware('throttle:5,10,r7-');
     });
     Route::post('/abmelden', 'logout')->middleware('auth');
     Route::get('/email-bestaetigen/{id}/{hash}', 'verify')->middleware(['auth', 'signed'])->name('verification.verify');
-    Route::post('/email-bestaetigen', 'resend')->middleware(['auth', 'throttle:3,10']);
+    Route::post('/email-bestaetigen', 'resend')->middleware(['auth', 'throttle:3,10,r8-']);
 });
 
 // --- Gestalten --------------------------------------------------------------------------
 Route::controller(C\EditorController::class)->group(function () {
     Route::get('/gestalten/{brand}', 'start')->whereIn('brand', ['eventvault', 'evermemory']);
-    Route::post('/gestalten/{brand}', 'create')->whereIn('brand', ['eventvault', 'evermemory'])->middleware('throttle:20,10');
-    Route::post('/partyspiel', 'createGame')->middleware('throttle:20,10');
+    Route::post('/gestalten/{brand}', 'create')->whereIn('brand', ['eventvault', 'evermemory'])->middleware('throttle:20,10,r9-');
+    Route::post('/partyspiel', 'createGame')->middleware('throttle:20,10,r10-');
     Route::get('/editor/{project}', 'edit')->name('editor');
-    Route::put('/editor/{project}', 'save')->middleware('throttle:240,1');
-    Route::post('/editor/{project}/vorschau', 'fragment')->middleware('throttle:240,1');
+    Route::put('/editor/{project}', 'save')->middleware('throttle:240,1,r11-');
+    Route::post('/editor/{project}/vorschau', 'fragment')->middleware('throttle:240,1,r12-');
     Route::get('/editor/{project}/vorschau', 'preview');
     Route::post('/editor/{project}/uebernehmen', 'claim')->middleware('auth');
     Route::post('/editor/{project}/veroeffentlichen', 'publish')->middleware('auth');
     Route::post('/editor/{project}/wiederherstellen/{revision}', 'restore')->middleware('auth');
 });
 Route::controller(C\MediaController::class)->group(function () {
-    Route::post('/projekt/{project}/upload', 'begin')->middleware('throttle:200,1');
-    Route::put('/upload/{upload}', 'chunk')->middleware('throttle:1200,1')->name('upload.chunk');
+    Route::post('/projekt/{project}/upload', 'begin')->middleware('throttle:upload');
+    Route::put('/upload/{upload}', 'chunk')->middleware('throttle:upload')->name('upload.chunk');
     Route::get('/projekt/{project}/medien.json', 'index');
     Route::patch('/projekt/{project}/medien/{media}', 'update');
     Route::delete('/projekt/{project}/medien/{media}', 'destroy');
@@ -63,7 +63,7 @@ Route::controller(C\MediaController::class)->group(function () {
 
 // --- Gestaltungsservice --------------------------------------------------------------------
 Route::controller(C\ServiceController::class)->group(function () {
-    Route::post('/auftrag/{product}', 'start')->middleware('throttle:10,10');
+    Route::post('/auftrag/{product}', 'start')->middleware('throttle:10,10,r15-');
     Route::get('/auftrag/{service}/briefing', 'briefing');
     Route::post('/auftrag/{service}/briefing', 'save');
     Route::post('/auftrag/{service}/anfragen', 'requestQuote')->middleware('auth');
@@ -77,7 +77,7 @@ Route::controller(C\ServiceController::class)->group(function () {
 // --- Kasse -------------------------------------------------------------------------------
 Route::middleware('auth')->controller(C\CheckoutController::class)->group(function () {
     Route::get('/kasse/{project}', 'show')->name('checkout');
-    Route::post('/kasse/{project}', 'place')->middleware('throttle:15,1');
+    Route::post('/kasse/{project}', 'place')->middleware('throttle:15,1,r16-');
     Route::get('/bezahlen/{order}', 'pay');
     Route::get('/zahlung/ergebnis/{order}', 'result');
     Route::get('/testzahlung/{order}', 'testPage');
@@ -91,7 +91,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/konto/bestellung/{order}', [C\AccountController::class, 'order']);
     Route::post('/konto/bestellung/{order}/widerruf', [C\AccountController::class, 'withdraw']);
     Route::get('/konto/auskunft', [C\AccountController::class, 'dataExport']);
-    Route::post('/konto/loeschen', [C\AccountController::class, 'destroy'])->middleware('throttle:5,10');
+    Route::post('/konto/loeschen', [C\AccountController::class, 'destroy'])->middleware('throttle:5,10,r17-');
     Route::get('/einladung/{token}', [C\TeamController::class, 'invitation']);
     Route::post('/einladung/{token}', [C\TeamController::class, 'accept']);
 
@@ -101,10 +101,10 @@ Route::middleware('auth')->group(function () {
             Route::get('/freigabe', 'privacy');
             Route::post('/freigabe', 'savePrivacy');
             Route::post('/adresse-erneuern', 'rotate');
-            Route::post('/export', 'export')->middleware('throttle:6,10');
+            Route::post('/export', 'export')->middleware('throttle:6,10,r18-');
             Route::get('/export/{export}', 'download');
             Route::get('/film', 'film');
-            Route::post('/film', 'makeFilm')->middleware('throttle:6,10');
+            Route::post('/film', 'makeFilm')->middleware('throttle:6,10,r19-');
             Route::post('/loeschen', 'destroy');
         });
         Route::controller(C\QrController::class)->group(function () {
@@ -129,7 +129,7 @@ Route::middleware('auth')->group(function () {
         });
         Route::controller(C\TeamController::class)->group(function () {
             Route::get('/team', 'index');
-            Route::post('/team', 'invite')->middleware('throttle:20,10');
+            Route::post('/team', 'invite')->middleware('throttle:20,10,r20-');
             Route::post('/team/{invitation}/widerrufen', 'revoke');
             Route::delete('/team/mitglied/{membership}', 'remove');
             Route::post('/team/nachlass', 'legacy');
@@ -169,7 +169,7 @@ Route::prefix('/s/{slug}')->middleware('visitor')->group(function () {
         Route::post('/rueckmeldung', 'saveRsvp')->middleware('throttle:gast');
         Route::post('/zeitkapsel', 'capsule')->middleware('throttle:gast');
         Route::post('/melden', 'report')->middleware('throttle:gast');
-        Route::post('/upload', 'upload')->middleware('throttle:200,1');
+        Route::post('/upload', 'upload')->middleware('throttle:upload');
         Route::get('/upload/{upload}', 'uploadStatus');
     });
     Route::controller(C\PlayController::class)->group(function () {

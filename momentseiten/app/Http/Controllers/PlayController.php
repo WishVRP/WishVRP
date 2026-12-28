@@ -69,7 +69,7 @@ class PlayController extends Controller
         $p = $this->need($r, 'fotoaufgaben');
         $a = Game::draw($p, $this->g($r), $r->input('art'));
 
-        return redirect($p->siteUrl('mitmachen').'#aufgabe')->with($a ? [] : ['ok' => 'Ihr habt alle verfügbaren Aufgaben gesehen. Respekt!']);
+        return redirect($p->siteUrl('mitmachen').'#aufgabe')->with($a ? [] : ['ok' => $p->challenges()->where('active', true)->exists() ? 'Ihr habt alle passenden Aufgaben gesehen. Respekt!' : 'Die Aufgaben werden gerade noch vorbereitet. Schaut später wieder vorbei.']);
     }
 
     private function mine(Request $r, int $id): Assignment { return Assignment::with('challenge')->where('guest_id', $this->g($r)->id)->findOrFail($id); }

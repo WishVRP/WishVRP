@@ -59,3 +59,4 @@ th, td { text-align: left; padding: .7rem .8rem .7rem 0; border-bottom: 1px soli
 .rollen { overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 .fehlt { background: #ffe9a8; color: #4a3600; padding: 0 .3em; }
+.fehlerlogo { width: 205px; height: auto; margin-block: 1rem 2.5rem; }

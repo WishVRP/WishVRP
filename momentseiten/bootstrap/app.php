@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [\App\Http\Middleware\TrailingSlash::class, \App\Http\Middleware\SecurityHeaders::class]);
+        $middleware->web(append: [\App\Http\Middleware\TrailingSlash::class, \App\Http\Middleware\SecurityHeaders::class], replace: [\Illuminate\Session\Middleware\StartSession::class => \App\Http\Middleware\SitzungStarten::class]);
         $middleware->alias(['visitor' => \App\Http\Middleware\ResolveVisitor::class]);
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
         $middleware->redirectGuestsTo('/anmelden');
