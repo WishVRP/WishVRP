@@ -11,6 +11,7 @@ use App\Support\Sections;
 use App\Support\SiteRenderer;
 use App\Support\Track;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class EditorController extends Controller
@@ -37,8 +38,8 @@ class EditorController extends Controller
 
     public function createGame(Request $r)
     {
-        $data = $r->validate(['titel' => 'required|string|max:120', 'datum' => 'nullable|date']);
-        $p = self::draft($r, 'eventvault', 'hochzeit', 'editorial', $data['titel'], 'game', $data['datum'] ?? null);
+        $data = $r->validate(['titel' => 'nullable|string|max:120', 'datum' => 'nullable|date']);
+        $p = self::draft($r, 'eventvault', 'hochzeit', 'editorial', $data['titel'] ?? 'Unser Fest', 'game', $data['datum'] ?? null);
         Track::event('editorstart', 'eventvault', 'partyspiel');
 
         return $r->user() ? redirect("/projekt/$p->public_id/spiel") : redirect()->route('editor', $p);
@@ -118,8 +119,10 @@ class EditorController extends Controller
     {
         Access::authorize('publish', $project);
         $r->validate(['sichtbarkeit' => 'required|in:private,link,public', 'geprueft' => 'accepted']);
-        $project->update(['visibility' => $r->input('sichtbarkeit')]);
-        Publisher::publish($project);
+        DB::transaction(function () use ($project, $r) {
+            $project->update(['visibility' => $r->input('sichtbarkeit')]);
+            Publisher::publish($project);
+        });
 
         return redirect()->route('project', $project)->with('ok', 'Die Seite ist veröffentlicht.');
     }

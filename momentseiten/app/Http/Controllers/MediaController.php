@@ -22,8 +22,6 @@ class MediaController extends Controller
 
     public static function state(Upload $u, Request $r): array
     {
-        // Upload-Kennung nur für die Sitzung nutzbar, die ihn begonnen hat
-        $r->session()->put('uploads.'.$u->public_id, true);
         $m = $u->media;
 
         return ['upload' => $u->public_id, 'received' => $u->received, 'chunk' => config('marke.medien.chunk_kb') * 1024, 'media' => $m?->public_id, 'status' => $m?->status, 'error' => $m?->error];
@@ -31,8 +29,10 @@ class MediaController extends Controller
 
     public function chunk(Request $r, string $upload)
     {
-        $u = Upload::where('public_id', $upload)->firstOrFail();
-        abort_unless($r->session()->get('uploads.'.$upload), 404);
+        $u = Upload::with('project')->where('public_id', $upload)->firstOrFail();
+        // Nur wer den Upload begonnen hat, darf ihn fortsetzen – geprüft am Datensatz, nicht an der Sitzung (parallele Uploads)
+        abort_unless($u->guest_id ? Access::guest($r, $u->project)?->id === $u->guest_id
+            : $u->user_id === $r->user()?->id && (Access::can('edit', $u->project) || Access::can('contribute', $u->project)), 404);
         $bytes = $r->getContent();
         abort_if(strlen($bytes) > config('marke.medien.chunk_kb') * 1024 + 1024, 413);
 
@@ -76,6 +76,7 @@ class MediaController extends Controller
         $path = MediaPipeline::path($m, $variant) ?? abort(404);
         // Sperrung oder Löschung wirkt sofort, auch bei noch gültiger Signatur
         abort_if($m->project && $m->project->status === 'blocked', 404);
+        abort_if($m->project && ($m->project->status === 'expired' || $m->project->expires_at?->isPast()) && ! Access::can('view', $m->project), 404);
         abort_if($m->moderation === 'rejected' && ! ($m->project && Access::can('moderate', $m->project)), 404);
         $disk = MediaPipeline::disk();
         if (config('filesystems.medien_disk') === 's3') {

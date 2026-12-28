@@ -31,9 +31,9 @@ class Publisher
     public static function snapshot(Project $p, string $reason): Revision
     {
         return DB::transaction(function () use ($p, $reason) {
-            Project::whereKey($p->id)->lockForUpdate()->first();
+            $x = Project::whereKey($p->id)->lockForUpdate()->first();
 
-            return $p->revisions()->create(['number' => (int) $p->revisions()->max('number') + 1, 'content' => $p->fresh()->content, 'reason' => $reason, 'created_by' => auth()->id()]);
+            return $p->revisions()->create(['number' => (int) $p->revisions()->max('number') + 1, 'content' => Sections::clean($x->content, $x), 'reason' => $reason, 'created_by' => auth()->id()]);
         });
     }
 

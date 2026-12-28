@@ -27,8 +27,9 @@ class ProcessMedia implements ShouldQueue
         }
     }
 
+    /** Datei bleibt gesperrt in Quarantäne. Die stündliche Pflege versucht es zwei Tage lang erneut. */
     public function failed(?\Throwable $e): void
     {
-        Media::whereKey($this->mediaId)->where('status', 'quarantine')->update(['status' => 'failed', 'error' => 'Verarbeitung nach mehreren Versuchen abgebrochen']);
+        Media::whereKey($this->mediaId)->where('status', 'quarantine')->update(['error' => 'Prüfung verzögert, wird erneut versucht']);
     }
 }

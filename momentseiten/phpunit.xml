@@ -23,8 +23,13 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_CONNECTION" value="pgsql"/>
+        <env name="DB_DATABASE" value="momentseiten_test"/>
+        <env name="CLAMAV_DB" value="tests/fixtures/clamav"/>
+        <env name="MALWARE_SCAN_PFLICHT" value="true"/>
+        <env name="ZAHLUNG_GATEWAY" value="test"/>
+        <env name="STRIPE_WEBHOOK_SECRET" value="whsec_nur_fuer_tests"/>
+        <env name="BETREIBER_STEUERSTATUS" value=""/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

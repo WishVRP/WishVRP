@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Http\Controllers\ProjectController;
+use App\Jobs\ProcessMedia;
 use App\Models\Attendee;
 use App\Models\Capsule;
 use App\Models\Export;
@@ -66,6 +67,9 @@ class Pflege extends Command
             @unlink(storage_path('app/uploads/'.$u->public_id.'.part'));
             $u->delete();
         });
+        // Hängen gebliebene Uploads (z. B. Virenscanner kurz ausgefallen) erneut prüfen
+        Media::where('status', 'quarantine')->where('created_at', '<', now()->subDays(2))->update(['status' => 'failed', 'error' => 'Verarbeitung nach mehreren Versuchen abgebrochen']);
+        Media::where('status', 'quarantine')->where('created_at', '<', now()->subMinutes(30))->each(fn ($m) => ProcessMedia::dispatch($m->id));
         Media::where('moderation', 'rejected')->whereNotNull('guest_id')->where('updated_at', '<', now()->subDays(30))->each(fn ($m) => MediaPipeline::delete($m));
         MarketingEvent::where('created_at', '<', now()->subMonths(14))->delete();
         $this->info('Pflege abgeschlossen.');

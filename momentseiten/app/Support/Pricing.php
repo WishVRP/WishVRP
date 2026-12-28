@@ -186,6 +186,9 @@ class Pricing
                 }
                 $covered = collect($e->features)->diff($p['features'])->isEmpty();
                 $isMain = $p['typ'] !== 'extra';
+                if ($p['typ'] === 'paket' && in_array($old['typ'], ['paket', 'service'], true) && ($old['rang'] ?? 0) >= $p['rang'] && collect($p['features'])->diff($e->features)->isEmpty()) {
+                    throw new DomainException('Dieses oder ein größeres Paket ist bereits gebucht. Für mehr Zeit gibt es die Verlängerung.');
+                }
                 $sameTerm = $old['typ'] === 'extra' || ($old['monate'] ?? null) === ($p['monate'] ?? null) && ($old['tage'] ?? null) === ($p['tage'] ?? null);
                 if ($covered && ($isMain || $old['typ'] === 'extra')) {
                     if ($isMain && $old['typ'] !== 'extra' && ($old['rang'] ?? 0) >= ($p['rang'] ?? 0)) {
