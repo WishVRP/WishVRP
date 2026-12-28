@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Jobs\BuildExport;
 use App\Models\Article;
-use App\Models\Export;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -46,11 +45,11 @@ class InhaltsseitenTest extends TestCase
     {
         $this->assertFileDoesNotExist(public_path('robots.txt'));
         $this->assertFileDoesNotExist(public_path('sitemap.xml'));
-        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:');
+        $this->get('/robots.txt')->assertOk()->assertSee('User-agent: *')->assertSee('Testumgebung');
     }
 
     public function test_warteschlange_gibt_lange_auftraege_nicht_doppelt_aus(): void
     {
-        $this->assertGreaterThan((new BuildExport(new Export))->timeout, config('queue.connections.database.retry_after'));
+        $this->assertGreaterThan((new BuildExport(1))->timeout, config('queue.connections.database.retry_after'));
     }
 }

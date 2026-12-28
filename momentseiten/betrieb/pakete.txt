@@ -1,0 +1,6 @@
+# PHP und Datenbank
+php8.3-cli php8.3-fpm php8.3-pgsql php8.3-gd php8.3-intl php8.3-mbstring php8.3-xml php8.3-zip php8.3-curl php8.3-bcmath composer postgresql-16
+# Medien: libheif-Zusätze sind für iPhone-Bilder nötig
+imagemagick webp libheif-examples libheif-plugin-libde265 libheif-plugin-x265 ffmpeg libimage-exiftool-perl zbar-tools clamav clamav-daemon
+# Betrieb
+caddy restic git curl
