@@ -37,7 +37,7 @@
         <div><h2>Bereiche</h2><ul><li><a href="/eventvault/">EventVault</a></li><li><a href="/evermemory/">EverMemory</a></li></ul></div>
         <div><h2>Mehr</h2><ul><li><a href="/tools/">Kostenlose Werkzeuge</a></li><li><a href="/partner/">Für Partner</a></li></ul></div>
         @endif
-        <div><h2>Momentseiten</h2><ul><li><a href="/kontakt/{{ $brand ? '?bereich='.$brand : '' }}" @if ($brand) rel="nofollow" @endif>Kontakt</a></li><li><a href="/impressum/">Impressum</a></li><li><a href="/datenschutz/">Datenschutz</a></li><li><a href="/agb/">Vertragsbedingungen</a></li><li><a href="/widerruf/">Widerruf</a></li><li><a href="/barrierefreiheit/">Barrierefreiheit</a></li><li><a href="/bildnachweise/">Bildnachweise</a></li></ul></div>
+        <div><h2>Momentseiten</h2><ul><li><a href="/kontakt/{{ $brand ? '?bereich='.$brand : '' }}" @if ($brand) rel="nofollow" @endif>Kontakt</a></li><li><a href="/impressum/">Impressum</a></li><li><a href="/datenschutz/">Datenschutz</a></li><li><a href="/agb/">Vertragsbedingungen</a></li><li><a href="/widerruf/#erklaeren">Vertrag widerrufen</a></li><li><a href="/barrierefreiheit/">Barrierefreiheit</a></li><li><a href="/bildnachweise/">Bildnachweise</a></li></ul></div>
     </div>
     <p class="klein">Alle Preise sind Endpreise in Euro. Kein Abo, keine automatische Verlängerung.</p>
 </footer>

@@ -56,7 +56,7 @@ class Publisher
         $rev ??= self::snapshot($p, 'publish');
         $p->update(['published_revision_id' => $rev->id, 'status' => 'published']);
         Qr::ensure($p);
-        if ($p->hasFeature('gastuploads') && ! $p->qrTargets()->where('target', 'play')->whereNull('table_id')->exists()) {
+        if ($p->brand === 'eventvault' && $p->hasFeature('gastuploads') && ! $p->qrTargets()->where('target', 'play')->whereNull('table_id')->exists()) {
             Qr::create($p, 'play', null, 'Mitmachen');
         }
         Audit::log('projekt.veroeffentlicht', $p, ['revision' => $rev->number]);

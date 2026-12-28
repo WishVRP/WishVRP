@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [TrailingSlash::class, SecurityHeaders::class], replace: [StartSession::class => SitzungStarten::class]);
         $middleware->alias(['visitor' => ResolveVisitor::class]);
-        $middleware->validateCsrfTokens(except: ['webhooks/*']);
+        $middleware->validateCsrfTokens(except: ['webhooks/*', 'ereignis']);
         $middleware->redirectGuestsTo('/anmelden');
         $middleware->redirectUsersTo('/konto');
         if ($proxies = env('TRUSTED_PROXIES')) {

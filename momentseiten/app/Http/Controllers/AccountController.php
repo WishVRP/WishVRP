@@ -8,6 +8,7 @@ use App\Models\Report;
 use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Notifications\ServiceMail;
+use App\Services\Invoices;
 use App\Support\Audit;
 use App\Support\Loeschjournal;
 use Illuminate\Http\Request;
@@ -28,7 +29,15 @@ class AccountController extends Controller
 
     public function order(Request $r, string $order)
     {
-        return view('konto.bestellung', ['order' => $r->user()->orders()->with(['items', 'refunds', 'project'])->where('public_id', $order)->firstOrFail()]);
+        return view('konto.bestellung', ['order' => $r->user()->orders()->with(['items', 'refunds', 'project', 'invoices'])->where('public_id', $order)->firstOrFail()]);
+    }
+
+    public function invoice(Request $r, string $order, string $number)
+    {
+        $o = $r->user()->orders()->where('public_id', $order)->firstOrFail();
+        $i = $o->invoices()->where('number', $number)->firstOrFail();
+
+        return response(Invoices::pdf($i), 200, ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store', 'Content-Disposition' => 'attachment; filename="'.$i->number.'.pdf"']);
     }
 
     /** Elektronische Widerrufserklärung mit Eingangsbestätigung. Geprüft und erstattet wird in der Verwaltung. */

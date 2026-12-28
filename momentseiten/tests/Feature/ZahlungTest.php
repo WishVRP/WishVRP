@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\Commission;
 use App\Models\Entitlement;
+use App\Models\Invoice;
 use App\Models\Organization;
 use App\Models\Partner;
 use App\Models\Voucher;
+use App\Notifications\ServiceMail;
 use App\Services\Payments;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -157,5 +160,44 @@ class ZahlungTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
         $this->post("/kasse/$p->public_id", ['erwartet' => 12999] + $f)->assertRedirect();
         $this->assertDatabaseHas('orders', ['total' => 12999]);
+    }
+
+    public function test_widerruf_geht_ohne_anmeldung_in_zwei_schritten_und_wird_mit_inhalt_und_zeit_bestaetigt(): void
+    {
+        Notification::fake();
+        $d = ['name' => 'Erika Muster', 'bestellung' => 'MS-UNBEKANNT', 'email' => 'erika@example.test'];
+        $this->post('/widerruf/pruefen', $d)->assertOk()->assertSee('Widerruf bestätigen')->assertSee('MS-UNBEKANNT');
+        $this->assertDatabaseCount('reports', 0);
+        $this->post('/widerruf', $d)->assertRedirect(url('/widerruf').'/')->assertSessionHas('ok');
+        $this->assertDatabaseHas('reports', ['kind' => 'widerruf', 'email' => 'erika@example.test', 'project_id' => null]);
+        Notification::assertSentOnDemand(ServiceMail::class, fn ($n) => str_contains(implode(' ', $n->lines), 'MS-UNBEKANNT') && str_contains($n->lines[0], now()->format('d.m.Y')));
+        $this->post('/widerruf/pruefen', ['name' => ''] + $d)->assertSessionHasErrors('name');
+    }
+
+    public function test_rechnungen_sind_lueckenlos_unveraenderlich_und_nur_fuer_die_eigene_bestellung_abrufbar(): void
+    {
+        $u = $this->user();
+        $o = Payments::order($u, $this->project($u), ['ev-premium'], ['billing' => ['name' => 'Lena Muster', 'strasse' => 'Weg 1', 'plz' => '12345', 'ort' => 'Musterau']]);
+        $o->update(['is_test' => false, 'vat_rate' => 19]);
+        $this->h('paid', $o, null, 'r1');
+        $this->h('paid', $o, null, 'r1');
+        $this->h('refunded', $o, 1000);
+        $o2 = Payments::order($u, $this->project($u), ['ev-basic']);
+        $o2->update(['is_test' => false]);
+        $this->h('refunded', $o2, 500); // vor der Zahlungsbestätigung
+        $this->h('paid', $o2);
+        $j = now()->format('Y');
+        $this->assertSame(["MS-$j-00001", "MS-$j-00002", "MS-$j-00003", "MS-$j-00004"], Invoice::orderBy('id')->pluck('number')->all());
+        $this->assertSame([7999, -1000, 3999, -500], Invoice::orderBy('id')->pluck('gross')->all());
+        $r = Invoice::first();
+        $this->assertSame(6722, $r->net());
+        $this->assertStringNotContainsString('Lena', $r->getRawOriginal('data'));
+        $u2 = $this->user();
+        $url = "/konto/bestellung/$o->public_id/$r->number.pdf";
+        $this->actingAs($u2)->get($url)->assertNotFound();
+        $this->actingAs($u)->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $t = Payments::order($u, $this->project($u), ['ev-basic']);
+        $this->h('paid', $t);
+        $this->assertStringStartsWith('MUSTER-', Invoice::latest('id')->value('number'));
     }
 }

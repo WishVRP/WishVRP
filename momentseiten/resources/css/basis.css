@@ -25,7 +25,7 @@ ul, ol { padding-left: 1.2em; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--tinte); outline-offset: 3px; box-shadow: 0 0 0 3px var(--papier); border-radius: 3px; }
 [hidden] { display: none !important; }
-.nur-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nur-sr { position: absolute; width: 1px !important; padding: 0 !important; border: 0 !important; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sprung { position: fixed; left: 1rem; top: -5rem; z-index: 99; background: var(--tinte); color: var(--papier); padding: .7rem 1.1rem; }
 .sprung:focus { top: 1rem; outline: 3px solid var(--akzent); outline-offset: 2px; }
 

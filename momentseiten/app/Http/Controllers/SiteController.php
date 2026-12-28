@@ -102,6 +102,8 @@ class SiteController extends Controller
 
     public function track(Request $r)
     {
+        // Anonymer Zähler ohne Token (Seiten bleiben cachebar), deshalb nur Aufrufe von der eigenen Seite annehmen.
+        abort_unless(in_array($r->header('Sec-Fetch-Site', 'same-origin'), ['same-origin', 'none'], true), 403);
         $r->validate(['name' => 'required|in:demo,werkzeug', 'bereich' => 'nullable|in:eventvault,evermemory']);
         Track::event($r->name, $r->bereich);
 

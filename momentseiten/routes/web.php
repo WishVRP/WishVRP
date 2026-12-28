@@ -16,6 +16,8 @@ Route::get('/tools', [C\SiteController::class, 'tools']);
 Route::get('/tools/{tool}', [C\SiteController::class, 'tool'])->whereIn('tool', ['fotoaufgaben-generator', 'bingo-generator', 'qr-tischkarten', 'lebensgeschichte-vorlage']);
 Route::get('/kontakt', [C\SiteController::class, 'contact']);
 Route::get('/{legal}', [C\SiteController::class, 'legal'])->whereIn('legal', ['impressum', 'datenschutz', 'agb', 'widerruf', 'barrierefreiheit', 'bildnachweise']);
+Route::post('/widerruf/pruefen', [C\WiderrufController::class, 'review'])->middleware('throttle:20,10,r21-');
+Route::post('/widerruf', [C\WiderrufController::class, 'store'])->middleware('throttle:5,10,r22-');
 Route::post('/kontakt', [C\SiteController::class, 'sendContact'])->middleware('throttle:6,10,r1-');
 Route::post('/ereignis', [C\SiteController::class, 'track'])->middleware('throttle:60,1,r2-');
 Route::get('/partner/bewerben', [C\PartnerController::class, 'apply']);
@@ -89,6 +91,7 @@ Route::post('/webhooks/stripe', C\StripeWebhookController::class);
 Route::middleware('auth')->group(function () {
     Route::get('/konto', [C\AccountController::class, 'index'])->name('account');
     Route::get('/konto/bestellung/{order}', [C\AccountController::class, 'order']);
+    Route::get('/konto/bestellung/{order}/{number}.pdf', [C\AccountController::class, 'invoice'])->middleware('throttle:30,1,r23-');
     Route::post('/konto/bestellung/{order}/widerruf', [C\AccountController::class, 'withdraw']);
     Route::get('/konto/auskunft', [C\AccountController::class, 'dataExport']);
     Route::post('/konto/loeschen', [C\AccountController::class, 'destroy'])->middleware('throttle:5,10,r17-');

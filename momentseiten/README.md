@@ -1,58 +1,82 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Momentseiten
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plattform für Hochzeits- und Festseiten (**EventVault**) und Gedenkseiten (**EverMemory**). Laravel 13, PostgreSQL, Blade und schlankes JavaScript. Eigenständige Anwendung in diesem Unterordner, das übrige Repository gehört zu einem anderen Projekt und bleibt unberührt.
 
-## About Laravel
+## Starten
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Voraussetzung: PHP 8.3, Composer, Node ab 20, PostgreSQL 16 und die Programme aus `betrieb/pakete.txt`. Datenbank, Objektspeicher und Testpostfach gibt es auch per Docker.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cd momentseiten
+docker compose up -d          # oder ein eigenes PostgreSQL mit Benutzer, Passwort und Datenbank "momentseiten"
+werkzeug/einrichten.sh        # Abhängigkeiten, .env, Datenbank, Testdaten, Build
+PHP_CLI_SERVER_WORKERS=6 php artisan serve --no-reload   # Fenster 1
+php artisan queue:work                                   # Fenster 2
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Dann <http://localhost:8000> öffnen. E-Mails stehen in `storage/logs/laravel.log`, mit `MAIL_MAILER=smtp` im Testpostfach <http://localhost:8025>.
 
-## Contributing
+## Ansehen
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Adresse | Was |
+|---|---|
+| `/` | geteilte Startseite |
+| `/eventvault/`, `/evermemory/` | die beiden Marken |
+| `/s/demo-hochzeit` | Hochzeitsseite, Galerie unter `/galerie`, Leinwand unter `/wand` |
+| `/s/demo-partyspiel/mitmachen` | Fotospiel aus Gastsicht |
+| `/s/demo-gedenkseite` | Gedenkseite |
+| `/tools/` | vier Gratiswerkzeuge |
+| `/admin` | Verwaltung, verlangt einen zweiten Faktor |
 
-## Code of Conduct
+## Kürzester Weg zum Testkauf
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. `/gestalten/eventvault` öffnen, Namen eintragen, Vorlage wählen, „Weiter zum Editor“.
+2. Im Editor „Veröffentlichen“, Konto anlegen oder als `lena@example.test` anmelden.
+3. Paket wählen, Angaben ausfüllen, kostenpflichtig bestellen. Es öffnet sich die **simulierte** Zahlungsseite.
+4. „Zahlung bestätigen“. Danach ist die Seite veröffentlichbar und unter „QR-Codes“ liegen die Druckdateien.
 
-## Security Vulnerabilities
+Gutscheine zum Testen: `TEST10`, `GESCHENK50`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Lokale Testzugänge
 
-## License
+Passwort überall `momentseiten-lokal`. In Produktion werden diese Konten nicht angelegt.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Konto | Rolle |
+|---|---|
+| `betrieb@example.test` | Betrieb, Verwaltung |
+| `designer@example.test` | Gestaltung, sieht nur zugewiesene Aufträge |
+| `lena@example.test` | Kundin mit Hochzeit und Partyspiel |
+| `familie@example.test` | Kundin mit Gedenkseite |
+| `partner@example.test` | Partnerportal, Code `FOTOMUSTER` |
+
+## Prüfen
+
+```bash
+php artisan test                         # Regeln, Rechte, Zahlungen, Medien, Inhalte (Datenbank momentseiten_test)
+vendor/bin/phpstan analyse --memory-limit=1500M
+vendor/bin/pint --test
+npm run build
+export PLAYWRIGHT=$(npm root -g)/playwright        # Playwright mit Chromium
+node tests/e2e/hochzeit.mjs              # Paar, zwei Gäste, Moderation, Export
+node tests/e2e/gedenkseite.mjs           # Auftrag, Gestaltung, Freigabe, Fremde, Archiv, Löschung
+TEST_NOINDEX_OK=1 node werkzeug/crawl.mjs   # Links, Metadaten, JSON-LD, Ähnlichkeit
+node werkzeug/zugaenglich.mjs            # axe, Überläufe und Fokus in fünf Breiten
+node werkzeug/tempo.mjs                  # Ladezeiten im Labor
+tests/e2e/feier100.sh                    # 100 Gäste, eigene Datenbank und eigener Port
+```
+
+Die Browserläufe brauchen den Server und den Worker auf Port 8000. Die Hintergrundprüfung mit 100 Gästen startet beides selbst.
+
+## Dokumente
+
+| Datei | Inhalt |
+|---|---|
+| [docs/STATUS.md](docs/STATUS.md) | was fertig, simuliert und offen ist |
+| [docs/BETRIEB.md](docs/BETRIEB.md) | Server, Sicherung, Rollback, QR-Dauerbetrieb |
+| [docs/KOSTENMODELL.md](docs/KOSTENMODELL.md) | Kosten und Deckungsbeiträge |
+| [docs/VERTRIEB-8-WOCHEN.md](docs/VERTRIEB-8-WOCHEN.md) | Wochenplan, Videos, Partnergespräch |
+| [docs/RECHT-UND-DATENSCHUTZ.md](docs/RECHT-UND-DATENSCHUTZ.md) | offene Prüfungen |
+| [docs/BILDREGISTER.md](docs/BILDREGISTER.md) | Bilder, Schriften, Lizenzen |
+| [docs/research/](docs/research/) | Quellen, Keyword-Karte, Redaktionsplan, KI-Testfragen |
+
+Aufbau: Preise `config/preise.php`, Marke und Pflichtangaben `config/marke.php`, Texte der Ratgeber `content/`, Vorlagen `config/vorlagen.php`. Die Verwaltung liegt in `app/Filament`.

@@ -157,4 +157,12 @@ class InhaltTest extends TestCase
         $this->post('/konto/loeschen', ['passwort' => 'password'])->assertRedirect();
         $this->assertModelMissing($p);
     }
+
+    public function test_nur_feiern_erhalten_beim_veroeffentlichen_einen_mitmachen_code(): void
+    {
+        $em = $this->project($this->user(), 'em-plus', 'evermemory', true);
+        $ev = $this->project($this->user(), 'ev-premium', 'eventvault', true);
+        $this->assertSame(['site'], $em->qrTargets()->pluck('target')->all());
+        $this->assertEqualsCanonicalizing(['site', 'play'], $ev->qrTargets()->pluck('target')->all());
+    }
 }

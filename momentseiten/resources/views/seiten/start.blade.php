@@ -57,6 +57,6 @@
     <div><x-logo art="dunkel" loading="lazy" /><p>{{ config('marke.claim') }}</p></div>
     <div><h2>Bereiche</h2><ul><li><a href="/eventvault/">EventVault</a></li><li><a href="/evermemory/">EverMemory</a></li><li><a href="/anmelden" rel="nofollow">Anmelden</a></li></ul></div>
     <div><h2>Mehr</h2><ul><li><a href="/tools/">Kostenlose Werkzeuge</a></li><li><a href="/partner/">Für Partner</a></li><li><a href="/kontakt/">Kontakt</a></li></ul></div>
-    <div><h2>Rechtliches</h2><ul><li><a href="/impressum/">Impressum</a></li><li><a href="/datenschutz/">Datenschutz</a></li><li><a href="/agb/">Vertragsbedingungen</a></li><li><a href="/widerruf/">Widerruf</a></li><li><a href="/barrierefreiheit/">Barrierefreiheit</a></li><li><a href="/bildnachweise/">Bildnachweise</a></li></ul></div>
+    <div><h2>Rechtliches</h2><ul><li><a href="/impressum/">Impressum</a></li><li><a href="/datenschutz/">Datenschutz</a></li><li><a href="/agb/">Vertragsbedingungen</a></li><li><a href="/widerruf/#erklaeren">Vertrag widerrufen</a></li><li><a href="/barrierefreiheit/">Barrierefreiheit</a></li><li><a href="/bildnachweise/">Bildnachweise</a></li></ul></div>
 </div></footer>
 </body></html>

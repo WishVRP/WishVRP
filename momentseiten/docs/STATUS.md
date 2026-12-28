@@ -1,0 +1,94 @@
+# Status
+
+Stand 28. Dezember 2026. Alles läuft lokal. Es gab keine Veröffentlichung, keine Buchung, keine echte Zahlung und keine versandte Nachricht nach außen.
+
+## Nächster Einstieg
+
+1. Offene Punkte unter „Braucht dich“ klären. Ohne sie bleibt der Verkauf gesperrt.
+2. Danach `betrieb/server-einrichten.sh` auf einem Testserver ausführen, Restore-Test dort wiederholen.
+3. Als nächste Entwicklung: die mit „als Nächstes“ markierten Punkte unten.
+
+## Fertig und geprüft
+
+- [x] Startseite mit zwei Bereichen, zwei Marken, sechs Schriften- und Farbwelten, Vorlagen für Hochzeit, Feier, Mensch und Tier
+- [x] Editor ohne Konto, 14 Tage Entwurf, Übernahme ins Konto, Fassungen, Vorschau, Freigabe
+- [x] Gestaltungsservice: Briefing, Bilder, Bestellung, Zuweisung, Rückfragen, Fassungen, Kommentare je Abschnitt, Freigabe
+- [x] Partyspiel einzeln kaufbar: Tischcodes, Teams, Aufgaben, Missionen, Joker, Punkte, Moderation, Rangliste, Urkunden, Bingo, Quiz, Abstimmung, Leinwand
+- [x] Gästeliste, Rückmeldungen, Tischplan, Musikwünsche mit DJ-Ansicht, Gästebuch mit Bild, Ton und Video, Zeitkapsel (Text), Film, ZIP-Export
+- [x] Gedenkseite: Lebensgeschichte, Zeitleiste, Stammbaum, Kondolenzbuch, Kerzen, Stimmen, Nachlasskontakt, Übergabe, Offline-Archiv, Sicht eines Fremden vor der Freigabe
+- [x] Versionierte Preise, Anrechnung, Preisdeckel, Gutscheine, Verlängerung, Erstattung, Rechnungen und Korrekturen als PDF
+- [x] Partnerportal ohne Kundendetails, Provisionsjournal, Auszahlungsliste, Infoblatt
+- [x] Verwaltung mit Pflicht zum zweiten Faktor, Gewinnrechner, Kennzahlen, Suchdatenimport
+- [x] 50 Ratgeber- und Partnerseiten (7 davon Übersichten), 14 davon weitergehende Seiten zu Gedenken und Grab, 4 Gratiswerkzeuge
+- [x] Widerruf ohne Konto in zwei Schritten
+- [x] Verschlüsselte Sicherung, Restore-Test, Löschjournal, Veröffentlichung mit Rückfall
+
+## Prüfergebnisse vom 28.12.2026
+
+| Prüfung | Ergebnis |
+|---|---|
+| Regel- und Integrationstests | 70 von 70 bestanden, 691 Prüfungen |
+| Typprüfung PHP (Larastan Stufe 5), Lint (Pint) | ohne Fehler |
+| Browserlauf Hochzeit, Browserlauf Gedenkseite | bestanden |
+| Zugänglichkeit: 32 Seiten in 5 Breiten mit axe, Überlauf, Tastaturfokus | keine Beanstandungen |
+| Crawl: 128 Adressen, 72 in Sitemaps | keine Beanstandungen, größte Textüberschneidung 36 % |
+| Ladezeit im Labor, gedrosseltes Handyprofil, 10 Seiten | LCP 0,7 bis 1,4 s, CLS höchstens 0,001, Klickreaktion höchstens 72 ms |
+| Sicherung zurückspielen | Zahlen und alle Prüfsummen gleich, gelöschtes Projekt blieb gelöscht |
+| Fehlerhafte Version ausrollen | automatisch zurückgegangen |
+| Bekannte Lücken in Paketen (`composer audit`, `npm audit`) | keine |
+
+Laborwerte ersetzen keine Felddaten. axe findet nur einen Teil möglicher Hürden, ein Test mit Screenreader-Nutzenden fehlt.
+
+### 100 Gäste gleichzeitig
+
+Eigene Datenbank, eigener Port, erzeugte Bilder. Alles lief auf einem Rechner mit 4 Kernen, einschließlich der Gäste selbst.
+
+| Wert | Ergebnis |
+|---|---|
+| Ablauf | Ankunft über 20 s, je Gast 2 Aufgaben mit 2 Bildern |
+| Vollständig durchgekommen | 100 von 100, 1.620 Anfragen, keine Serverfehler, keine Begrenzung |
+| Durchsatz | 49 Anfragen je Sekunde mit 3 Workern, 62 mit einem |
+| Antwortzeit, 95 % unter | 1,4 s, Bildabschnitte 4,0 s (3 Worker) |
+| Alle 200 Bilder verarbeitet | 81 s nach Beginn mit 3 Workern. Mit einem Worker waren nach 88 s erst 107 fertig |
+| Doppelt abgeschickt | 20-mal, keine doppelte Einreichung |
+
+Grenzen: Die Rechenleistung ist der Engpass, nicht die Datenbank. Mehr als 100 gleichzeitige Gäste, lange Videos und mehrere Feiern zur selben Zeit sind nicht gemessen. Die Virenprüfung lief nur mit Testsignatur.
+
+## Simuliert, in Produktion gesperrt
+
+| Dienst | Lokal | Für den Betrieb |
+|---|---|---|
+| Zahlung | Testseite mit bestätigt, ausstehend, fehlgeschlagen, abgebrochen | Stripe Checkout ist angebunden, aber noch **nie mit echten Testschlüsseln gelaufen** |
+| E-Mail | Protokolldatei | SMTP-Zugang |
+| Virenprüfung | ClamAV mit eigener Testsignatur | ClamAV-Dienst mit offiziellen Signaturen |
+| Objektspeicher | lokaler Ordner | S3-Anbindung ist gebaut, aber ungetestet |
+
+## Braucht dich
+
+- [ ] Betreiberangaben und Steuerstatus
+- [ ] Rechtliche Prüfung, Liste in `RECHT-UND-DATENSCHUTZ.md`
+- [ ] Markenrecherche, Entscheidung über eine Anmeldung
+- [ ] Besitz oder Kauf der Domain `momentseiten.de` bestätigen
+- [ ] Server, SMTP und Sicherungsziel auswählen, AV-Verträge
+- [ ] Stripe-Testschlüssel, danach Liveschlüssel
+- [ ] Preise bestätigen, sie sind Testwerte aus dem Auftrag
+- [ ] Redaktionelle Abnahme der 50 Seiten, besonders Bildrechte und Genehmigung am Grab. Originalquellen waren nicht abrufbar
+- [ ] Zugang zu Search Console, Bing und Keyword Planner
+- [ ] Lieferant für Plaketten: Material, Preis, Lieferzeit
+
+## Bewusst nicht angeboten
+
+- Eigene Domain und Plakette sind sichtbar als nicht kaufbar markiert, bis Technik und Lieferant geprüft sind.
+- Speicherausbau als Zusatzkauf und Partnerbranding gibt es nicht.
+- Keine echten Fotos: Bilddatenbanken waren nicht nutzbar. Alle Motive sind eigene Illustrationen, austauschbar mit `bilder:import`.
+- Keine Suchvolumina und keine KI-Stichproben. Die 30 Testfragen stehen mit leeren Ergebnissen bereit.
+
+## Als Nächstes
+
+- [ ] Stripe im Testmodus durchspielen, einschließlich Webhook und Teilerstattung
+- [ ] S3-Speicher gegen MinIO testen (`docker compose up -d`), hier lief kein Docker-Dienst
+- [ ] Bedienung auf echten iPhones und Android-Geräten, in Safari und Firefox. Bisher nur Chromium
+- [ ] Gedruckte Codes scannen: Papier, Folie, Metall, Stein
+- [ ] Zweisprachige Einladungen ausbauen
+- [ ] 22 geplante Themen aus `research/redaktionsplan.md`
+- [ ] Externer Sicherheitstest vor größerer Werbung

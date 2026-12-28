@@ -53,6 +53,8 @@ class Order extends Model
     public function items(): HasMany { return $this->hasMany(OrderItem::class); }
     /** @return HasMany<Payment, $this> */
     public function payments(): HasMany { return $this->hasMany(Payment::class); }
+    /** @return HasMany<Invoice, $this> */
+    public function invoices(): HasMany { return $this->hasMany(Invoice::class)->orderBy('id'); }
     /** @return HasMany<Refund, $this> */
     public function refunds(): HasMany { return $this->hasMany(Refund::class); }
 }

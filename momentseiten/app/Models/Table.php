@@ -25,5 +25,6 @@ class Table extends Model
     public function project(): BelongsTo { return $this->belongsTo(Project::class); }
     /** @return HasMany<Attendee, $this> */
     public function attendees(): HasMany { return $this->hasMany(Attendee::class); }
+    /** @return HasOne<Team, $this> */
     public function team(): HasOne { return $this->hasOne(Team::class); }
 }

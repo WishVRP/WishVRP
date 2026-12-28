@@ -135,6 +135,8 @@ class Payments
             self::voucher($o, reserve: true); // verspätete Zahlung nach Abbruch
         }
         $o->update(['status' => $o->refunded > 0 ? 'partially_refunded' : 'paid', 'paid_at' => now()]);
+        Invoices::issue($o, 'rechnung', $o->total);
+        Invoices::issue($o, 'korrektur', -$o->refunded); // Erstattungsereignis kam vor der Zahlungsbestätigung
         self::grant($o);
         self::commission($o);
         $o->user->notify(new ServiceMail('Vertragsbestätigung '.$o->number, [
@@ -177,6 +179,7 @@ class Payments
         }
         $total = min($total, $o->total);
         $o->refunds()->create(['reference' => $ref, 'amount' => $total - $o->refunded]);
+        $o->paid_at && Invoices::issue($o, 'korrektur', $o->refunded - $total);
         $full = $total >= $o->total;
         $o->update(['refunded' => $total, 'status' => $full ? 'refunded' : ($o->paid_at ? 'partially_refunded' : $o->status)]);
         if ($full) {
