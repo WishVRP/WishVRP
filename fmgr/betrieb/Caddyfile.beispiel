@@ -1,0 +1,9 @@
+# Domain eintragen. Caddy holt das Zertifikat selbst und setzt X-Forwarded-For auf die echte Adresse des Besuchers.
+ihre-domain.example {
+	encode zstd gzip
+	request_body {
+		max_size 6MB
+	}
+	reverse_proxy 127.0.0.1:3000
+	# Keine Zugriffsprotokolle: Adressen können vertrauliche Einmallinks enthalten.
+}

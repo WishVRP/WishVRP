@@ -60,3 +60,11 @@ test("Sicherheitskopfzeilen und Sperre vor dem Livebetrieb", async ({ request })
   expect(h["content-security-policy"]).toBeTruthy(); expect(h["x-content-type-options"]).toBe("nosniff"); expect(h["x-robots-tag"]).toContain("noindex");
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
 });
+test("Fallstudie: ohne Anmeldung, von der Startseite, richtige Werte, nichts Vertrauliches", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Fallstudie ansehen/ }).first().click(); await page.waitForURL("**/ergebnisse/messermanufaktur-ulbrich/");
+  const t = await page.locator("main").innerText();
+  for (const x of ["214", "462", "+115,9", "+119,9", "+100", "+128,8", "211", "Über welche Kanäle sie kamen, ist offen"]) expect(await page.content(), x).toContain(x);
+  expect(t).not.toMatch(/1\.567|@|garantier/i);
+  for (const tab of ["Generative KI bei Google", "Mobil"]) { await page.getByRole("tab", { name: tab }).click(); await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true"); }
+});

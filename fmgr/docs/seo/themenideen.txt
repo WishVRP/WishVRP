@@ -1,0 +1,96 @@
+# thema|cluster|absicht|prio|begründung|status|ziel
+Website verbessern lassen statt neu bauen|Kaufinteresse|vergleichen|A|Führt direkt zur Wahl zwischen zwei Angeboten. /leistungen/ beantwortet nur die Kurzfassung.|offen|/wissen/website-verbessern-oder-neu/
+SEO-Beratung oder Umsetzung: Was kaufen Sie?|Kaufinteresse|vergleichen|B|Häufiger Streitpunkt in Angeboten, gut mit einer Gegenüberstellung lösbar.|offen|/wissen/seo-beratung-oder-umsetzung/
+SEO-Angebote vergleichen: Fragenliste|Kaufinteresse|vergleichen|A|Suchergebnisse zeigen überwiegend Preisübersichten, kaum prüfbare Fragenlisten.|offen|/wissen/seo-angebote-vergleichen/
+Website-Festpreis: Was muss drinstehen?|Kaufinteresse|kaufen|A|Passt zum eigenen Modell und klärt Grenzen vor der Anfrage.|offen|/wissen/website-festpreis/
+Website von einer anderen Agentur übernehmen|Kaufinteresse|lernen|A|Konkreter Anlass mit hoher Dringlichkeit: Zugänge, Rechte, Domain.|offen|/wissen/website-uebernehmen/
+Laufende Website-Pflege: Was fällt wirklich an?|Kaufinteresse|vergleichen|B|Ergänzt /betreuung/ um eine Liste zum Selbermachen.|offen|/wissen/website-pflege/
+Vor dem Relaunch optimieren oder danach?|Kaufinteresse|lernen|C|Teilfrage, zuerst als Abschnitt im Relaunch-Beitrag prüfen.|zusammengelegt|/wissen/website-relaunch-seo-ablauf/
+SEO ohne Vertrag und ohne Abo|Kaufinteresse|kaufen|A|Gleiche Absicht wie das Einmalangebot, keine eigene Seite.|zusammengelegt|/seo-geo-optimierung/
+Website-Abo oder Kauf|Kaufinteresse|vergleichen|B|Abo-Angebote erscheinen im Suchergebnis zu Betreuungskosten. Vergleich über drei Jahre hilft.|offen|/wissen/website-abo-oder-kauf/
+Was passiert nach Projektende?|Kaufinteresse|lernen|B|Eigentum, Zugänge und Wartung werden selten vorab geklärt.|offen|/wissen/website-uebergabe/
+Rote Flaggen bei Ranking-Garantien|Kaufinteresse|lernen|B|Schützt Leser und erklärt, warum FMGR keine Garantie gibt.|offen|/wissen/ranking-garantie/
+Backlinks kaufen: Risiken|Kaufinteresse|lernen|B|Google-Richtlinien sind eindeutig belegbar.|offen|/wissen/backlinks-kaufen/
+Suchbegriffe ohne Firmennamen auswerten|Grundlagen|lernen|A|Größter Denkfehler bei Erfolgsmessung. Vertieft den Impressionen-Beitrag.|offen|/wissen/markensuchen-trennen/
+Klickrate verstehen|Grundlagen|lernen|C|Rechner und Impressionen-Beitrag decken die Frage ab.|zusammengelegt|/tools/ctr-rechner/
+Rankings schwanken: normal oder Problem?|Grundlagen|lernen|A|Akuter Anlass, klarer Prüfablauf möglich.|offen|/wissen/ranking-schwankungen/
+Rankings plötzlich weg|Grundlagen|lernen|A|Hohe Dringlichkeit, Google bietet eine Originalquelle zur Fehlersuche.|offen|/wissen/rankings-verloren/
+Durchschnittliche Position richtig lesen|Grundlagen|lernen|B|Missverständliche Kennzahl, Rechenbeispiel möglich.|offen|/wissen/durchschnittliche-position/
+Search Console einrichten|Grundlagen|lernen|A|Voraussetzung für fast jede andere Anleitung.|offen|/wissen/search-console-einrichten/
+Search Console: Zugriff für Dienstleister geben|Grundlagen|lernen|A|Wird in jedem Projekt gebraucht, ersetzt Passwortweitergabe.|offen|/wissen/search-console-zugriff/
+Bing Webmaster Tools für kleine Betriebe|Grundlagen|lernen|B|Eigene Suchdaten außerhalb von Google, wenig Aufwand.|offen|/wissen/bing-webmaster-tools/
+Sichtbarkeitsindex: Was er sagt und was nicht|Grundlagen|lernen|C|Für kleine Websites oft ungeeignet. Kurzer Beitrag genügt.|offen|/wissen/sichtbarkeitsindex/
+SEO selbst machen: ein Plan für zwölf Wochen|Grundlagen|lernen|A|Praktischer Einstieg, verbindet bestehende Anleitungen.|offen|/wissen/seo-selbst-machen/
+Search Console exportieren und auswerten|Grundlagen|lernen|B|Beispieldatei als eigene Arbeitsprobe möglich.|offen|/wissen/search-console-export/
+Konkurrenten in der Suche finden|Grundlagen|lernen|B|Wettbewerber im Markt und in der Suche sind oft verschieden.|offen|/wissen/suchwettbewerber/
+Alte Beiträge aktualisieren oder löschen|Grundlagen|lernen|B|Häufig größerer Nutzen als neue Seiten.|offen|/wissen/inhalte-aktualisieren/
+Doppelte Themen zusammenlegen|Grundlagen|lernen|B|Löst konkurrierende eigene Seiten, mit Entscheidungstabelle.|offen|/wissen/seiten-zusammenlegen/
+Einen Text für eine Leistungsseite schreiben|Grundlagen|lernen|A|Direkt nutzbar, ergänzt das Briefing-Werkzeug.|offen|/wissen/leistungsseite-schreiben/
+Preise auf der Website nennen?|Grundlagen|vergleichen|A|Wiederkehrende Frage bei Handwerk und Kursen, wirkt auf Anfragen.|offen|/wissen/preise-auf-der-website/
+sitemap.xml: Wozu und wie?|Technik|lernen|B|Kleine Websites brauchen sie nicht zwingend. Das lässt sich belegen.|offen|/wissen/sitemap/
+404-Fehler: Welche sind egal?|Technik|lernen|A|Search-Console-Meldungen verunsichern. Klare Sortierung hilft.|offen|/wissen/404-fehler/
+Weiterleitungsketten auflösen|Technik|direkt testen|C|Werkzeug und Anleitung decken es ab.|zusammengelegt|/tools/weiterleitungsplan/
+Serverfehler 5xx und Google|Technik|lernen|B|Selten gut erklärt, aber geschäftskritisch.|offen|/wissen/serverfehler/
+„Gecrawlt, zurzeit nicht indexiert“|Technik|lernen|A|Wörtliche Meldung, präzise Absicht.|offen|/wissen/gecrawlt-nicht-indexiert/
+„Gefunden, zurzeit nicht indexiert“|Technik|lernen|A|Gleicher Anlass, andere Ursache. Erst prüfen, ob eine gemeinsame Seite reicht.|offen|/wissen/gecrawlt-nicht-indexiert/
+Bilder verkleinern ohne sichtbaren Verlust|Technik|direkt testen|A|Häufigster Hebel bei Ladezeit, Vorher und Nachher zeigbar.|offen|/wissen/bilder-optimieren/
+JavaScript-Websites und Suche|Technik|lernen|B|Unser Check erkennt diese Seiten und braucht eine Erklärseite.|offen|/wissen/javascript-seo/
+Parameter-Adressen und Filter|Technik|lernen|C|Vor allem für Shops relevant, nicht Kernzielgruppe.|offen|/wissen/parameter-urls/
+Doppelte Inhalte: Mythos und Problem|Technik|lernen|B|Viele Fehlannahmen, gute Primärquelle vorhanden.|offen|/wissen/doppelte-inhalte/
+Mobile Navigation prüfen|Technik|direkt testen|B|Aufgabe mit dem eigenen Telefon, sofort umsetzbar.|offen|/wissen/mobile-navigation/
+http auf https umstellen|Technik|lernen|B|Betrifft ältere Websites, klare Schrittfolge.|offen|/wissen/https-umstellen/
+Domain wechseln|Technik|lernen|A|Hohes Risiko, Anlass für Anfragen, Google-Anleitung vorhanden.|offen|/wissen/domain-wechseln/
+www oder ohne www?|Technik|lernen|C|Kurze Antwort, passt in den Canonical-Beitrag.|zusammengelegt|/wissen/noindex-robots-canonical/
+Barrierefreiheit prüfen|Technik|direkt testen|A|Nutzen für alle Besucher, rechtliche Aussagen brauchen Fachprüfung.|offen|/wissen/barrierefreiheit-pruefen/
+Überschriften richtig gliedern|Technik|lernen|B|Direkter Bezug zu einem Prüfpunkt des Checks.|offen|/wissen/ueberschriften/
+Umlaute und Adressen|Technik|lernen|C|Randfrage, wenig Nutzen als eigene Seite.|offen|/wissen/url-struktur/
+In ChatGPT Search gefunden werden|KI-Suche|lernen|A|Suchergebnis besteht fast nur aus Anbieterseiten. Quellenbasierte Fassung fehlt.|offen|/wissen/chatgpt-search/
+Perplexity: Quellen prüfen|KI-Suche|direkt testen|B|Quellen sind sichtbar und dokumentierbar.|offen|/wissen/perplexity-quellen/
+Bing und Copilot|KI-Suche|lernen|B|Eigene Daten in den Bing Webmaster Tools möglich, vorher Originalquelle prüfen.|offen|/wissen/bing-copilot/
+Firmendaten überall gleich halten|KI-Suche|direkt testen|A|Nutzt auch der lokalen Suche, Checkliste als Arbeitsprobe.|offen|/wissen/firmendaten-abgleichen/
+FAQ sinnvoll einsetzen|KI-Suche|lernen|A|Viele künstliche FAQ-Blöcke, klare Regel hilft.|offen|/wissen/faq-einsetzen/
+Grenzen von KI-Sichtbarkeitstests|KI-Suche|lernen|C|Im Beitrag zur Dokumentation enthalten.|zusammengelegt|/wissen/ki-erwaehnungen-dokumentieren/
+Besuche aus KI-Diensten erkennen|KI-Suche|lernen|A|Messfrage mit konkretem Vorgehen.|offen|/wissen/ki-traffic-erkennen/
+llms.txt: Brauche ich das?|KI-Suche|lernen|B|Aktuelle Frage. Nur schreiben, was Anbieter selbst belegen.|offen|/wissen/llms-txt/
+KI-Texte auf der Website|KI-Suche|lernen|A|Google-Richtlinie vorhanden, viele Betriebe unsicher.|offen|/wissen/ki-texte/
+Falsche Angaben in KI-Antworten|KI-Suche|lernen|B|Praktischer Ablauf: Quelle finden, berichtigen, melden.|offen|/wissen/falsche-ki-antworten/
+KI-Crawler sperren: Folgen|KI-Suche|lernen|C|Im Beitrag zum Bot-Zugriff enthalten.|zusammengelegt|/wissen/bot-zugriff-pruefen/
+Einzugsgebiet richtig angeben|Lokal|lernen|A|Kernfrage mobiler Betriebe, Google-Regeln belegbar.|offen|/wissen/einzugsgebiet/
+In Google Maps nicht zu finden|Lokal|lernen|A|Dringlicher Anlass, eigener Prüfablauf.|offen|/wissen/google-maps-nicht-gefunden/
+Hauptkategorie im Unternehmensprofil wählen|Lokal|lernen|B|Teil des Profil-Beitrags, bei Bedarf ausbauen.|offen|/wissen/profil-kategorie/
+Öffnungszeiten und Feiertage|Lokal|lernen|C|Kleine Aufgabe, bleibt Abschnitt im Profil-Beitrag.|zusammengelegt|/wissen/google-unternehmensprofil-einrichten/
+Um Rezensionen bitten|Lokal|lernen|A|Hoher Alltagsnutzen, klare Regeln zu Anreizen.|offen|/wissen/rezensionen-erbitten/
+Auf schlechte Rezensionen antworten|Lokal|lernen|A|Mustertexte als Arbeitsprobe, keine Rechtsberatung.|offen|/wissen/rezensionen-beantworten/
+Mehrere Standorte|Lokal|lernen|B|Übersteigt die Festpreise, führt zu Einzelangeboten.|offen|/wissen/mehrere-standorte/
+Ohne Ladengeschäft im Profil|Lokal|lernen|B|Betrifft viele Handwerker, Google-Regel vorhanden.|offen|/wissen/profil-ohne-adresse/
+Anrufknopf, WhatsApp oder Formular?|Lokal|vergleichen|A|Wirkt direkt auf Anfragen, Entscheidungstabelle möglich.|offen|/wissen/kontaktweg-waehlen/
+Branchenverzeichnisse: Welche lohnen?|Lokal|vergleichen|B|Viele Angebote, wenig ehrliche Einordnung.|offen|/wissen/branchenverzeichnisse/
+Seite für Nachbarorte?|Lokal|lernen|C|Im Beitrag zu Leistungsseiten beantwortet.|zusammengelegt|/wissen/lokale-leistungsseiten/
+Folierung|Branchen|lernen|A|Nah an Fahrzeugaufbereitung, andere Fragen zu Haltbarkeit und Leasing.|offen|/branchen/folierung/
+Gartenbau|Branchen|lernen|A|Starke Saison, gute Projektseiten möglich.|offen|/branchen/gartenbau/
+Küchenstudios|Branchen|lernen|B|Lange Entscheidung, Ausstellung und Termin im Mittelpunkt.|offen|/branchen/kuechenstudios/
+Gebäudereinigung|Branchen|lernen|B|Geschäftskunden mit wiederkehrendem Bedarf.|offen|/branchen/gebaeudereinigung/
+Umzugsfirmen|Branchen|lernen|B|Preisanfrage und Besichtigung gut erklärbar.|offen|/branchen/umzugsfirmen/
+Entrümpelung|Branchen|lernen|B|Eilige und belastende Anlässe brauchen eigenen Ton.|offen|/branchen/entruempelung/
+Kfz-Werkstätten|Branchen|lernen|A|Viele Einzelleistungen mit klarer Suchabsicht.|offen|/branchen/werkstaetten/
+Fotografen|Branchen|lernen|B|Bildlastig, Ladezeit und Auswahl entscheiden.|offen|/branchen/fotografen/
+Hochzeitsplaner|Branchen|lernen|C|Überschneidung mit Hochzeitslocations, erst Bedarf prüfen.|offen|/branchen/hochzeitsplaner/
+Hundeschulen|Branchen|lernen|B|Kurse, Orte und Voraussetzungen, ähnlich Kochschulen.|offen|/branchen/hundeschulen/
+Kosmetikstudios|Branchen|lernen|B|Buchung im Vordergrund. Werbung mit Heilwirkung fachlich prüfen.|offen|/branchen/kosmetikstudios/
+Tischlereien|Branchen|lernen|B|Einzelstücke und Projekte, nah an Manufakturen.|offen|/branchen/tischlereien/
+Malerbetriebe|Branchen|lernen|B|Viele Suchen nach Preisen je Fläche.|offen|/branchen/maler/
+Elektrobetriebe|Branchen|lernen|B|Notfall und Planung getrennt, ähnlich Dachdecker.|offen|/branchen/elektro/
+Eventlocations|Branchen|lernen|C|Vor Umsetzung gegen Hochzeitslocations abgrenzen.|offen|/branchen/eventlocations/
+WordPress: Titel und Beschreibungen ändern|Systeme|direkt testen|A|Meistgenanntes System im Formular vorgesehen. Vorher selbst nachstellen.|offen|/wissen/wordpress-titel-aendern/
+WordPress langsam: Ursachen eingrenzen|Systeme|lernen|A|Klarer Anlass, Prüfreihenfolge möglich.|offen|/wissen/wordpress-langsam/
+Wix: Was geht bei SEO, was nicht?|Systeme|lernen|B|Nur mit aktueller Herstellerdokumentation.|offen|/wissen/wix-seo/
+Jimdo: Möglichkeiten und Grenzen|Systeme|lernen|B|Im deutschen Markt verbreitet, Herstellerquellen nötig.|offen|/wissen/jimdo-seo/
+Squarespace: Möglichkeiten und Grenzen|Systeme|lernen|C|Geringere Priorität für die Zielgruppe.|offen|/wissen/squarespace-seo/
+Webflow: Möglichkeiten und Grenzen|Systeme|lernen|C|Eher Agenturthema.|offen|/wissen/webflow-seo/
+Shopify: Adressen und Varianten|Systeme|lernen|C|Shops sind nicht in den Festpreisen enthalten.|offen|/wissen/shopify-seo/
+WooCommerce: Produktseiten|Systeme|lernen|C|Wie Shopify, erst bei Nachfrage.|offen|/wissen/woocommerce-seo/
+Baukasten oder WordPress?|Systeme|vergleichen|A|Typische Frage vor einer neuen Website.|offen|/wissen/baukasten-oder-wordpress/
+Systemwechsel ohne Verlust alter Adressen|Systeme|lernen|A|Verbindet Relaunch und Weiterleitungsplan, je System verschieden.|offen|/wissen/systemwechsel/
+Überschriften-Prüfer|Werkzeuge|direkt testen|B|Regeln sind im Check schon vorhanden, geringer Zusatzaufwand.|offen|/tools/ueberschriften-pruefer/
+robots.txt-Tester|Werkzeuge|direkt testen|A|Auswertung existiert im Check und lässt sich im Browser wiederverwenden.|offen|/tools/robots-tester/
+Rechner für den Wert einer Anfrage|Werkzeuge|direkt testen|A|Hilft bei der Kaufentscheidung, nur mit eigenen Eingaben.|offen|/tools/anfragewert-rechner/

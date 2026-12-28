@@ -1,0 +1,13 @@
+# begriff|absicht|cluster|url|prio|beobachtung
+SEO Optimierung einmalig|kaufen|Einmalangebot|/seo-geo-optimierung/|A|Ergebnisse zeigen überwiegend Preisratgeber mit Monatspauschalen, kaum Angebote mit festem Umfang
+SEO ohne Vertrag|kaufen|Einmalangebot|/seo-geo-optimierung/|A|Viele Treffer zum Vertragsrecht. Begriff ist mehrdeutig, Zielseite muss „ohne Abo“ klar sagen
+SEO Kosten kleine Unternehmen|vergleichen|Kosten|/wissen/seo-kosten-kleine-unternehmen/|A|Preisratgeber großer Toolanbieter. Lücke: Rechnung mit offengelegten Stunden
+kostenloser SEO-Check|direkt testen|Check|/seo-check/|A|Werkzeuge, oft mit Konto oder Punktzahl. Lücke: Beleg je Befund ohne Anmeldung
+Website erstellen lassen Kosten|vergleichen|Neue Website|/webdesign/|A|Preisratgeber von Agenturen mit weiten Spannen
+Google KI-Suche messen|lernen|KI-Suche|/wissen/google-ki-suche-messen/|A|Neues Thema, Fachmedien und Agenturen. Primärquelle Google vorhanden
+viele Impressionen wenige Klicks|lernen|Messen|/wissen/viele-impressionen-wenige-klicks/|A|Google-Hilfe und Toolanbieter. Lücke: Rechenbeispiel mit getrennten Markensuchen
+SEO für Dachdecker|vergleichen|Branchen|/branchen/dachdecker/|B|Agenturseiten und übersetzte Toolratgeber. Lücke: konkrete Musterseite
+Google findet meine Website nicht|lernen|Technik|/wissen/google-findet-meine-website-nicht/|A|Google-Hilfe steht oben. Lücke: kurze Reihenfolge für Laien
+in ChatGPT gefunden werden|lernen|KI-Suche|/wissen/ki-suche/|A|Medien und Agenturen, wenige Wirksamkeitsbelege. Lücke: nüchterne Einordnung mit Primärquellen
+Website Relaunch SEO Checkliste|direkt testen|Relaunch|/tools/relaunch-checkliste/|A|Ratgeber und PDF-Listen. Lücke: abhakbar ohne Kontaktdaten
+Website Betreuung monatlich Kosten|vergleichen|Betreuung|/betreuung/|B|Hosting- und Wartungsratgeber, Absicht gemischt

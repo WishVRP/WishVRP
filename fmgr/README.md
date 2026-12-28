@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FMGR
 
-## Getting Started
+Website, kostenloser SEO-Check, Projektanfrage, interner Bereich und Kundenbereich.
 
-First, run the development server:
+## Lokal starten
+Voraussetzung: Node 22 und PostgreSQL 16 mit leerer Datenbank `fmgr` (Benutzer und Passwort `fmgr`, nur lokal). Für Tests zusätzlich eine leere Datenbank `fmgr_test`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run setup   # .env.local, Tabellen, erfundene Testdaten
+npm run dev     # http://localhost:3000, Abrufdienst auf 4100
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Zugänge der Testkunden stehen danach in `.lokal-zugang.txt`. Diese Datei wird nicht eingecheckt. Lokal verlässt keine Mail den Rechner, alles liegt unter `/intern/postfach/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Gebauten Stand starten: `npm run build && npm start`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Prüfen
+| Befehl | Zweck |
+|---|---|
+| `npm run typecheck`, `npm run lint` | Typen und Stil |
+| `npm test` | Regeln, Preise, Abrufschutz, Angebote. Nutzt die Datenbank `fmgr_test` und leert sie |
+| `npm run build && npm run test:e2e` | Browsertests auf Port 3100 mit eigener Umgebung. Nicht gleichzeitig mit `npm test` |
+| `npm run crawl` | Links, Titel, Canonicals, JSON-LD, Sitemaps am laufenden Stand |
+| `npm run messen` | Ladezeit im Labor am laufenden Stand |
+| `npm run redaktion -- pruefen` | veraltete, verwaiste und doppelte Beiträge |
+| `npm run golive` | was vor dem Livebetrieb fehlt |
 
-## Learn More
+## Wo steht was?
+- Preise und Umfang: `src/config/offers.ts`
+- Betreiber und Schalter: `.env`, Vorlage `.env.example`
+- Titel und Beschreibungen der Kernseiten: `src/config/pages.ts`
+- Beiträge: `content/wissen/`, `content/branchen/`
+- Zahlen der Fallstudie: `src/config/case-ulbrich.ts`
+- Prüfregeln: `src/lib/check/`, Abrufdienst: `services/checker/`
+- Datenbank: `db/migrations/`
 
-To learn more about Next.js, take a look at the following resources:
+## Redaktion
+Neuer Beitrag mit `status: entwurf`. Nur `freigegeben` erscheint öffentlich.
+`npm run redaktion -- status wissen/name pruefung`, nach sachlicher Prüfung `npm run redaktion -- freigeben wissen/name --von "Name"`. Danach neu bauen.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Weiterlesen
+[Status](docs/STATUS.md) · [Abnahme](docs/ABNAHME.md) · [Betrieb](docs/BETRIEB.md) · [Marke](docs/MARKE.md) · [Recherche](docs/seo/RECHERCHE.md) · Abläufe in `docs/prozesse/`

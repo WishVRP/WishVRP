@@ -15,6 +15,8 @@
     "golive": "node --env-file-if-exists=.env.local --import tsx scripts/golive.ts",
     "aufraeumen": "node --env-file=.env.local --conditions=react-server --import tsx scripts/aufraeumen.ts",
     "redaktion": "node --import tsx scripts/redaktion.ts",
+    "recherche": "node --import tsx scripts/recherche.ts",
+    "messen": "node scripts/messen.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
