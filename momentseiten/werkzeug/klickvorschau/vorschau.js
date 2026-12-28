@@ -35,8 +35,13 @@
             css: `:root:root{--papier:${t.papier};--tinte:${t.tinte};--akzent:${t.akzent};--auf-akzent:${auf};--akzent-text:${w(t.akzent, t.papier) >= 4.5 ? t.akzent : t.tinte};--kopf:${f.kopf};--text:${f.text};color-scheme:${dunkel ? 'dark' : 'light'}}` };
     }
     const echt = window.fetch.bind(window), antwort = (j, status = 200) => Promise.resolve(new Response(JSON.stringify(j), { status, headers: { 'Content-Type': 'application/json' } })); let version = 100;
+    let schub = 0, licht = null;
     window.fetch = (u, o = {}) => {
         u = String(u?.url ?? u);
+        // Leinwand: alle sechs Sekunden kommen Bilder dazu, danach setzt sich der letzte Stein ein
+        if (u.endsWith('/mosaik.json')) { if (!V.mosaik) return Promise.reject(new Error('Vorschau')); const n = 40 + ++schub * 6; return antwort({ ...V.mosaik, teile: V.mosaik.teile.slice(0, n), fertig: n > V.mosaik.teile.length + 6 }); }
+        // Lichtermeer: Auf dem Gästehandy startet das Licht von allein, am Pult per Knopf
+        if (/\/(licht\.json(\?.*)?|live\/licht)$/.test(u)) { const j = Date.now(), pult = $('[data-pult]'); if (o.body?.get) licht = o.body.get('aktion') === 'stopp' ? null : { start: j + 6000, ende: j + 6000 + o.body.get('minuten') * 60000, programm: o.body.get('programm') }; else if (!pult && !licht && $('[data-flaeche][open]')) { licht = { start: j + 6000, ende: j + 126000, programm: 'welle' }; } const s = JSON.parse($('[data-licht] [data-stand], [data-pult] [data-stand]').textContent); return antwort({ jetzt: j, an: !!licht, start: null, ende: null, programm: 'welle', farben: s.farben, dabei: 47, ...licht }); }
         if (u.endsWith('/medien.json')) return antwort(V.medien ?? []); if (u.endsWith('wand.json')) return V.wand ? antwort(V.wand) : Promise.reject(new Error('Vorschau'));
         if (u.endsWith('/editor-vorschau/vorschau')) return antwort(rendern(JSON.parse(o.body).content)); if (u.endsWith('/editor-vorschau')) return antwort({ version: ++version });
         const pl = u.match(/([\w-]+-planen)(?:\.html)?(?:[?#].*)?$/); if (pl && (!o.method || o.method === 'GET')) return huelle().holeSeite(pl[1]).then((h) => new Response(h));
@@ -49,11 +54,13 @@
     const springe = (id) => { const z = document.getElementById(id); z?.scrollIntoView(); if (z?.tabIndex >= 0 || z?.hasAttribute('tabindex')) z.focus({ preventScroll: true }); };
     addEventListener('submit', (e) => {
         const f = e.target; if (f.matches('[data-planer-form]')) return; if ($('[data-werkzeug]') && !/^\/(abmelden|kontakt)/.test(f.getAttribute('action') ?? '')) return;
-        if (f.method === 'dialog') return; e.preventDefault(); e.stopImmediatePropagation(); const akt = f.getAttribute('action') ?? '';
+        if (f.method === 'dialog' || f.closest('[data-pult]')) return; e.preventDefault(); e.stopImmediatePropagation(); const akt = f.getAttribute('action') ?? '';
         if (akt === '/abmelden') { gehe('start.html'); return; }
         let z = V.flow; const d = new FormData(f, e.submitter); if (e.submitter?.name) d.set(e.submitter.name, e.submitter.value);
         if (z && typeof z === 'object') { const w = [...d.values()].filter((x) => typeof x === 'string'); if (/kauf-[23]/.test(V.seite) && f.elements.agb) z = z.bezahlen; else if (V.seite === 'kauf-4-zahlung.html') z = w.includes('paid') ? z.paid : null; else { const t = Object.keys(z).find((k) => k && (w.includes(k) || akt.endsWith('/' + k))); z = t ? z[t] : /freigabe/.test(V.seite) ? null : z['']; } }
         if (z) gehe(z); else hinweis('Klickvorschau: Hier wird nichts gespeichert oder gesendet.');
     }, true);
-    addEventListener('load', () => { const a = location.hash.split('~')[1]; if (a) springe(a); });
+    // Beim Laden sofort springen und einmal nachsetzen, wenn Bilder und Schriften die Höhe noch verändert haben
+    const anfang = () => { const a = location.hash.split('~')[1]; if (!a) return; const los = () => document.getElementById(a)?.scrollIntoView({ behavior: 'instant' }); los(); setTimeout(los, 500); };
+    if (document.readyState === 'complete') anfang(); else { let da = false; const einmal = () => { if (!da) { da = true; anfang(); } }; addEventListener('load', einmal); document.addEventListener('readystatechange', () => document.readyState === 'complete' && einmal()); }
 })();

@@ -98,7 +98,7 @@ nah('[data-lichtdemo]', async (w) => {
 });
 document.querySelectorAll('[data-zeitdemo]').forEach((w) => {
     const l = JSON.parse(w.querySelector('script').textContent), r = w.querySelector('input'), bilder = [...w.querySelectorAll('img')]; let jetzt = -1;
-    const zeig = () => { const n = Number(r.value); if (n === jetzt) return; jetzt = n; const [uhr, was, motiv, zahl] = l[n]; w.querySelector('[data-uhr]').textContent = uhr; w.querySelector('[data-was]').textContent = was; w.querySelector('[data-zahl]').textContent = zahl === 1 ? 'aus einem Handy' : `aus ${zahl} Handys`; r.setAttribute('aria-valuetext', `${uhr} Uhr, ${was}`); bilder.forEach((b, i) => { b.src = `/motive/${motiv}-800.jpg`; b.closest('li').hidden = i >= zahl; }); w.querySelector('ul').dataset.zahl = zahl; };
+    const zeig = () => { const n = Number(r.value); if (n === jetzt) return; jetzt = n; const [uhr, was, motiv, zahl] = l[n]; w.querySelector('[data-uhr]').textContent = uhr; w.querySelector('[data-was]').textContent = was; w.querySelector('[data-zahl]').textContent = zahl === 1 ? 'aus einem Handy' : `aus ${zahl} Handys`; r.setAttribute('aria-valuetext', `${uhr} Uhr, ${was}`); bilder.forEach((b, i) => { b.src = motiv; b.closest('li').hidden = i >= zahl; }); w.querySelector('ul').dataset.zahl = zahl; };
     r.addEventListener('input', zeig); r.max = l.length - 1; r.value = l.findIndex((x) => x[0] === '21:43'); zeig();
 });
 document.querySelectorAll('[data-dingdemo]').forEach((w) => {

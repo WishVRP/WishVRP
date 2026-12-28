@@ -13,6 +13,8 @@ Quelle der Wahrheit ist `assets/credits.json`, öffentlich sichtbar unter `/bild
 | `tanz` | Tanzfläche | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
 | `horizont` | Horizont über dem Wasser | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
 | `fenster` | Fensterplatz | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
+| `hobelbank` | Hobelbank mit altem Holzhobel | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
+| `rezeptbuch` | Altes Rezeptbuch mit Kochlöffel | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
 | `blueten` | Zweige und Blüten | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
 | `album` | Fotoalbum | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
 | `paar` | Brautpaar im Garten | foto | vom Auftraggeber geliefert | **zu bestätigen** | offen | **ja** |
@@ -33,6 +35,7 @@ Quelle der Wahrheit ist `assets/credits.json`, öffentlich sichtbar unter `/bild
 | Bricolage Grotesque | SIL Open Font License 1.1, selbst gehostet |
 | EB Garamond | SIL Open Font License 1.1, selbst gehostet |
 | Playfair Display | SIL Open Font License 1.1, selbst gehostet |
+| Caveat | SIL Open Font License 1.1, nur zum Zeichnen des Rezeptbuchs |
 
 ## Echte Fotos einsetzen
 
@@ -45,3 +48,8 @@ Ohne vollständigen Nachweis bricht der Befehl ab. Im Gedenkbereich sind erkennb
 ## Einblicke (`public/bilder/einblick`)
 
 Bildschirmfotos der eigenen Anwendung mit erfundenen Personen, erzeugt von `werkzeug/einblicke.mjs`, Beschreibung in `config/einblicke.php`. Alle QR-Codes darin enthalten nur den Text „Das ist ein Beispielcode“. Zusammengesetzt sind allein `szene-tischkarte`, `szene-scannen` und `szene-grab`. Neu erzeugen: Demos anlegen, `node werkzeug/einblicke.mjs`, danach Demos erneut anlegen.
+
+## Gästebilder, Mosaikteile und Töne
+
+- `database/seeders/gaestebilder` (58 Bilder) und `public/motive/mosaik-teile.webp`: Ausschnitte der eigenen Motive und von `paar`, erzeugt mit `werkzeug/gaestebilder.py`. Für `paar` gilt der Vorbehalt oben.
+- `public/ton/*.m4a`: Hobel, Regen und Spieluhr, vollständig am Computer erzeugt mit `werkzeug/toene.py`. Die Melodie der Spieluhr ist das Wiegenlied von Brahms (1868), gemeinfrei. Überall als Beispielton gekennzeichnet, keine nachgemachten Stimmen.

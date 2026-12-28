@@ -1,0 +1,7 @@
+// Entfernt inhaltsgleiche Bilder aus der exportierten Vorschau, wandelt Töne in MP3 um (M4A nimmt die Vorschau nicht an) und lenkt die Verweise um: node werkzeug/klickvorschau/doppelte.mjs <ordner>
+import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+const O = process.argv[2], erst = new Map(), um = new Map(), css = readdirSync(`${O}/a`).filter((f) => f.endsWith('.css')).map((f) => readFileSync(`${O}/a/${f}`, 'utf8')).join('');
+for (const f of readdirSync(`${O}/a`).filter((f) => f.endsWith('.webp')).sort((a, b) => parseInt(a) - parseInt(b))) { const h = createHash('sha256').update(readFileSync(`${O}/a/${f}`)).digest('hex'); if (!erst.has(h)) erst.set(h, f); else if (!css.includes(`(${f})`)) um.set(f, erst.get(h)); }
+for (const f of readdirSync(`${O}/a`).filter((f) => f.endsWith('.m4a'))) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${O}/a/${f}`, '-b:a', '96k', `${O}/a/${f.replace('m4a', 'mp3')}`]); rmSync(`${O}/a/${f}`); }
+for (const f of ['web.json', 'demo.json', 'konto.json', 'index.html']) writeFileSync(`${O}/${f}`, readFileSync(`${O}/${f}`, 'utf8').replace(/\ba\/(\d+\.webp)\b/g, (x, n) => `a/${um.get(n) ?? n}`).replace(/\b(a\/\d+)\.m4a\b/g, '$1.mp3'));
+for (const f of um.keys()) rmSync(`${O}/a/${f}`); console.log(`${um.size} doppelte Bilder entfernt, ${readdirSync(`${O}/a`).length + 6} Dateien übrig`);

@@ -269,6 +269,36 @@
             "erkennbare_personen": false,
             "alt": "Kerze im Glas, Ausschnitt aus dem Kerzenfoto",
             "attribution": "offen"
+        },
+        {
+            "motiv": "hobelbank",
+            "art": "illustration",
+            "titel": "Hobelbank mit altem Holzhobel",
+            "original_url": null,
+            "quelle": null,
+            "urheber": "Momentseiten, erzeugt mit werkzeug/motive.mjs",
+            "lizenz": "eigene Arbeit, uneingeschränkt nutzbar",
+            "lizenz_url": null,
+            "geprueft_am": "2026-12-28",
+            "nutzung": "Marketing, Vorlagen und Demos",
+            "erkennbare_personen": false,
+            "alt": "Hobelbank mit altem Holzhobel",
+            "attribution": "nicht erforderlich"
+        },
+        {
+            "motiv": "rezeptbuch",
+            "art": "illustration",
+            "titel": "Altes Rezeptbuch mit Kochlöffel",
+            "original_url": null,
+            "quelle": null,
+            "urheber": "Momentseiten, erzeugt mit werkzeug/motive.mjs",
+            "lizenz": "eigene Arbeit, uneingeschränkt nutzbar",
+            "lizenz_url": null,
+            "geprueft_am": "2026-12-28",
+            "nutzung": "Marketing, Vorlagen und Demos",
+            "erkennbare_personen": false,
+            "alt": "Altes Rezeptbuch mit Kochlöffel",
+            "attribution": "nicht erforderlich"
         }
     ],
     "schriften": [
@@ -303,6 +333,10 @@
         {
             "titel": "Playfair Display",
             "lizenz": "SIL Open Font License 1.1, selbst gehostet"
+        },
+        {
+            "titel": "Caveat",
+            "lizenz": "SIL Open Font License 1.1, nur zum Zeichnen des Rezeptbuchs verwendet"
         }
     ]
 }

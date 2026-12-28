@@ -5,7 +5,7 @@ const glatt = (t) => t * t * (3 - 2 * t);
 function mische(farben, p) { const n = farben.length, i = Math.floor(p) % n, f = glatt(p - Math.floor(p)), a = zahl(farben[(i + n) % n]), b = zahl(farben[(i + 1 + n) % n]); return a.map((v, j) => v + (b[j] - v) * f); }
 export function leuchte(programm, t, x, farben, z = 0) {
     if (t < 0) return { farbe: zahl(farben[0]), hell: 0 };
-    const an = glatt(Math.min(1, t / 2.5)); let hell, p;
+    const an = glatt(Math.min(1, t / (programm === 'welle' ? .8 : 2.5))); let hell, p;
     if (programm === 'atmen') { hell = .3 + .7 * (.5 - .5 * Math.cos(t * 2 * Math.PI / 6)); p = t / 6; }
     else if (programm === 'farben') { hell = .85 + .15 * Math.sin(t / 2 + x * 4); p = t / 5 + x * farben.length * .9; }
     else if (programm === 'sterne') { const u = 3.4 + z * 3; hell = .12 + .88 * (.5 - .5 * Math.cos(t * 2 * Math.PI / u + z * 40)) ** 2; p = Math.floor(z * farben.length); }

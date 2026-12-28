@@ -25,9 +25,9 @@ export async function starten(w) {
         const al = Math.max(deck, voll * .96); if (al > 0) { x.globalAlpha = al; x.drawImage(ziel, aus.ax, aus.ay, aus.S * k * aus.f, aus.Z * k * aus.f, 0, 0, aus.S * k, aus.Z * k); x.globalAlpha = 1; }
     };
     const oben = () => parseFloat(getComputedStyle(c.parentElement).top) || 0, stand = () => { const r = w.getBoundingClientRect(); return klemm((oben() - r.top) / Math.max(1, r.height - c.parentElement.clientHeight)); };
-    const lauf = (zeit) => { if (!sichtbar) return; const p = stand(); if (p < .72 || Math.abs(p - letzt) > .0005) { malen(p, zeit); letzt = p; w.dataset.stand = p < .3 ? 'anfang' : p < .74 ? 'mitte' : 'ende'; } requestAnimationFrame(lauf); };
+    const lauf = (zeit) => { if (!sichtbar) return; const p = stand(); if (p < .72 || Math.abs(p - letzt) > .0005) { malen(p, zeit); letzt = p; w.dataset.phase = p < .3 ? 'anfang' : p < .74 ? 'mitte' : 'ende'; } requestAnimationFrame(lauf); };
     bauen(); w.classList.add('bereit');
-    if (ruhig) { w.classList.add('still'); bauen(); malen(.78, 0); w.dataset.stand = 'ende'; addEventListener('resize', () => { bauen(); malen(.78, 0); }); return; }
+    if (ruhig) { w.classList.add('still'); bauen(); malen(.78, 0); w.dataset.phase = 'ende'; addEventListener('resize', () => { bauen(); malen(.78, 0); }); return; }
     let bb = innerWidth; addEventListener('resize', () => { if (innerWidth !== bb || Math.abs(c.parentElement.clientHeight * Math.min(1.75, devicePixelRatio) - h) > 160) { bb = innerWidth; bauen(); } });
     new IntersectionObserver(([e]) => { const vor = sichtbar; sichtbar = e.isIntersecting; if (sichtbar && !vor) requestAnimationFrame(lauf); }).observe(w); malen(stand(), 0);
 }

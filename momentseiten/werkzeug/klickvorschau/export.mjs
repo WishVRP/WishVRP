@@ -18,6 +18,7 @@ const links = (h) => [...h.matchAll(/<a[^>]*\shref="([^"]+)"/g)].map((m) => m[1]
 const A = await geraet(), rein = /^\/(?!s\/)|^\/s\/demo-/, raus = /^\/(konto|admin|partnerportal|gestalten|q|m|p|projekt|editor|kasse|auftrag|_vorlage|_teilen|s\/[^/]+\/(dj|upload|wand\.json))(\/|$)|\.[a-z]+$/;
 let offen = ['/', '/s/demo-hochzeit/wand', '/s/demo-partyspiel'], da = new Set(offen);
 while (offen.length) { const teil = offen.splice(0, 5); for (const h of await Promise.all(teil.map((p) => hol(A, p)))) for (const l of links(h)) if (!da.has(l) && rein.test(l) && !raus.test(l)) { da.add(l); offen.push(l); } }
+await hol(A, '/s/demo-hochzeit/mosaik?beamer=1', 's-demo-hochzeit-leinwandmosaik.html');
 await hol(A, '/s/demo-hochzeit/rueckmeldung?code=DEMO1234', 'rueckmeldung-code.html'); flow['s-demo-hochzeit-rueckmeldung.html'] = 'rueckmeldung-code.html';
 
 // 2. Fotospiel aus Gastsicht: eine Kameraaufgabe, eine zweite nach dem Joker, eine Textaufgabe bis zur Einreichung
@@ -37,7 +38,7 @@ for (const slug of ['demo-partyspiel', 'demo-hochzeit']) {
 
 // 3. Kundenbereich Hochzeit samt Testkauf
 const L = await geraet(); await anmelden(L, 'lena@example.test'); await hol(L, '/konto'); await hol(L, '/gestalten/eventvault'); await hol(L, '/gestalten/evermemory');
-const unter = ['', '/gaeste', '/tische', '/moderation', '/spiel', '/qr', '/freigabe', '/film', '/team'];
+const unter = ['', '/gaeste', '/tische', '/moderation', '/spiel', '/qr', '/freigabe', '/film', '/team', '/live'];
 for (const p of [HOCH, PARTY]) { await hol(L, `/kasse/${p}`); flow[`kasse-${p}.html`] = 'kauf-2-paket.html'; for (const x of unter) await hol(L, `/projekt/${p}${x}`); await hol(L, `/editor/${p}/vorschau`); }
 await hol(L, '/s/demo-hochzeit/dj');
 await L.goto('/gestalten/eventvault'); await L.getByLabel('Name der Feier').fill('Lena & Jonas'); await L.getByLabel('Datum (falls schon bekannt)').fill('2027-07-03'); await L.getByRole('button', { name: 'Weiter zum Editor' }).click(); await L.waitForURL('**/editor/**');
@@ -58,7 +59,7 @@ flow['anmelden.html'] = 'konto.html'; flow['registrieren.html'] = 'konto.html'; 
 
 // 4. Gedenkseite, Partnerportal
 const F = await geraet(); await anmelden(F, 'familie@example.test'); const fam = { '/konto': 'familie-konto.html' }; await hol(F, '/konto', 'familie-konto.html', fam);
-for (const x of ['', '/moderation', '/qr', '/freigabe', '/film', '/team']) await hol(F, `/projekt/${GED}${x}`, undefined, fam); await hol(F, `/editor/${GED}/vorschau`);
+for (const x of ['', '/moderation', '/qr', '/freigabe', '/film', '/team', '/dinge']) await hol(F, `/projekt/${GED}${x}`, undefined, fam); await hol(F, `/editor/${GED}/vorschau`);
 const P = await geraet(); await anmelden(P, 'partner@example.test'); await hol(P, '/partnerportal');
 
 // 4b. Planer: echte Anfragen anlegen, Bestätigungen und Dashboard als Momentaufnahme
@@ -101,24 +102,29 @@ await C.goto('/admin/inquiries'); await C.locator('.fi-tabs-item', { hasText: 'D
 const medien = {}; for (const [s, id, a] of [[L, HOCH, { [`/projekt/${HOCH}/freigabe`]: 'kauf-1-freigabe.html' }], [L, PARTY, {}], [F, GED, fam]]) { await hol(s, `/editor/${id}`, undefined, a); medien[`editor-${id}.html`] = await (await s.request.get(`${BASIS}/projekt/${id}/medien.json`)).json(); }
 const wand = await (await A.request.get(BASIS + '/s/demo-hochzeit/wand.json')).json();
 
+// Mosaik: kleine Teile direkt in die Daten, große Fassungen einmal je Bild. Auf der Leinwand fehlen am Anfang Teile, die Vorschau reicht sie nach.
+const mosaik = await (await A.request.get(BASIS + '/s/demo-hochzeit/mosaik.json')).json(), gaeste = new Set(mosaik.teile.map((t) => t.id)), klein = new Map();
+await Promise.all(mosaik.teile.map(async (t) => { const r = await A.request.get(t.url); klein.set(t.id, `data:${r.headers()['content-type']};base64,${(await r.body()).toString('base64')}`); })); mosaik.fertig = false;
+
 // 6. Dateien laden und Adressen umschreiben
 let mz = 0; const dateien = new Map(), namen = new Set(seiten.keys());
-function bild(u) { const q = u.replaceAll('&amp;', '&').replaceAll('\\/', '/').replace(/^https?:\/\/localhost:\d+/, ''), k = q.replace(/\?.*$/, '').replace(/^(\/motive\/.+)\.jpg$/, '$1.webp').replace('/brand/momentseiten-logo.png', '/brand/momentseiten-logo-720.webp'); if (!dateien.has(k)) dateien.set(k, { q: k.startsWith('/m/') || !/\.\w+$/.test(k) ? q : k, n: 'a/' + (k.endsWith('.js') ? k.split('/').pop() : ++mz + (k.startsWith('/m/') ? '.webp' : k.match(/[.\/](\w+)$/)[1].replace(/^/, '.'))), s: /\/projekt\/epz/.test(k) ? F : /\/partnerportal/.test(k) ? P : L }); return dateien.get(k).n; }
-const istDatei = (k) => /^\/(build|brand|motive|bilder|fonts|m|css)\/|^\/verwaltung\.css$/.test(k) || /\/(qr\/\d+\/(png|svg)|qr\.(png|svg))$/.test(k);
-function ziel(u, a, attr) { if (/^(https?:\/\/(?!localhost)|#|mailto:|tel:|data:)/.test(u)) return null; const k = sauber(u.replaceAll('&amp;', '&')), anker = u.includes('#') ? '#' + u.split('#')[1] : ''; if (istDatei(k) && attr !== 'action') return attr === 'href-a' ? '#nicht-in-vorschau' : bild(u); const n = a[k] ?? alias[k] ?? datei(k); return namen.has(n) ? n + anker : '#nicht-in-vorschau'; }
+function bild(u) { const xs = u.match(/\/m\\?\/(\w+)\\?\/xs/); if (xs && klein.has(xs[1])) return klein.get(xs[1]); const q = u.replaceAll('&amp;', '&').replaceAll('\\u0026', '&').replaceAll('\\/', '/').replace(/^https?:\/\/localhost:\d+/, ''), k0 = q.replace(/\?.*$/, ''), g = k0.match(/^\/m\/(\w+)\/(sm|lg)$/), k = (g && gaeste.has(g[1]) ? `/m/${g[1]}/md` : k0).replace(/^(\/motive\/.+)\.jpg$/, '$1.webp').replace('/brand/momentseiten-logo.png', '/brand/momentseiten-logo-720.webp'); if (!dateien.has(k)) dateien.set(k, { q: k !== k0 && k.startsWith('/m/') ? (mosaik.teile.find((t) => t.id === g[1]).gross.replace(/^https?:\/\/[^/]+/, '')) : k.startsWith('/m/') || !/\.\w+$/.test(k) ? q : k, n: 'a/' + (k.endsWith('.js') ? k.split('/').pop() : ++mz + (/^\/m\/.*\/audio$/.test(k) ? '.m4a' : k.startsWith('/m/') ? '.webp' : k.match(/[.\/](\w+)$/)[1].replace(/^/, '.'))), s: /\/projekt\/epz/.test(k) ? F : /\/partnerportal/.test(k) ? P : L }); return dateien.get(k).n; }
+const istDatei = (k) => /^\/(build|brand|motive|bilder|fonts|m|css|ton)\/|^\/verwaltung\.css$/.test(k) || /\/(qr\/\d+\/(png|svg)|qr\.(png|svg))$/.test(k);
+function ziel(u, a, attr) { if (/^(https?:\/\/(?!localhost)|#|mailto:|tel:|data:)/.test(u)) return null; if (/mosaik\?beamer=1/.test(u)) return 's-demo-hochzeit-leinwandmosaik.html'; const k = sauber(u.replaceAll('&amp;', '&')), anker = u.includes('#') ? '#' + u.split('#')[1] : ''; if (istDatei(k) && attr !== 'action') return attr === 'href-a' ? '#nicht-in-vorschau' : bild(u); const n = a[k] ?? alias[k] ?? datei(k); return namen.has(n) ? n + anker : '#nicht-in-vorschau'; }
 const pakete2 = {}, js = (x) => JSON.stringify(x).replaceAll('<', '\\u003c');
 const inJson = (t) => t.replace(/"(https?:\\?\/\\?\/localhost:\d+)?((?:\\?\/)(?:m|bilder|motive)\\?\/[^"]+)"/g, (_, h, p) => `"${bild(p)}"`);
 for (const [n, { html, a }] of seiten) {
     let h = html.replace(/\s(nonce|integrity|crossorigin)(="[^"]*")?(?=[\s>/])/g, '').replace(/<link[^>]+(rel="(canonical|modulepreload|preload|manifest|alternate|icon|apple-touch-icon)"|webmanifest)[^>]*>/g, '').replace(/<script type="application\/ld\+json">.*?<\/script>/gs, '').replace(/(name="(?:_token|csrf-token)"[^>]*(?:value|content)=")[^"]*/g, '$1vorschau').replace(/<meta property="og:[^>]+>|<meta name="twitter[^>]+>/g, '');
     const daten = h.match(/<script[^>]*id="editor-daten"[^>]*>(.*?)<\/script>/s);
-    h = h.replace(/<(\w+)\b([^>]*)>/g, (tag, name) => tag.replace(/\s(href|src|srcset|action|poster|data-bild|data-seite|data-daten|data-rangliste|data-aufgabe)="([^"]*)"/g, (x, at, v) => {
-        if (at === 'srcset') return ` srcset="${v.split(', ').map((t) => { const [u, w] = t.trim().split(' '); return `${bild(u)} ${w ?? ''}`; }).join(', ')}"`; if (at === 'action') return ` action="${sauber(v)}"`; if (at === 'data-seite') return ` data-seite="seite.html#${datei(v).slice(0, -5)}"`; if (at === 'data-bild') return ` data-bild="${bild(v)}"`; if (at.startsWith('data-')) return ` ${at}="wand.json"`;
+    h = h.replace(/<(\w+)\b([^>]*)>/g, (tag, name) => tag.replace(/\s(href|src|srcset|action|poster|data-bild|data-ziel|data-bogen|data-src|data-gross|data-seite|data-daten|data-rangliste|data-aufgabe)="([^"]*)"/g, (x, at, v) => {
+        if (at === 'srcset') return ` srcset="${v.split(', ').map((t) => { const [u, w] = t.trim().split(' '); return `${bild(u)} ${w ?? ''}`; }).join(', ')}"`; if (at === 'action') return ` action="${sauber(v)}"`; if (at === 'data-seite') return ` data-seite="seite.html#${datei(v).slice(0, -5)}"`; if (['data-bild', 'data-ziel', 'data-bogen', 'data-src', 'data-gross'].includes(at)) return v ? ` ${at}="${bild(v)}"` : x; if (at.startsWith('data-')) return ` ${at}="wand.json"`;
         const z = ziel(v, a, name === 'a' && at === 'href' ? 'href-a' : at); return z === null ? x : ` ${at}="${z}"`; }));
     if (daten) { const j = JSON.parse(daten[1]); j.url = '/editor-vorschau'; j.medien = '/medien.json'; j.token = 'vorschau'; j.upload = '/kein-upload'; h = h.replace(/(<script[^>]*id="editor-daten"[^>]*>).*?(<\/script>)/s, (_, x, y) => x + inJson(js(j)) + y); }
+    h = h.replace(/(<script type="application\/json"[^>]*>)(.*?)(<\/script>)/gs, (_, x, j, y) => { if (n === 's-demo-hochzeit-leinwandmosaik.html' && j.includes('"teile"')) { const m = JSON.parse(j); m.fertig = false; m.teile = m.teile.slice(0, 40); j = js(m).replaceAll('&', '\\u0026'); } return x + inJson(j) + y; });
     if (n === 'anmelden.html') h = h.replace(/(<input[^>]*name="email")/, '$1 value="lena@example.test"').replace(/(<input[^>]*name="password")/, '$1 value="klickvorschau"');
     if (n.startsWith('kauf-3')) { for (const [k, v] of [['strasse', 'Testweg 1'], ['plz', '12345'], ['ort', 'Teststadt']]) h = h.replace(new RegExp(`<input([^>]*name="[^"]*${k}[^"]*"[^>]*)>`), (x, y) => `<input${y.replace(/\svalue="[^"]*"/, '')} value="${v}">`); }
     h = h.replace(/https?:\/\/localhost:\d+/g, 'https://momentseiten.de').replace(/localhost:\d+/g, 'momentseiten.de');
-    const V = { seite: n, baukasten: { eventvault: `editor-${HOCH}.html`, evermemory: `editor-${GED}.html` }, flow: flow[n] ?? null, medien: medien[n] ? JSON.parse(inJson(js(medien[n]))) : undefined, wand: n.includes('wand') ? JSON.parse(inJson(js(wand))) : undefined };
+    const V = { seite: n, baukasten: { eventvault: `editor-${HOCH}.html`, evermemory: `editor-${GED}.html` }, flow: flow[n] ?? null, medien: medien[n] ? JSON.parse(inJson(js(medien[n]))) : undefined, mosaik: n.includes('leinwandmosaik') ? JSON.parse(inJson(js(mosaik))) : undefined, wand: n.endsWith('hochzeit-wand.html') ? JSON.parse(inJson(js(wand))) : undefined };
     h = h.replace(/<head>/, `<head>\n<script>window.VORSCHAU=${js(V)}</script><script src="vorschau.js"></script>`);
     const g = /^(editor|kauf|kasse|projekt|konto|familie|partnerportal|gestalten|admin|anfrage)/.test(n) ? 'konto' : /^(s-|spiel|rueck)/.test(n) ? 'demo' : 'web'; (pakete2[g] ??= []).push([n.slice(0, -5), h.replace(/<iframe([^>]*)src="([\w-]+)\.html"/g, '<iframe$1src="seite.html#$2"')]);
 }

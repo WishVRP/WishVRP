@@ -31,11 +31,11 @@ Stand 28. Dezember 2026. Alles läuft lokal. Es gab keine Veröffentlichung, kei
 
 | Prüfung | Ergebnis |
 |---|---|
-| Regel- und Integrationstests | 78 von 78 bestanden, 844 Prüfungen |
+| Regel- und Integrationstests | 95 von 95 bestanden, 1131 Prüfungen |
 | Typprüfung PHP (Larastan Stufe 5), Lint (Pint) | ohne Fehler |
-| Browserläufe Hochzeit, Gedenkseite und Planer | bestanden |
+| Browserläufe Hochzeit, Gedenkseite, Planer, Beispiele und die vier großen Auftritte | bestanden |
 | Zugänglichkeit: 35 Seiten in 5 Breiten mit axe, Überlauf, Tastaturfokus | keine Beanstandungen |
-| Crawl: 147 Adressen, 73 in Sitemaps | keine Beanstandungen, größte Textüberschneidung 36 % |
+| Crawl: 172 Adressen, 79 in Sitemaps | keine Beanstandungen, größte Textüberschneidung 41 % |
 | Ladezeit im Labor, gedrosseltes Handyprofil, 10 Seiten | LCP 0,7 bis 1,4 s, CLS höchstens 0,001, Klickreaktion höchstens 72 ms |
 | Sicherung zurückspielen | Zahlen und alle Prüfsummen gleich, gelöschtes Projekt blieb gelöscht |
 | Fehlerhafte Version ausrollen | automatisch zurückgegangen |
@@ -105,3 +105,19 @@ Grenzen: Die Rechenleistung ist der Engpass, nicht die Datenbank. Mehr als 100 g
 - Unterseiten und Ratgeber zeigen passende Bildschirmfotos, Zuordnung in `config/einblicke.php`, Erzeugung mit `werkzeug/einblicke.mjs`.
 - Mitmach-Bereich der Gäste neu gestaltet: Symbolleiste, Karten, Rangliste mit Plätzen. Fehler behoben: Lange Musikwünsche liefen aus dem Bild.
 - Tests: `tests/Feature/BeispieleTest.php`, `tests/e2e/beispiele.mjs`.
+
+## Die vier großen Auftritte
+
+| Funktion | Gast oder Besucher | Verwaltung | Eigene Seite |
+|---|---|---|---|
+| Das lebende Mosaik | `/s/…/mosaik`, Leinwand mit `?beamer=1` | „Am Abend“: Zielbild, Größe, Uhrzeit für den letzten Stein, Poster (rund 6000 Bildpunkte) | `/eventvault/mosaik/` |
+| Das Lichtermeer | `/s/…/licht` | „Am Abend“ und DJ-Ansicht: vier Lichtspiele, Farben, eigener Code | `/eventvault/lichtermeer/` |
+| Der Abend aus allen Augen | `/s/…/zeitreise` | entsteht von allein | `/eventvault/zeitreise/` |
+| Dinge, die erzählen | `/s/…/dinge`, `/s/…/ding/…` | „Dinge, die erzählen“: Bild, Aufnahme, Abschrift, Etiketten | `/evermemory/dinge-die-erzaehlen/` |
+
+- Mosaik, Lichtermeer und Zeitreise gehören zu EventVault Deluxe und höher, die Dinge zu EverMemory Plus und höher. Preisfassung `2026-12-test-2`. Eine neue Fassung wird erst gültig, wenn sie in der Verwaltung aktiviert ist.
+- Mosaik und Zeitreise zeigen nur freigegebene Bilder mit Einwilligung. Verglichen werden Durchschnittsfarben, keine Gesichter.
+- Das Licht leuchtet über den Bildschirm. Die Taschenlampe können Internetseiten nicht verlässlich steuern. Handys fragen alle drei Sekunden nach dem Start, danach rechnet jedes Handy selbst.
+- Tests: `tests/Feature/GlanzstueckeTest.php`, `tests/e2e/glanzstuecke.mjs`.
+- [ ] Lichtermeer mit 50 und mehr echten Handys in einem Saal proben. Bisher im Browser mit drei Geräten geprüft
+- [ ] Aufnahme mit dem Mikrofon auf echten Geräten prüfen
