@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit ist `assets/credits.json`, öffentlich sichtbar unter `/bildnachweise/`. Stand 28.12.2026.
 
-Alle Marketing- und Demobilder sind eigene Kompositionen, erzeugt mit `werkzeug/motive.mjs`. Es sind **keine Stockfotos** und keine echten Personen enthalten. Freie Bilddatenbanken waren aus dieser Umgebung nicht nutzbar.
+`paar` und `kerze` stammen aus dem Startseiten-Entwurf des Auftraggebers: Schrift entfernt, hochgerechnet, `kerze` links mit Unschärfe verlängert. Herkunft und Nutzungsrecht sind vor dem Livegang zu bestätigen. Alle übrigen Bilder sind eigene Kompositionen aus `werkzeug/motive.mjs`, **keine Stockfotos**. Freie Bilddatenbanken waren aus dieser Umgebung nicht nutzbar.
 
 | Motiv | Titel | Art | Urheber | Lizenz | Geprüft | Personen |
 |---|---|---|---|---|---|---|
@@ -15,6 +15,8 @@ Alle Marketing- und Demobilder sind eigene Kompositionen, erzeugt mit `werkzeug/
 | `fenster` | Fensterplatz | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
 | `blueten` | Zweige und Blüten | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
 | `album` | Fotoalbum | illustration | Momentseiten, erzeugt mit werkzeug/motive.mjs | eigene Arbeit, uneingeschränkt nutzbar | 2026-12-28 | keine erkennbaren |
+| `paar` | Brautpaar im Garten | foto | vom Auftraggeber geliefert | **zu bestätigen** | offen | **ja** |
+| `kerze` | Kerze und Rosen am Grabstein | foto | vom Auftraggeber geliefert | **zu bestätigen** | offen | keine erkennbaren |
 | `logo` | Momentseiten-Logo | logo | vom Auftraggeber geliefert | Nutzung durch Auftraggeber | 2026-12-28 | keine erkennbaren |
 
 ## Schriften

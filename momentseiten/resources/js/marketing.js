@@ -3,6 +3,9 @@ const kopf = document.querySelector('.kopf'), knopf = document.querySelector('.m
 const schalten = (auf) => { kopf.classList.toggle('offen', auf); knopf.setAttribute('aria-expanded', auf); knopf.textContent = auf ? 'Schließen' : 'Menü'; };
 knopf?.addEventListener('click', () => schalten(!kopf.classList.contains('offen')));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && kopf?.classList.contains('offen')) { schalten(false); knopf.focus(); } });
+// Menü der Startseite: Esc oder Klick daneben schließt es
+const wahl = document.querySelector('.wahlmenue');
+if (wahl) { document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && wahl.open) { wahl.open = false; wahl.querySelector('summary').focus(); } }); document.addEventListener('click', (e) => { if (wahl.open && !wahl.contains(e.target)) { wahl.open = false; e.preventDefault(); } }); }
 // Zählt nur, dass eine Demo geöffnet wurde – ohne Kennung.
 document.querySelectorAll('a[data-demo]').forEach((a) => a.addEventListener('click', () => {
     const d = new FormData(); d.set('name', 'demo'); d.set('bereich', a.dataset.demo);

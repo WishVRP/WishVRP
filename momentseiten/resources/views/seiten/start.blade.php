@@ -2,22 +2,31 @@
 <html lang="de">
 <head>
 <x-kopfdaten :seo="$seo" />
-<link rel="preload" as="image" type="image/webp" imagesrcset="/motive/fest-800.webp 800w, /motive/fest-1600.webp 1600w" imagesizes="(max-width: 899px) 100vw, 75vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/motive/paar-800.webp 800w, /motive/paar-1600.webp 1600w, /motive/paar-2300.webp 2300w" imagesizes="(max-width: 899px) 100vw, 75vw" fetchpriority="high">
 @vite(['resources/css/marketing.css', 'resources/js/marketing.js'])
 </head>
 <body class="allgemein nurwahl">
 <x-testband />
+<header class="wahlkopf">
+    <details class="wahlmenue"><summary><x-symbol name="bars-3" /><span>Menü</span></summary>
+        <nav aria-label="Hauptnavigation">
+            <ul>@foreach (['/eventvault/' => ['EventVault', 'Hochzeiten & Feiern'], '/evermemory/' => ['EverMemory', 'Gedenkseiten']] as $u => [$n, $x])<li><a href="{{ $u }}"><b>{{ $n }}</b><small>{{ $x }}</small></a></li>@endforeach</ul>
+            <ul class="mehr">@foreach (['/eventvault/preise/' => 'Preise für Feiern', '/evermemory/preise/' => 'Preise für Gedenkseiten', '/tools/' => 'Kostenlose Werkzeuge', '/partner/' => 'Für Partner', '/kontakt/' => 'Kontakt', '/impressum/' => 'Impressum', '/datenschutz/' => 'Datenschutz', '/barrierefreiheit/' => 'Barrierefreiheit', '/bildnachweise/' => 'Bildnachweise'] as $u => $n)<li><a href="{{ $u }}">{{ $n }}</a></li>@endforeach</ul>
+        </nav>
+    </details>
+    <x-logo />
+    <a class="wahlkonto" href="{{ auth()->check() ? '/konto' : '/anmelden' }}" rel="nofollow"><x-symbol name="user" /><span>{{ auth()->check() ? 'Konto' : 'Anmelden' }}</span></a>
+</header>
 <main class="split">
     <h1 class="nur-sr">Momentseiten: Hochzeitswebsites und digitale Gedenkseiten</h1>
-    <div class="dach"><x-logo /></div>
-    @foreach (['eventvault' => ['links', 'fest', 'Eine eigene Internetseite für Hochzeit, Geburtstag oder Firmenfest. Gäste sagen dort zu, laden ihre Fotos hoch und spielen mit.', 'Feier planen'], 'evermemory' => ['rechts', 'fenster', 'Eine Gedenkseite für einen Menschen oder ein Tier. Bilder, Geschichten und Stimmen an einem Ort, erreichbar über einen QR-Code.', 'Erinnerung bewahren']] as $k => [$seite, $bild, $text, $los])
+    @foreach (['eventvault' => ['links', 'paar', 'Hochzeiten & Feiern', 'Euer Tag aus hundert Blickwinkeln.', 'Eure eigene Internetseite: Gäste sagen zu, laden Fotos hoch und spielen mit.', 'Feier gestalten'], 'evermemory' => ['rechts', 'kerze', 'Gedenkseiten', 'Ein Ort für bleibende Erinnerungen.', 'Bilder, Geschichten und Stimmen an einem Ort, auf Wunsch per QR-Code am Grab.', 'Gedenkseite gestalten']] as $k => [$seite, $bild, $art, $satz, $text, $los])
     @php($b = config("marke.bereiche.$k"))
     <a class="haelfte {{ $seite }}" href="{{ $b['pfad'] }}">
-        <x-motiv :name="$bild" sizes="(max-width: 899px) 100vw, 75vw" eager />
-        <span class="inhalt"><span class="marke">{{ $b['name'] }}</span><strong>{{ $b['untertitel'] }}</strong><span class="kurztext"><span><span class="satz">{{ $text }}</span><span class="los">{{ $los }}<x-symbol name="arrow-right" /></span></span></span></span>
+        <x-motiv :name="$bild" sizes="(max-width: 899px) 100vw, 75vw" eager gross />
+        <span class="inhalt"><span class="art">{{ $art }}</span><strong>{{ $b['name'] }}</strong><span class="leitsatz">{{ $satz }}</span><span class="kurztext"><span>{{ $text }}</span></span><span class="los">{{ $los }}<x-symbol name="arrow-right" /></span></span>
     </a>
     @endforeach
     <div class="falz" aria-hidden="true"></div>
-    <nav class="kleinlinks" aria-label="Rechtliches"><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="/barrierefreiheit/">Barrierefreiheit</a><a href="/kontakt/">Kontakt</a></nav>
+    <nav class="kleinlinks" aria-label="Rechtliches"><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
 </main>
 </body></html>

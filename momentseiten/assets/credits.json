@@ -149,6 +149,36 @@
             "erkennbare_personen": false,
             "alt": "Momentseiten – Für Momente, die bleiben.",
             "attribution": "nicht erforderlich"
+        },
+        {
+            "motiv": "paar",
+            "art": "foto",
+            "titel": "Lachendes Brautpaar im Garten bei Sonnenuntergang",
+            "original_url": null,
+            "quelle": "Entwurf des Auftraggebers",
+            "urheber": "vom Auftraggeber geliefert",
+            "lizenz": "Nutzung durch Auftraggeber, Herkunft vor Veröffentlichung zu bestätigen",
+            "lizenz_url": null,
+            "geprueft_am": null,
+            "nutzung": "Startseite und Bereichsseiten",
+            "erkennbare_personen": true,
+            "alt": "Lachendes Brautpaar im Garten bei Sonnenuntergang",
+            "attribution": "offen"
+        },
+        {
+            "motiv": "kerze",
+            "art": "foto",
+            "titel": "Kerze und weiße Rosen vor einem Grabstein in der Dämmerung",
+            "original_url": null,
+            "quelle": "Entwurf des Auftraggebers",
+            "urheber": "vom Auftraggeber geliefert",
+            "lizenz": "Nutzung durch Auftraggeber, Herkunft vor Veröffentlichung zu bestätigen",
+            "lizenz_url": null,
+            "geprueft_am": null,
+            "nutzung": "Startseite und Bereichsseiten",
+            "erkennbare_personen": false,
+            "alt": "Kerze und weiße Rosen vor einem Grabstein in der Dämmerung",
+            "attribution": "offen"
         }
     ],
     "schriften": [

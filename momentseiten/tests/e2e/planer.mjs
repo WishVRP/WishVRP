@@ -49,6 +49,8 @@ try {
         await p.goto('/'); await p.waitForTimeout(700); await p.mouse.move(200, 400); await p.waitForTimeout(1100);
         pruefe('Startseite: linke Hälfte wächst', await p.locator('.falz').evaluate((e) => Math.round(e.getBoundingClientRect().left / innerWidth * 100)) === 73);
         pruefe('Startseite scrollt nicht', await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
+        pruefe('Knopf wird beim Überfahren golden', await p.locator('.links .los').evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgb(248, 204, 105)');
+        await p.locator('.wahlmenue summary').click(); pruefe('Menü der Startseite öffnet', await p.locator('.wahlmenue nav').getByRole('link', { name: 'Kontakt' }).isVisible()); await p.keyboard.press('Escape'); pruefe('Esc schließt das Menü', !await p.locator('.wahlmenue nav').isVisible());
         await p.mouse.click(300, 300); await p.waitForURL('**/eventvault/'); pruefe('Klick auf die Hälfte führt zum Bereich', true);
     }
 } catch (e) { pruefe('Abbruch: ' + e.message.slice(0, 400), false); }

@@ -85,7 +85,7 @@ Grenzen: Die Rechenleistung ist der Engpass, nicht die Datenbank. Mehr als 100 g
 
 - Eigene Domain und Plakette sind sichtbar als nicht kaufbar markiert, bis Technik und Lieferant geprüft sind.
 - Speicherausbau als Zusatzkauf und Partnerbranding gibt es nicht.
-- Keine echten Fotos: Bilddatenbanken waren nicht nutzbar. Alle Motive sind eigene Illustrationen, austauschbar mit `bilder:import`.
+- Startseite und Bereichsseiten nutzen zwei Fotos aus dem Entwurf des Auftraggebers (`paar`, `kerze`). Nutzungsrecht vor dem Livegang bestätigen, siehe BILDREGISTER.md. Alle übrigen Motive sind eigene Illustrationen, austauschbar mit `bilder:import`.
 - Keine Suchvolumina und keine KI-Stichproben. Die 30 Testfragen stehen mit leeren Ergebnissen bereit.
 
 ## Als Nächstes
