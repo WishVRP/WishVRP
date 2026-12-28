@@ -14,5 +14,6 @@ class DatabaseSeeder extends Seeder
             $this->call(TestzugaengeSeeder::class);
         }
         $this->call(DemoSeeder::class);
+        $this->command?->call('inhalte:sync');
     }
 }

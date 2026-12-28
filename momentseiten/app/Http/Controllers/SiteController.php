@@ -45,11 +45,11 @@ class SiteController extends Controller
         $ev = $brand === 'eventvault';
         $meta = [
             'funktionen' => ["Funktionen von $n im Überblick", $ev ? 'Vor, während und nach der Feier: Einladung, Rückmeldungen, Tischplan, Fotoaufgaben, Fotowand, Gästebuch und Album. Mit Angabe, welches Paket was enthält.' : 'Lebensgeschichte, Zeitleiste, Galerie, Tonaufnahmen, Kondolenzbuch und Kerzen. Mit Angabe, welches Paket welche Funktion und Laufzeit enthält.'],
-            'designs' => ["Designs für ".($ev ? 'Hochzeit und Feier' : 'Gedenkseiten').": 6 Vorlagen von $n", 'Sechs eigenständige Vorlagen mit unterschiedlicher Bildkomposition, Typografie und Aufteilung. Nach Stil filtern, im Editor ausprobieren und frei anpassen.'],
-            'ablauf' => ["So läuft es mit $n ab", 'Vom ersten Entwurf ohne Konto bis zum gedruckten QR-Code: alle Schritte, was sie kosten und wann etwas verbindlich wird. Auch für den Gestaltungsservice.'],
-            'preise' => ["Preise und Laufzeiten von $n", 'Einmalpreise mit festen Grenzen für Gäste, Speicher und Laufzeit. Vergleich der Pakete, Zusatzleistungen und was nach dem Ende der Laufzeit passiert.'],
-            'hilfe' => ["Hilfecenter $n", 'Antworten zu Veröffentlichung, QR-Codes, Datenschutz, Uploads, Verlängerung und Export. Kurz erklärt, mit den Wegen im eigenen Konto.'],
-            'gestaltungsservice' => [($ev ? 'Hochzeitswebsite' : 'Gedenkseite')." gestalten lassen – Service von $n", 'Sie liefern Fotos und Stichworte, wir gestalten die Seite. Geschützte Vorschau, eine Korrekturrunde und Lieferfrist stehen vor der Buchung fest.'],
+            'designs' => ["Designs für ".($ev ? 'Hochzeit und Feier' : 'Gedenkseiten').": 6 Vorlagen von $n", $ev ? 'Sechs eigenständige Hochzeitsvorlagen von Editorial bis Disco, jede mit eigener Aufteilung und Schrift. Nach Stil filtern und kostenlos ausprobieren.' : 'Sechs ruhige Vorlagen für Gedenkseiten, für Menschen und für Haustiere. Mit eigener Aufteilung und gut lesbarer Schrift, jederzeit wechselbar.'],
+            'ablauf' => ["So läuft es mit $n ab", $ev ? 'Vom ersten Entwurf ohne Konto bis zu Tischkarten und Album: alle Schritte, was sie kosten und wann etwas verbindlich wird. Auch mit Gestaltungsservice.' : 'Von den ersten Zeilen ohne Konto bis zum Code auf der Trauerkarte: jeder Schritt in Ihrem Tempo, mit Kosten und dem Zeitpunkt der Freigabe.'],
+            'preise' => ["Preise und Laufzeiten von $n", $ev ? 'Einmalpreise für Basic, Premium und Deluxe mit festen Grenzen für Gäste und Speicher. Dazu Partyspiel, Extras zum Nachbuchen und Gestaltungsservice.' : 'Einmalpreise für ein, fünf oder zehn Jahre Laufzeit. Vergleich der Pakete, Kosten der Verlängerung und was nach dem Ende mit den Inhalten geschieht.'],
+            'hilfe' => ["Hilfecenter $n", $ev ? 'Antworten für Paare und Gastgebende: gemeinsam bearbeiten, Uploads bei schwachem WLAN, QR-Codes drucken, Bilder freigeben und nach der Feier sichern.' : 'Antworten für Angehörige: Sichtbarkeit der Seite, Einträge prüfen, Verwaltung übergeben, QR-Code nach Ablauf und alle Erinnerungen herunterladen.'],
+            'gestaltungsservice' => [($ev ? 'Hochzeitswebsite' : 'Gedenkseite')." gestalten lassen – Service von $n", $ev ? 'Ihr schickt Fotos und Stichworte, wir gestalten Hochzeitswebsite und Fotospiel. Geschützte Vorschau, Korrekturrunde und Lieferfrist stehen vorher fest.' : 'Sie geben uns Bilder und Erinnerungen, wir gestalten die Gedenkseite. Geschützte Vorschau, eine Korrekturrunde und feste Lieferfrist, ohne Zeitdruck.'],
         ][$page];
 
         return view("seiten.$page", ['brand' => $brand, 'seo' => new Seo($meta[0], $meta[1], "/$brand/$page/", $brand), 'pakete' => Pricing::products($brand, ['paket', 'service', 'anfrage']), 'ev' => $ev, 'stil' => $r->query('stil')]);
@@ -120,6 +120,6 @@ class SiteController extends Controller
         $this->open($r);
 
         return view('seiten.artikel', ['a' => $a, 'brand' => $a->brand, 'seo' => new Seo($a->title, $a->description, $a->path, $a->brand, true, $a),
-            'kinder' => Article::where('status', 'published')->where('path', 'like', $path.'%')->where('path', '!=', $path)->orderBy('path')->get()]);
+            'kinder' => Article::where('status', 'published')->where('path', 'like', $path.'%')->where('path', '!=', $path)->orderBy('path')->get()->filter(fn ($k) => substr_count(substr($k->path, strlen($path)), '/') === 1)->values()]);
     }
 }

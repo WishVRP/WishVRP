@@ -23,7 +23,7 @@
 <nav class="krumen" aria-label="Pfad"><ol>@foreach ($seo->crumbs() as $i => $c)<li>@if ($loop->last)<span aria-current="page">{{ $c[0] }}</span>@else<a href="{{ $c[1] }}">{{ $c[0] }}</a>@endif</li>@endforeach</ol></nav>
 @endif
 <main id="inhalt" tabindex="-1">{{ $slot }}</main>
-@if ($b && ($festaktion ?? true))<div class="festaktion"><a class="knopf" href="/gestalten/{{ $brand }}" rel="nofollow">{{ $b['aktion'] }}</a></div>@endif
+@if ($b && ($festaktion ?? true))<aside class="festaktion" aria-label="Schnellstart"><a class="knopf" href="/gestalten/{{ $brand }}" rel="nofollow">{{ $b['aktion'] }}</a></aside>@endif
 <footer class="fuss">
     <div class="spalten">
         <div><x-logo art="dunkel" loading="lazy" /><p>{{ config('marke.claim') }}</p>@if ($b)<p>{{ $b['absender'] }}</p>@endif</div>

@@ -12,7 +12,7 @@ if (w === 'aufgaben') {
 if (w === 'bingo') {
     const form = $('form'), ziel = $('#karten');
     const neu = () => { const f = [...new Set(form.felder.value.split('\n').map((x) => x.trim()).filter(Boolean))], h = $('#hinweis'); if (f.length < 24) { h.textContent = `Es fehlen noch ${24 - f.length} Felder. Eine Karte braucht 24 verschiedene.`; ziel.replaceChildren(); return; } h.textContent = `${f.length} Felder, ${form.menge.value} unterschiedlich gemischte Karten.`;
-        ziel.replaceChildren(...Array.from({ length: Math.min(60, +form.menge.value || 1) }, () => { const k = el('section', 'bingokarte'), g = el('div', 'bingogitter'), z = misch(f).slice(0, 24); z.splice(12, 0, form.mitte.value || 'Frei'); k.append(el('h3', '', form.titel.value || 'Bingo')); z.forEach((x) => { const d = el('div', '', x); d.lang = 'de'; g.append(d); }); k.append(g); return k; })); };
+        ziel.replaceChildren(...Array.from({ length: Math.min(60, +form.menge.value || 1) }, () => { const k = el('section', 'bingokarte'), g = el('div', 'bingogitter'), z = misch(f).slice(0, 24); z.splice(12, 0, form.mitte.value || 'Frei'); k.append(el('h2', '', form.titel.value || 'Bingo')); z.forEach((x) => { const d = el('div', '', x); d.lang = 'de'; g.append(d); }); k.append(g); return k; })); };
     form.addEventListener('submit', (e) => { e.preventDefault(); neu(); }); form.addEventListener('input', neu); neu();
 }
 if (w === 'qr') {

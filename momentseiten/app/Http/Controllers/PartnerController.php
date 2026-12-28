@@ -53,6 +53,18 @@ class PartnerController extends Controller
         return view('konto.partner', ['partner' => $p, 'bestellungen' => $orders, 'offen' => $p->commissions()->whereNull('payout_id')->sum('amount'), 'auszahlungen' => $p->payouts()->latest()->get()]);
     }
 
+    /** Informationsblatt zum Weitergeben, mit eigenem QR-Code und aktuellen Preisen. */
+    public function infoblatt(Request $r)
+    {
+        $p = $this->mine($r);
+        $em = in_array($p->trade, ['bestatter', 'tierbestatter', 'steinmetz'], true);
+        $url = url('/p/'.$p->code);
+        $pdf = Qr::pdf('druck.infoblatt', ['em' => $em, 'url' => $url, 'bild' => Qr::dataUri($url), 'partner' => $p, 'pakete' => \App\Support\Pricing::products($em ? 'evermemory' : 'eventvault', ['paket', 'service'])]);
+        abort_unless(Qr::decode($pdf, 'pdf') === [$url] || Qr::decode($pdf, 'pdf') === null, 500);
+
+        return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="informationsblatt.pdf"']);
+    }
+
     public function qr(Request $r, string $format)
     {
         $url = url('/p/'.$this->mine($r)->code);

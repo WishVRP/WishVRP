@@ -153,6 +153,7 @@ Route::middleware('auth')->group(function () {
         });
     });
     Route::get('/partnerportal', [C\PartnerController::class, 'portal']);
+    Route::get('/partnerportal/infoblatt.pdf', [C\PartnerController::class, 'infoblatt']);
     Route::get('/partnerportal/qr.{format}', [C\PartnerController::class, 'qr'])->whereIn('format', ['png', 'svg']);
 });
 

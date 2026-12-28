@@ -28,7 +28,7 @@ class InhalteSync extends Command
             [$body, $faq] = self::faq($m[2]);
             $path = $h['pfad'];
             $row = ['brand' => ($h['bereich'] ?? '') ?: null, 'title' => $h['title'], 'h1' => $h['h1'], 'description' => $h['description'], 'answer' => $h['antwort'], 'body' => $body, 'faq' => $faq,
-                'meta' => array_filter(['cta' => $h['cta'] ?? null, 'ziel' => $h['ziel'] ?? null, 'hub' => ! empty($h['hub']), 'links' => array_values(array_filter(array_map('trim', explode(',', $h['links'] ?? '')))), 'werkzeug' => $h['werkzeug'] ?? null, 'thema' => $h['thema'] ?? null]),
+                'meta' => array_filter(['cta' => $h['cta'] ?? null, 'ziel' => $h['ziel'] ?? null, 'hub' => ! empty($h['hub']), 'links' => array_values(array_filter(array_map('trim', explode(',', $h['links'] ?? '')))), 'werkzeug' => $h['werkzeug'] ?? null, 'thema' => $h['thema'] ?? null, 'quellen' => array_values(array_filter(array_map('trim', explode(';;', $h['quellen'] ?? ''))))]),
                 'status' => $h['status'] ?? 'published', 'author' => $h['autor'] ?? 'Redaktion Momentseiten', 'reviewed_on' => $h['geprueft'] ?? null, 'content_changed_on' => $h['geaendert'] ?? null];
             $hash = hash('sha256', $f->getContents());
             $a = Article::firstOrNew(['path' => $path]);
