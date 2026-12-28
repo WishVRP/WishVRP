@@ -27,7 +27,7 @@ export function AltTool() {
         <div className="feld"><label htmlFor="a-t">3. Ihr Alt-Text</label><textarea id="a-t" className="eingabe" value={t} onChange={(e) => setT(e.target.value)} /></div>
         <div className="reihe"><Small onClick={() => { setT(""); setK("info"); setNear(false); }}>Leeren</Small><Small onClick={() => { setK("info"); setNear(false); setT("Andrea Muster hält ein frisch geschmiedetes Kochmesser mit Walnussgriff ins Licht"); }}>Gutes Beispiel laden</Small></div>
       </form>
-      <div className="aus" aria-live="polite"><h2 style={{ fontSize: "1.6rem" }}>Empfehlung</h2><p>{rec[k]}</p>{h.length ? <ul className="liste">{h.map((x) => <li key={x}>{x}</li>)}</ul> : <p><strong>Keine Auffälligkeiten.</strong> Ob der Text zum Bild passt, sehen nur Sie.</p>}<pre>{code}</pre><div className="reihe"><CopyButton text={code} label="Attribut kopieren" /></div></div>
+      <div className="aus" aria-live="polite"><h2 style={{ fontSize: "1.6rem" }}>Empfehlung</h2><p>{rec[k]}</p>{h.length ? <ul className="liste">{h.map((x) => <li key={x}>{x}</li>)}</ul> : <p><strong>Keine Auffälligkeiten.</strong> Ob der Text zum Bild passt, sehen nur Sie.</p>}<pre tabIndex={0}>{code}</pre><div className="reihe"><CopyButton text={code} label="Attribut kopieren" /></div></div>
     </div>
   );
 }

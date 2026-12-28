@@ -14,6 +14,7 @@ const components = {
   h2: ({ children }: ComponentProps<"h2">) => <h2 id={headingId(text(children))}>{children}</h2>,
   a: ({ href = "", children }: ComponentProps<"a">) => (href.startsWith("/") ? <Link href={href}>{children}</Link> : <a href={href} rel="noopener">{children}</a>),
   table: (p: ComponentProps<"table">) => <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table {...p} /></div>,
+  pre: (p: ComponentProps<"pre">) => <pre tabIndex={0} {...p} />,
   Preis: ({ angebot }: { angebot: OfferKey }) => <>{euro(offers[angebot].regularCents)}</>,
   Schritt: ({ titel, children }: { titel: string; children: ReactNode }) => <div className="schritt-box"><p>{titel}</p>{children}</div>,
 };
@@ -32,7 +33,7 @@ export async function Article({ d }: { d: Doc }) {
         </div>
         <Next d={d} />
         {d.quellen.length > 0 && <section className="quellen stapel" style={{ marginTop: "3rem" }}><h2 style={{ fontSize: "1.3rem" }}>Quellen</h2><ul>{d.quellen.map((s) => <li key={s.url}><a href={s.url} rel="noopener">{s.titel}</a>, abgerufen am {deDate(s.abruf)}</li>)}</ul></section>}
-        <p className="autor" style={{ marginTop: "2.5rem" }}>Redaktion FMGR · Stand {deDate(d.stand)} · Nächste Prüfung bis {deDate(d.pruefen_bis)}. Fehler entdeckt? <Link href="/kontakt/">Schreiben Sie uns</Link></p>
+        <p className="autor" style={{ marginTop: "2.5rem" }}><Link href="/ueber-fmgr/">Redaktion FMGR</Link> · Stand {deDate(d.stand)} · Nächste Prüfung bis {deDate(d.pruefen_bis)}. Fehler entdeckt? <Link href="/kontakt/">Schreiben Sie uns</Link></p>
       </div>
     </div>
   );

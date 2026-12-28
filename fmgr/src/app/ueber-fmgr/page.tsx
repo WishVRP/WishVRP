@@ -17,7 +17,7 @@ export default function Page() {
       </div></section>
       <section className="sek papier" aria-labelledby="haltung"><div className="w">
         <div className="kopf"><h2 id="haltung">Was wir zusagen und was nicht</h2></div>
-        <div className="tab-rahmen"><table className="tab breit3"><thead><tr><th scope="col">Wir sagen zu</th><th scope="col">Wir sagen nicht zu</th></tr></thead><tbody>
+        <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab breit3"><thead><tr><th scope="col">Wir sagen zu</th><th scope="col">Wir sagen nicht zu</th></tr></thead><tbody>
           <tr><td>Den Umfang, wie er im Angebot steht</td><td>Eine bestimmte Position bei Google</td></tr><tr><td>Den vereinbarten Preis</td><td>Eine bestimmte Zahl an Klicks oder Anfragen</td></tr><tr><td>Ein Protokoll jeder Änderung</td><td>Eine Erwähnung in ChatGPT oder anderen KI-Diensten</td></tr><tr><td>Einen Bericht mit Unsicherheiten</td><td>Dass sich die Investition in einer bestimmten Zeit rechnet</td></tr>
         </tbody></table></div>
       </div></section>

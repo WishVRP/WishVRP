@@ -9,7 +9,7 @@ export function LoginForm() {
     if (step === "pw") {
       const r = await authClient.signIn.email({ email: String(f.get("email")), password: String(f.get("password")) });
       setBusy(false);
-      if (r.error) return setErr(r.error.status === 429 ? "Zu viele Versuche. Bitte warten Sie fünf Minuten." : "E-Mail-Adresse oder Passwort stimmen nicht.");
+      if (r.error) return setErr(r.error.status === 429 ? "Zu viele Versuche. Bitte warten Sie fünf Minuten." : r.error.status === 401 ? "E-Mail-Adresse oder Passwort stimmen nicht." : "Die Anmeldung ist gerade gestört. Bitte versuchen Sie es in einigen Minuten erneut.");
       if ((r.data as { twoFactorRedirect?: boolean }).twoFactorRedirect) return setStep("totp");
     } else {
       const code = String(f.get("code")).trim();

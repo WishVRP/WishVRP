@@ -83,7 +83,7 @@ function Speed({ s }: { s: NonNullable<Report["speed"]> }) {
     <div style={{ marginTop: "3.5rem" }} className="stapel">
       <h3>Geschwindigkeit laut Google PageSpeed Insights</h3>
       <p className="leise">Labordaten stammen aus einem simulierten Aufruf. Felddaten stammen von echten Chrome-Nutzern, falls genügend vorliegen.</p>
-      <div className="tab-rahmen"><table className="tab">
+      <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab">
         <thead><tr><th scope="col">Messwert</th><th scope="col">Labor</th><th scope="col">Feld</th></tr></thead>
         <tbody>
           <tr><th scope="row">Größter Inhalt sichtbar (LCP)</th><td>{sec(s.lab?.lcpMs)}</td><td>{sec(s.field?.lcpMs)}</td></tr>

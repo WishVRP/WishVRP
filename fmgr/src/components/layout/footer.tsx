@@ -10,7 +10,7 @@ export function Footer() {
       <div className="w">
         <div className="fuss-gitter">
           <div>
-            <Link href="/" className="logo" aria-label="FMGR – zur Startseite"><Logo claim /></Link>
+            <Link href="/" className="logo" aria-label="Webdesign · SEO · GEO – FMGR, zur Startseite"><Logo claim /></Link>
             <p className="leise">{site.trustLine}</p>
             {o.email && <p><a href={`mailto:${o.email}`}>{o.email}</a></p>}
             {o.phone && <p><a href={`tel:${o.phone.replace(/[^+\d]/g, "")}`}>{o.phone}</a></p>}

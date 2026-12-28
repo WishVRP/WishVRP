@@ -12,6 +12,8 @@ export async function sendMail(m: { to: string; subject: string; text: string; r
       status = "gesendet";
     } catch (e) { status = "fehler"; error = ((e as { code?: string }).code ?? "Versandfehler").slice(0, 200); }
   }
-  await q("insert into mail_outbox(recipient,subject,body,status,error) values ($1,$2,$3,$4,$5)", [m.to, m.subject, m.text, status, error]);
+  // Zugestellte Einladungslinks nicht im Klartext aufbewahren: Wer die Datenbank liest, soll damit kein Konto anlegen können.
+  const body = status === "gesendet" ? m.text.replace(/\/einladung\/[\w-]+/g, "/einladung/[entfernt]") : m.text;
+  await q("insert into mail_outbox(recipient,subject,body,status,error) values ($1,$2,$3,$4,$5)", [m.to, m.subject, body, status, error]);
   return status;
 }

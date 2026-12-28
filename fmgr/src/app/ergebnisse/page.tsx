@@ -26,7 +26,7 @@ export default function Page() {
       </div></section>
       <section className="sek papier" aria-labelledby="k"><div className="w">
         <div className="kopf"><h2 id="k">Was eine Kennzahl sagt und was nicht</h2></div>
-        <div className="tab-rahmen"><table className="tab breit3"><thead><tr><th scope="col">Kennzahl</th><th scope="col">Sagt</th><th scope="col">Sagt nicht</th></tr></thead><tbody>{rows.map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
+        <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab breit3"><thead><tr><th scope="col">Kennzahl</th><th scope="col">Sagt</th><th scope="col">Sagt nicht</th></tr></thead><tbody>{rows.map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
         <p style={{ marginTop: "2rem" }}>Eigene Zahlen zur Hand? Der <Link href="/tools/ctr-rechner/">Klickraten-Rechner</Link> zerlegt den Unterschied zwischen zwei Zeiträumen. Wie Feiertage hineinspielen, steht unter <Link href="/wissen/saisonale-schwankungen/">Saisonale Schwankungen</Link>.</p>
       </div></section>
       <ClosingCheck />

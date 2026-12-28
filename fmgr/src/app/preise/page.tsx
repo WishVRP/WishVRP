@@ -21,7 +21,7 @@ export default function Page() {
       </div></section>
       <section className="sek hell" aria-labelledby="vergleich"><div className="w">
         <div className="kopf"><h2 id="vergleich">Im Vergleich</h2></div>
-        <div className="tab-rahmen"><table className="tab breit4"><thead><tr><th scope="col"><span className="vh">Merkmal</span></th><th scope="col">Bestehende Website</th><th scope="col">Neue Website</th><th scope="col">Betreuung</th></tr></thead><tbody>{rows.map(([h, ...c]) => <tr key={h}><th scope="row">{h}</th>{c.map((x, i) => <td key={i}>{x}</td>)}</tr>)}
+        <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab breit4"><thead><tr><th scope="col"><span className="vh">Merkmal</span></th><th scope="col">Bestehende Website</th><th scope="col">Neue Website</th><th scope="col">Betreuung</th></tr></thead><tbody>{rows.map(([h, ...c]) => <tr key={h}><th scope="row">{h}</th>{c.map((x, i) => <td key={i}>{x}</td>)}</tr>)}
           <tr><th scope="row">Nächster Schritt</th>{offerList.map((o) => <td key={o.key}><Link href={`/projektanfrage/?leistung=${o.key}`}>{o.action}</Link></td>)}</tr></tbody></table></div>
       </div></section>
       <section className="sek dunkel" aria-labelledby="extra"><div className="w zweiteilig">

@@ -12,11 +12,11 @@ export function JsonLdTool() {
         <div className="reihe"><Small onClick={() => setV("")}>Leeren</Small><Small onClick={() => setV(bad)}>Fehlerhaftes Beispiel laden</Small></div>
       </form>
       <div className="aus" aria-live="polite">
-        {!r.ok ? <><h2 style={{ fontSize: "1.6rem" }}>{v.trim() ? r.line ? `Fehler in Zeile ${r.line}` : "Fehler gefunden" : "Noch nichts zu prüfen"}</h2><p>{r.message}</p>{r.excerpt && <pre>{r.excerpt}</pre>}</> : <>
+        {!r.ok ? <><h2 style={{ fontSize: "1.6rem" }}>{v.trim() ? r.line ? `Fehler in Zeile ${r.line}` : "Fehler gefunden" : "Noch nichts zu prüfen"}</h2><p>{r.message}</p>{r.excerpt && <pre tabIndex={0}>{r.excerpt}</pre>}</> : <>
           <h2 style={{ fontSize: "1.6rem" }}>Die Syntax ist gültig</h2>
           <p>{r.types.length ? `Gefundene Typen: ${r.types.join(", ")}` : "Es wurde kein Typ gefunden."}</p>
           {r.notes.length > 0 && <><h3 style={{ fontSize: "1.1rem" }}>Hinweise</h3><ul className="liste">{r.notes.map((n) => <li key={n}>{n}</li>)}</ul></>}
-          <pre>{r.formatted}</pre><div className="reihe"><CopyButton text={r.formatted} label="Formatierten Code kopieren" /></div></>}
+          <pre tabIndex={0}>{r.formatted}</pre><div className="reihe"><CopyButton text={r.formatted} label="Formatierten Code kopieren" /></div></>}
       </div>
     </div>
   );

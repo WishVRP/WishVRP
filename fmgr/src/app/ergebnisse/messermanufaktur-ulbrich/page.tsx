@@ -14,7 +14,7 @@ export const metadata = coreMeta(u.path);
 
 const L = [u.before.label, u.after.label] as const, m = u.metrics;
 const T = ({ caption, rows }: { caption: string; rows: [string, string, string, string][] }) => (
-  <div className="tab-rahmen"><table className="tab"><caption className="vh">{caption}</caption><thead><tr><th scope="col">Kennzahl</th><th scope="col" className="z">{u.before.short}</th><th scope="col" className="z">{u.after.short}</th><th scope="col" className="z">Veränderung</th></tr></thead>
+  <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab"><caption className="vh">{caption}</caption><thead><tr><th scope="col">Kennzahl</th><th scope="col" className="z">{u.before.short}</th><th scope="col" className="z">{u.after.short}</th><th scope="col" className="z">Veränderung</th></tr></thead>
     <tbody>{rows.map(([a, b, c, d]) => <tr key={a}><th scope="row">{a}</th><td className="z">{b}</td><td className="z"><strong>{c}</strong></td><td className="z">{d}</td></tr>)}</tbody></table></div>
 );
 const r = (n: string, v: readonly [number, number]): [string, string, string, string] => [n, num(v[0]), num(v[1]), change(v[0], v[1])];

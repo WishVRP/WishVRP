@@ -17,7 +17,7 @@ export function RedirectTool() {
         <div aria-live="polite" className="stapel"><h2 style={{ fontSize: "1.6rem" }}>{!rows.length ? "Noch keine Zeilen" : errors ? `${errors} Fehler in ${rows.length} Zeilen` : `${rows.length} Zeilen ohne Fehler`}</h2>
           {issues.length > 0 && <ul className="liste">{issues.slice(0, 50).map((i, k) => <li key={k}><strong>Zeile {i.row}, {i.level === "fehler" ? "Fehler" : "Hinweis"}:</strong> {i.text}</li>)}</ul>}</div>
         {out && <><div className="umschalter" role="group" aria-label="Format">{(Object.keys(formats) as (keyof typeof formats)[]).map((k) => <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)}>{k}</button>)}</div>
-          <pre>{out}</pre>{errors > 0 && <p className="leise klein">Fehlerhafte Zeilen sind nicht enthalten.</p>}
+          <pre tabIndex={0}>{out}</pre>{errors > 0 && <p className="leise klein">Fehlerhafte Zeilen sind nicht enthalten.</p>}
           <div className="reihe"><CopyButton text={out} /><DownloadButton text={out} name={f === "CSV" ? "weiterleitungsplan.csv" : `weiterleitungen-${f.toLowerCase()}.txt`} type={f === "CSV" ? "text/csv" : "text/plain"} label="Datei sichern" /></div>
           {f !== "CSV" && <p className="leise klein">Testen Sie die Regeln zuerst in einer Testumgebung. Legen Sie vorher eine Sicherung der Serverkonfiguration an.</p>}</>}
       </div>

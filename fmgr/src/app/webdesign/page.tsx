@@ -13,7 +13,7 @@ export default function Page() {
       <section className="seitenkopf stahl"><div className="w projekt"><div><PageHeadInner /><OfferHeadActions o={o} /></div><Devices /></div></section>
       <section className="sek hell" aria-labelledby="plan"><div className="w">
         <div className="kopf"><h2 id="plan">Zuerst der Seitenplan, dann das Design</h2><p className="vor leise">Jede Seite bekommt eine Aufgabe. So könnte ein Plan für einen erfundenen Kochkursanbieter aussehen.</p></div>
-        <div className="tab-rahmen"><table className="tab breit3"><thead><tr><th scope="col">Seite</th><th scope="col">Frage der Besucher</th><th scope="col">Nächster Schritt</th></tr></thead><tbody>
+        <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab breit3"><thead><tr><th scope="col">Seite</th><th scope="col">Frage der Besucher</th><th scope="col">Nächster Schritt</th></tr></thead><tbody>
           {[["Startseite", "Was gibt es hier und passt es zu mir?", "Kurs wählen"], ["Italienisch kochen", "Was kochen wir, wie lange, was kostet es?", "Termin ansehen"], ["Kochkurs für Firmen", "Wie viele Personen passen, was ist mit Allergien?", "Angebot anfordern"], ["Gutschein", "Wie kommt er an, wie lange gilt er?", "Gutschein bestellen"], ["Anfahrt und Parken", "Komme ich mit der Bahn hin?", "Route öffnen"]].map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}
         </tbody></table></div>
       </div></section>
@@ -43,5 +43,5 @@ export default function Page() {
   );
 }
 function PageHeadInner() {
-  return <><Breadcrumbs items={[{ name: "Leistungen", path: "/leistungen/" }, { name: "Webdesign", path: "/webdesign/" }]} /><h1>Eine Website, die Kundenfragen beantwortet</h1><p className="vor">Gestaltung, Texte, Technik und SEO aus einer Planung. Rechts sehen Sie die Website der <Link href={ulbrich.path}>{ulbrich.name}</Link>, die wir neu gebaut haben.</p></>;
+  return <><Breadcrumbs items={[{ name: "Leistungen", path: "/leistungen/" }, { name: "Webdesign", path: "/webdesign/" }]} /><h1>Eine Website, die Kundenfragen beantwortet</h1><p className="vor">Gestaltung, Texte, Technik und SEO aus einer Planung. Das Bild zeigt die Website der <Link href={ulbrich.path}>{ulbrich.name}</Link>, die wir neu gebaut haben.</p></>;
 }

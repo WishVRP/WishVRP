@@ -24,7 +24,7 @@ export function BriefingTool() {
         {fields.slice(2).map(F)}
         <div className="reihe"><Small onClick={() => setV(leer)}>Leeren</Small><Small onClick={() => setV(demo)}>Beispiel laden</Small></div>
       </form>
-      <div className="aus"><p role="status">{open ? `${open} von 8 Fragen sind noch offen. Lücken stehen im Text als „noch offen“.` : "Alle acht Fragen sind beantwortet."}</p><pre>{out}</pre><div className="reihe"><CopyButton text={out} label="Briefing kopieren" /><DownloadButton text={out} name="seo-briefing.md" type="text/markdown" label="Datei sichern" /></div></div>
+      <div className="aus"><p role="status">{open ? `${open} von 8 Fragen sind noch offen. Lücken stehen im Text als „noch offen“.` : "Alle acht Fragen sind beantwortet."}</p><pre tabIndex={0}>{out}</pre><div className="reihe"><CopyButton text={out} label="Briefing kopieren" /><DownloadButton text={out} name="seo-briefing.md" type="text/markdown" label="Datei sichern" /></div></div>
     </div>
   );
   function F([k, l]: (typeof fields)[number]) { return <div className="feld" key={k}><label htmlFor={`b-${k}`}>{l}</label>{k === "fragen" ? <textarea id={`b-${k}`} className="eingabe" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} /> : <input id={`b-${k}`} className="eingabe" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} />}</div>; }

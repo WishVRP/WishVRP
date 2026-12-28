@@ -16,6 +16,6 @@ export const auth = betterAuth({
   user: { additionalFields: { role: { type: "string", required: true, defaultValue: "kunde", input: false } }, changeEmail: { enabled: false }, deleteUser: { enabled: false } },
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
   rateLimit: { enabled: true, storage: "database", window: 60, max: 60, customRules: { "/sign-in/email": { window: 300, max: 6 }, "/two-factor/*": { window: 300, max: 8 } } },
-  advanced: { useSecureCookies: site.url.startsWith("https://"), defaultCookieAttributes: { httpOnly: true, sameSite: "lax" }, ipAddress: { ipAddressHeaders: ["x-real-ip"] } },
+  advanced: { skipTrailingSlashes: true, useSecureCookies: site.url.startsWith("https://"), defaultCookieAttributes: { httpOnly: true, sameSite: "lax" }, ipAddress: { ipAddressHeaders: ["x-real-ip"] } },
   plugins: [twoFactor({ issuer: "FMGR" }), nextCookies()],
 });

@@ -128,7 +128,8 @@ export async function acceptOffer(id: string): Promise<{ projectId: string; fres
     await c.query("update offers set status='angenommen', accepted_at=now() where id=$1", [id]);
     await c.query("update inquiries set status='angenommen' where id=$1", [o.inquiry_id]);
     const p = await one<{ id: string }>("insert into projects(customer_id,offer_id,title,phase) values ($1,$2,$3,$4) returning id", [o.customer_id, id, `${o.title} – ${o.company}`, o.offer_key === "betreuung" ? "betreuung" : "start"], c);
-    const list = ["Zugänge per Einladung erhalten", "Ausgangsmessung sichern", ...o.scope.includes.flatMap((g) => g.items), ...(o.offer_key === "betreuung" ? [] : ["Mobile Abnahme", "Freigabe des Kunden einholen"])];
+    const items = o.scope.includes.flatMap((g) => g.items), spaet = (x: string) => /30 Tagen/.test(x);
+    const list = ["Zugänge per Einladung erhalten", ...(items.includes("Ausgangsmessung") ? [] : ["Ausgangsmessung"]), ...items.filter((x) => !spaet(x)), ...(o.offer_key === "betreuung" ? [] : ["Mobile Abnahme", "Freigabe des Kunden einholen"]), ...items.filter(spaet)];
     for (const t of [...new Set(list)]) await c.query("insert into tasks(project_id,title,visible) values ($1,$2,true)", [p!.id, t]);
     if (o.offer_key !== "betreuung") await c.query("insert into tasks(project_id,title,kind,due) values ($1,'Auswertung nach 30 Tagen planen (Termin nach Abnahme anpassen)','wiedervorlage',current_date+45)", [p!.id]);
     return { projectId: p!.id, fresh: true };

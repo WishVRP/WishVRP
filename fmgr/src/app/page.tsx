@@ -12,7 +12,7 @@ export const metadata = coreMeta("/");
 const probe = {
   bestand: (
     <figure className="arbeitsprobe">
-      <div className="tab-rahmen"><table className="tab">
+      <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab">
         <caption className="vh">Google-Klicks einzelner Seiten der Messermanufaktur Ulbrich</caption>
         <thead><tr><th scope="col">Seite</th><th scope="col" className="z">{ulbrich.before.short}</th><th scope="col" className="z">{ulbrich.after.short}</th></tr></thead>
         <tbody>{ulbrich.pages.map((p) => <tr key={p.name}><th scope="row">{p.name}</th><td className="z">{p.before}</td><td className="z"><strong>{p.after}</strong></td></tr>)}</tbody>

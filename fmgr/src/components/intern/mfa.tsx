@@ -7,7 +7,7 @@ export function MfaSetup() {
   async function start(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr("");
     const r = await authClient.twoFactor.enable({ password: String(new FormData(e.currentTarget).get("password")) });
-    if (r.error || !r.data) return setErr("Das Passwort stimmt nicht.");
+    if (r.error || !r.data) return setErr(r.error?.code === "INVALID_PASSWORD" ? "Das Passwort stimmt nicht." : "Die Einrichtung hat nicht geklappt. Bitte laden Sie die Seite neu und versuchen Sie es erneut.");
     const x = r.data as { totpURI: string; backupCodes: string[] };
     setD({ uri: x.totpURI, codes: x.backupCodes });
   }

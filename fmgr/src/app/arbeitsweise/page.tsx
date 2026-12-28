@@ -19,7 +19,7 @@ export default function Page() {
       <PageHead crumbs={[{ name: "Arbeitsweise", path: "/arbeitsweise/" }]} title="Sie sehen jeden Schritt" intro={site.trustLine}><p className="reihe"><Link className="knopf" href="#beispiel">Beispiel ansehen</Link></p></PageHead>
       <section className="sek hell" aria-labelledby="schritte"><div className="w">
         <div className="kopf"><h2 id="schritte">Acht Schritte und was Sie davon in der Hand haben</h2></div>
-        <div className="tab-rahmen"><table className="tab breit4"><thead><tr><th scope="col">Schritt</th><th scope="col">Was wir tun</th><th scope="col">Was Sie erhalten</th><th scope="col">Was wir von Ihnen brauchen</th></tr></thead><tbody>{steps.map(([a, b, c, d], i) => <tr key={a}><th scope="row">{i + 1}. {a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody></table></div>
+        <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab breit4"><thead><tr><th scope="col">Schritt</th><th scope="col">Was wir tun</th><th scope="col">Was Sie erhalten</th><th scope="col">Was wir von Ihnen brauchen</th></tr></thead><tbody>{steps.map(([a, b, c, d], i) => <tr key={a}><th scope="row">{i + 1}. {a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody></table></div>
       </div></section>
       <section className="sek dunkel" id="beispiel" aria-labelledby="bsp"><div className="w zweiteilig">
         <div className="stapel haft"><h2 id="bsp">Das Protokoll begleitet das ganze Projekt</h2><p className="leise">Im Kundenbereich sehen Sie den Stand, geben Entwürfe frei und laden Dokumente herunter. Auch Jahre später lässt sich nachlesen, warum ein Titel geändert wurde.</p></div>

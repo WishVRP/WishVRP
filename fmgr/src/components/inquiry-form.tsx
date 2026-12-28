@@ -104,7 +104,7 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
 
       <div hidden={hide(4)} className="stapel">
         {title(4, "Stimmt alles?")}
-        {js && <div className="tab-rahmen"><table className="tab"><tbody>
+        {js && <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab"><tbody>
           {([["Leistung", chosen?.label, 0], ["Website", v.domain || (neu ? "noch keine" : ""), 1], ["System", v.system, 1], ["Hauptleistung", v.service, 2], ["Umfang", [v.pages && `${v.pages} Seiten`, v.languages, v.locations && `${v.locations} Standort(e)`].filter(Boolean).join(", "), 2], ["Ziel", v.goal, 2], ["Kontakt", [v.company, v.name, v.email, v.phone].filter(Boolean).join(", "), 3]] as [string, string | undefined, number][]).filter(([, x]) => x).map(([k, x, i]) => (
             <tr key={k}><th scope="row">{k}</th><td>{x}</td><td className="z"><button type="button" onClick={() => setStep(i)} style={{ background: "none", border: 0, textDecoration: "underline", padding: ".3rem" }}>Ändern<span className="vh"> – {k}</span></button></td></tr>
           ))}

@@ -17,6 +17,9 @@ export function proxy(req: NextRequest) {
   const csp = `default-src 'self'; script-src ${script}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'${dev ? " ws:" : ""}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
   const h = new Headers(req.headers);
   if (privat) { h.set("x-nonce", nonce); h.set("content-security-policy", csp); }
+  // Der eigene Reverse Proxy hängt die echte Adresse zuletzt an. Ein vom Absender gesetztes x-real-ip wird immer überschrieben.
+  const ip = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  if (ip) h.set("x-real-ip", ip); else h.delete("x-real-ip");
   const r = NextResponse.next({ request: { headers: h } });
   const set: Record<string, string> = { "content-security-policy": csp, "x-content-type-options": "nosniff", "referrer-policy": privat ? "no-referrer" : "strict-origin-when-cross-origin", "permissions-policy": "camera=(), microphone=(), geolocation=()", "x-frame-options": "DENY" };
   if (process.env.SITE_URL?.startsWith("https://")) set["strict-transport-security"] = "max-age=31536000";
