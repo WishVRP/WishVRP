@@ -9,7 +9,7 @@ Nur lokal lauffähig. Nichts ist veröffentlicht, es wurde keine Nachricht verse
 | C Kernseiten, 41 Fachseiten, Fallstudie, Redaktion, Abläufe | fertig, menschliche Abnahme der Beiträge offen |
 | D Interner Bereich, Kundenbereich, Berichte, Tests | fertig. Docker-Betrieb ungetestet |
 
-**63 öffentliche Seiten:** Kernseiten, 41 Fachseiten (28 Wissensbeiträge, 6 Branchen, 7 Werkzeuge) und Pflichtseiten. Weitere 95 Themenideen in `docs/seo/themenideen.csv`, davon einige bewusst mit vorhandenen Seiten zusammengelegt.
+**62 öffentliche Seiten im Seitenplan:** 19 Kernseiten einschließlich Methodik, Beispielbericht und Hilfe, 41 Fachseiten (28 Wissensbeiträge, 6 Branchen, 7 Werkzeuge) und 2 Pflichtseiten. Der Crawl zählt zusätzlich die Anmeldeseite. Weitere 95 Themenideen in `docs/seo/themenideen.csv`, davon einige bewusst mit vorhandenen Seiten zusammengelegt.
 
 ## Entscheidungen des Betreibers
 | Offen | Wohin | Folge, solange offen |
