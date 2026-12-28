@@ -1,7 +1,8 @@
 // Mosaik, Lichtermeer, Zeitreise und erzählende Dinge mit mehreren Geräten. Danach die Demos zurücksetzen: php artisan db:seed --class=DemoSeeder
 import { execFileSync } from 'node:child_process'; import path from 'node:path';
 import { anmelden, foto, geraet, laden, lauf, ok, ordner, qrAusPdf, teil } from './hilfe.mjs';
-const php = (c) => execFileSync('php', ['artisan', 'tinker', '--execute', c]).toString().trim(), ID = JSON.parse(php("echo json_encode(App\\Models\\Project::where('is_demo',true)->pluck('public_id','slug'));")), H = '/s/demo-hochzeit';
+const GAST = `Mosaikgast ${Date.now() % 1e5}`, php = (c) => execFileSync('php', ['artisan', 'tinker', '--execute', c]).toString().trim(), ID = JSON.parse(php("echo json_encode(App\\Models\\Project::where('is_demo',true)->pluck('public_id','slug'));")), H = '/s/demo-hochzeit';
+php("App\\Models\\Project::where('slug','demo-hochzeit')->first()->putSettings(['mosaik'=>['fertig'=>false]]);");
 await lauf(async () => {
     const L = await geraet(1440, 900), W = await geraet(1600, 900), h = await Promise.all([0, 1, 2].map(() => geraet(390, 844))); await anmelden(L, 'lena@example.test'); const live = `/projekt/${ID['demo-hochzeit']}/live`;
     await teil('Lichtermeer: drei Handys an drei Tischen, ein Knopf', async () => {
@@ -15,9 +16,9 @@ await lauf(async () => {
     });
     await teil('Mosaik: Gastfoto erscheint nach Freigabe auf der Leinwand', async () => {
         const [G] = h; await W.goto(`${H}/mosaik?beamer=1`); const zahl = async () => (await (await W.request.get(`${H}/mosaik.json`)).json()).teile.length, vor = await zahl();
-        await G.goto(`${H}/mitmachen`); if (await G.locator('[name=alias]').count()) { await G.fill('[name=alias]', 'Mosaikgast'); await G.locator('main form button').first().click(); await G.waitForLoadState('networkidle'); }
+        await G.goto(`${H}/mitmachen`); if (await G.locator('[name=alias]').count()) { await G.fill('[name=alias]', GAST); await G.locator('main form button').first().click(); await G.waitForLoadState('networkidle'); }
         const F = G.locator('form[data-mehrfach]'); await F.locator('[data-datei]').setInputFiles(foto('mosaik.jpg', 'salmon')); const ja = F.locator('input[type=radio][value="1"], input[type=checkbox]').first(); if (await ja.count()) await ja.check(); await F.getByRole('button', { name: 'Hochladen' }).click();
-        const u = `/projekt/${ID['demo-hochzeit']}/moderation`, karte = L.locator('article, li, form').filter({ hasText: 'Mosaikgast' }).filter({ has: L.locator('button[value=approved]:not([disabled])') }).last(); for (let i = 0; i < 20; i++) { await L.goto(u); if (await karte.count()) break; await L.waitForTimeout(500); }
+        const u = `/projekt/${ID['demo-hochzeit']}/moderation`, karte = L.locator('article, li, form').filter({ hasText: GAST }).filter({ has: L.locator('button[value=approved]:not([disabled])') }).last(); for (let i = 0; i < 20; i++) { await L.goto(u); if (await karte.count()) break; await L.waitForTimeout(500); }
         ok(await zahl() === vor, 'ungeprüft nicht auf der Leinwand'); await karte.locator('button[value=approved]:not([disabled])').first().click(); await L.waitForLoadState('networkidle');
         ok(await zahl() === vor + 1, 'ein Teil mehr nach Freigabe'); await W.locator('text=' + (vor + 1) + ' von').waitFor({ timeout: 25000 });
         await G.goto(`${H}/mosaik`); await G.locator('[data-suchen]').click(); ok(await G.locator('[data-suchen]').getAttribute('aria-pressed') === 'true', 'eigenes Foto gefunden');
