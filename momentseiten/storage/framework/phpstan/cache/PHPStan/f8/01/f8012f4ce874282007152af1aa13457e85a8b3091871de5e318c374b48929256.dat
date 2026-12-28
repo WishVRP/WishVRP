@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-0f9cf68e61ff7c97ebeba4b0278b6526cb839cd86f9a35be17e1bc6de43096e8-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:54:"illuminate\process\exceptions\processtimedoutexception";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

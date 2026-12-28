@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-8aab87b64d204cf9c66ea8244f5d35026be72b3708cf4b5ff2ce86c5f95daae2-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:38:"illuminate\support\facades\ratelimiter";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

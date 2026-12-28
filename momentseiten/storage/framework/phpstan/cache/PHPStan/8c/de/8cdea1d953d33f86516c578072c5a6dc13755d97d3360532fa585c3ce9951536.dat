@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-c0353201c513900906e560b6c2842ab9b58e8db95b82950edbf122d509f94f09-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:43:"illuminate\auth\notifications\resetpassword";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

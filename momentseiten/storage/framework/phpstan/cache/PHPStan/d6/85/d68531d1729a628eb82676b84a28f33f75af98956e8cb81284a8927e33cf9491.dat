@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-6a8afe4e2cc2c6a98c4bde956aadcfb10a8a01049edb7dafcd762405f1b298c6-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:49:"illuminate\session\middleware\authenticatesession";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-7d3ad23e2c6093040cfb2535779887bbb24440fa2c378068d4b0d4e63c626e61-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:37:"illuminate\http\client\pendingrequest";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

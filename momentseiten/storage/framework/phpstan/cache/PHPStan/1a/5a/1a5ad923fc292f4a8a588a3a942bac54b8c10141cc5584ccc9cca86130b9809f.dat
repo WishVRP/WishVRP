@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:73:"v2-5836f20b7844344225805d4a496a8eb2a52f8f4fc5fa7b6f650d18bf56558e2d-8.3.6";s:4:"data";a:3:{s:7:"classes";a:1:{s:51:"illuminate\database\eloquent\relations\hasoneormany";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}
