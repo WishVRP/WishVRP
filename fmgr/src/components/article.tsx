@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import * as runtime from "react/jsx-runtime";
 import remarkGfm from "remark-gfm";
-import { offers } from "@/config/offers";
+import { euro, offers, type OfferKey } from "@/config/offers";
 import { deDate, headingId, toc, type Doc } from "@/lib/content";
 import { linkInfo } from "@/lib/links";
 import { MiniCheck } from "./check/mini-check";
@@ -14,6 +14,7 @@ const components = {
   h2: ({ children }: ComponentProps<"h2">) => <h2 id={headingId(text(children))}>{children}</h2>,
   a: ({ href = "", children }: ComponentProps<"a">) => (href.startsWith("/") ? <Link href={href}>{children}</Link> : <a href={href} rel="noopener">{children}</a>),
   table: (p: ComponentProps<"table">) => <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table {...p} /></div>,
+  Preis: ({ angebot }: { angebot: OfferKey }) => <>{euro(offers[angebot].regularCents)}</>,
   Schritt: ({ titel, children }: { titel: string; children: ReactNode }) => <div className="schritt-box"><p>{titel}</p>{children}</div>,
 };
 

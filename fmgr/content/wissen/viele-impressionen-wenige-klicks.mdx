@@ -1,0 +1,86 @@
+---
+title: "Viele Impressionen, wenige Klicks: Ursachen finden – FMGR"
+description: "Google zeigt Ihre Seite oft, aber kaum jemand klickt? So lesen Sie die Search Console richtig, trennen Markensuchen ab und finden die passende Maßnahme."
+h1: "Viele Impressionen, wenige Klicks"
+kurz: "Impressionen zeigen, wie oft ein Link zu Ihrer Website in den Ergebnissen erschien. Bleiben Klicks aus, liegt es meist an einer hinteren Position, an unpassenden Suchanfragen oder an einem Suchergebnis, das nichts verspricht. Welche Ursache zutrifft, sehen Sie erst, wenn Sie die Zahlen aufteilen."
+art: Anleitung
+thema: Messen
+status: freigegeben
+stand: 2026-12-28
+pruefen_bis: 2027-06-28
+begriff: "viele impressionen wenige klicks"
+absicht: lernen
+minuten: 7
+cta: bestand
+probe: "Durchgerechneter Vergleich zweier Zeiträume mit abgetrennten Markensuchen"
+fragen:
+  - "Warum habe ich Impressionen, aber keine Klicks?"
+  - "Was ist eine gute Klickrate?"
+  - "Wie trenne ich Markensuchen ab?"
+naechste:
+  - /tools/ctr-rechner/
+  - /wissen/titel-und-beschreibung-schreiben/
+  - /wissen/suchintention-erkennen/
+  - /wissen/saisonale-schwankungen/
+quellen:
+  - titel: "Google: Hilfe zum Leistungsbericht"
+    url: "https://support.google.com/webmasters/answer/7576553?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Suchleistung mit einem Blasendiagramm auswerten"
+    url: "https://developers.google.com/search/docs/monitor-debug/bubble-chart-analysis?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Snippets in Suchergebnissen verwalten"
+    url: "https://developers.google.com/search/docs/appearance/snippet?hl=de"
+    abruf: 2026-12-28
+---
+
+## Die richtige Ansicht öffnen
+
+Öffnen Sie in der Google Search Console den Bericht „Leistung“ und dort die Suchergebnisse. Schalten Sie über dem Diagramm alle vier Werte ein: Klicks, Impressionen, Klickrate und durchschnittliche Position. Voreingestellt sind drei Monate. Für einen Vergleich taugt das selten, denn darin mischen sich Ferien, Wochentage und alte Seitenstände.
+
+<Schritt titel="So stellen Sie den Vergleich ein">
+
+1. Datum öffnen und „Vergleichen“ wählen.
+2. Die letzten 28 vollständigen Tage gegen die 28 Tage davor stellen. So enthält jeder Zeitraum gleich viele Montage und Sonntage.
+3. Suchtyp „Web“ eingestellt lassen.
+4. Die Tabelle „Suchanfragen“ exportieren.
+
+</Schritt>
+
+Die letzten zwei bis drei Tage können noch vorläufig sein. Lassen Sie sie weg.
+
+## Markensuchen abtrennen
+
+Wer Ihren Firmennamen eingibt, will zu Ihnen. Diese Suchen haben fast immer eine hohe Klickrate. Wer nach einer Leistung sucht, vergleicht noch. Vermischt ergeben beide einen Durchschnitt, der auf keine Gruppe passt.
+
+Legen Sie einen Filter auf die Suchanfrage: „enthält nicht“ und Ihren Firmennamen, auch mit üblichen Tippfehlern. Notieren Sie danach beide Gruppen einzeln.
+
+## Ein Rechenbeispiel
+
+Die Zahlen sind erfunden, das Muster ist häufig. Eine Musterschmiede sieht, dass ihre Klickrate von 4,0 auf 2,5 Prozent fällt.
+
+| Suchanfragen | Zeitraum A | Zeitraum B |
+|---|---|---|
+| Mit Firmennamen | 60 Klicks, 400 Impressionen, 15,0 % | 62 Klicks, 400 Impressionen, 15,5 % |
+| Ohne Firmennamen | 20 Klicks, 1.600 Impressionen, 1,3 % | 38 Klicks, 3.600 Impressionen, 1,1 % |
+| Zusammen | 80 Klicks, 2.000 Impressionen, 4,0 % | 100 Klicks, 4.000 Impressionen, 2,5 % |
+
+Die Gesamtrate sinkt stark. Trotzdem kamen mehr Menschen. Die Schmiede erscheint jetzt bei vielen neuen Suchen ohne Firmennamen, und diese Gruppe klickt von Natur aus seltener. Eine sinkende Klickrate ist hier die Folge von mehr Sichtbarkeit.
+
+Eigene Werte vergleichen Sie mit dem [Klickraten-Rechner](/tools/ctr-rechner/).
+
+## Drei Ursachen und der nächste Schritt
+
+**Die Seite steht zu weit hinten.** Sortieren Sie nach Impressionen und sehen Sie sich die Position an. Liegt eine passende Suchanfrage im Bereich 8 bis 20, wird die Seite gezeigt, aber selten erreicht. Der Titel hilft dann wenig. Prüfen Sie zuerst, ob die Seite die Frage besser beantworten kann und ob andere eigene Seiten auf sie verlinken.
+
+**Die Suchanfrage passt nicht.** Ein Messermacher erscheint für „Messer schärfen Anleitung“, bietet aber nur einen Schleifservice an. Wer selbst schärfen will, klickt nicht. Entscheiden Sie: Lohnt sich ein eigener Beitrag, oder ist diese Suche für Sie ohne Wert? [Suchabsichten erkennen](/wissen/suchintention-erkennen/) hilft bei der Einordnung.
+
+**Das Ergebnis sagt zu wenig.** Position 3, passende Suche, kaum Klicks: Jetzt lohnt der Blick auf [Titel und Beschreibung](/wissen/titel-und-beschreibung-schreiben/). Steht dort, was Sie anbieten, wo und unter welchen Bedingungen? Google kann beides ändern, doch eine klare Vorlage verbessert die Ausgangslage.
+
+## Auch ohne Fehler bleiben Klicks aus
+
+Manche Suchen sind nach dem Lesen der Ergebnisseite erledigt, etwa Öffnungszeiten, Maße oder kurze Fragen. Auch Karten, Anzeigen und KI-Antworten stehen oft über den normalen Treffern. Eine allgemein gültige „gute Klickrate“ gibt es deshalb nicht. Vergleichen Sie Ihre Seite mit sich selbst: gleiche Suchanfrage, gleiches Gerät, ähnliche Position.
+
+## Ihre Aufgabe
+
+Wählen Sie fünf Suchanfragen ohne Firmennamen mit den meisten Impressionen. Schreiben Sie hinter jede: „zu weit hinten“, „passt nicht“ oder „sagt zu wenig“. Beginnen Sie mit der einen, bei der ein Klick zu einer Anfrage werden könnte.

@@ -1,0 +1,92 @@
+---
+title: "noindex, robots.txt und Canonical im Vergleich – FMGR"
+description: "Drei Angaben, drei Aufgaben: Wann Sie noindex, robots.txt oder Canonical einsetzen, welche Kombination schadet und wie Sie Ihre Seite selbst prüfen."
+h1: "noindex, robots.txt und Canonical richtig einsetzen"
+kurz: "noindex hält eine Seite aus den Suchergebnissen. Die robots.txt regelt, was Suchmaschinen abrufen dürfen. Der Canonical nennt bei doppelten Seiten die bevorzugte Adresse. Wer eine Seite per robots.txt sperrt und gleichzeitig noindex setzt, verhindert, dass Google das noindex überhaupt sieht."
+art: Grundlagen
+thema: Technik
+status: freigegeben
+stand: 2026-12-28
+pruefen_bis: 2027-06-28
+begriff: "noindex robots.txt canonical unterschied"
+absicht: lernen
+minuten: 5
+cta: check
+probe: "Fallliste mit richtiger Wahl je Seitentyp"
+fragen:
+  - "Was ist der Unterschied zwischen noindex und robots.txt?"
+  - "Wann brauche ich einen Canonical?"
+  - "Wie entferne ich eine Seite aus Google?"
+naechste:
+  - /wissen/google-findet-meine-website-nicht/
+  - /wissen/weiterleitungsplan-erstellen/
+  - /seo-check/methodik/
+  - /wissen/seo/
+quellen:
+  - titel: "Google: Indexierung mit noindex blockieren"
+    url: "https://developers.google.com/search/docs/crawling-indexing/block-indexing?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Einführung zu robots.txt-Dateien"
+    url: "https://developers.google.com/search/docs/crawling-indexing/robots/intro?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Kanonische URL angeben"
+    url: "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls?hl=de"
+    abruf: 2026-12-28
+---
+
+## Drei Schilder an einer Werkstatt
+
+Stellen Sie sich drei Schilder vor. „Zutritt verboten“ an der Tür: Niemand sieht, was drinnen ist, aber jeder weiß, dass es den Raum gibt. Das ist die robots.txt. „Bitte nicht im Branchenbuch aufführen“ hängt innen: Man muss eintreten, um es zu lesen. Das ist noindex. Und „Der Haupteingang ist nebenan“ entspricht dem Canonical.
+
+Aus dem Bild folgt der häufigste Fehler. Hängt das Schild innen und ist die Tür verschlossen, liest es niemand. Eine per robots.txt gesperrte Adresse kann weiter in den Ergebnissen auftauchen, wenn andere darauf verlinken. Google zeigt sie dann ohne Beschreibung.
+
+## Was gehört wohin?
+
+| Fall | Richtige Wahl | Warum |
+|---|---|---|
+| Danke-Seite nach dem Formular | noindex | Niemand soll dort einsteigen |
+| Interne Suche mit endlos vielen Adressen | robots.txt | Spart unnötige Abrufe |
+| Vertrauliche Unterlagen | Passwort | Beide anderen Angaben sind Bitten, kein Schutz |
+| Gleiche Seite mit und ohne Werbeparameter | Canonical | Eine Adresse soll zählen |
+| Alte Seite mit neuem Ersatz | [Weiterleitung 301](/wissen/weiterleitungsplan-erstellen/) | Besucher und Google kommen direkt ans Ziel |
+| Impressum | meist nichts | Darf gefunden werden |
+
+## So sehen die Angaben aus
+
+Im Kopf einer Seite, die nicht erscheinen soll:
+
+```html
+<meta name="robots" content="noindex">
+```
+
+Im Kopf einer Variante, die auf das Original verweist:
+
+```html
+<link rel="canonical" href="https://www.example.com/schmiedekurse/">
+```
+
+In der robots.txt, um die interne Suche auszunehmen:
+
+```text
+User-agent: *
+Disallow: /suche/
+```
+
+Eine noindex-Zeile in der robots.txt unterstützt Google nicht.
+
+## Der Canonical ist ein Hinweis
+
+Google behandelt ihn als starkes Signal, entscheidet aber selbst. Stärker wirkt er, wenn alles in dieselbe Richtung zeigt: interne Links, Sitemap und Canonical nennen dieselbe Adresse. Verwenden Sie die vollständige Adresse mit `https://` und nur eine Angabe pro Seite.
+
+Zwei Muster verursachen regelmäßig Ärger. Eine Vorlage setzt auf allen Seiten den Canonical der Startseite. Oder nach einem Umzug zeigen die Angaben noch auf die Testadresse. Beides sehen Sie im Quelltext innerhalb einer Minute.
+
+## Eine Seite aus Google entfernen
+
+1. Prüfen, dass die robots.txt den Abruf erlaubt.
+2. noindex setzen.
+3. Warten, bis Google die Seite erneut gelesen hat. Die URL-Prüfung zeigt das Datum.
+4. Erst danach, falls überhaupt nötig, den Abruf sperren.
+
+## Ihre Aufgabe
+
+Öffnen Sie Ihre wichtigste Seite, zeigen Sie den Quelltext an und suchen Sie nach `robots` und `canonical`. Stimmen beide? Dann nehmen Sie sich die robots.txt vor. Der [SEO-Check](/seo-check/) prüft alle drei Angaben auf einmal.

@@ -1,0 +1,68 @@
+---
+title: "Core Web Vitals verständlich erklärt: LCP, INP, CLS – FMGR"
+description: "Was LCP, INP und CLS messen, ab wann Werte gut sind und womit kleine Websites am meisten erreichen. Mit Unterschied zwischen Labor und echten Besuchen."
+h1: "Core Web Vitals: Wie schnell fühlt sich Ihre Website an?"
+kurz: "Google fasst drei Erfahrungen in Zahlen: Wie schnell erscheint das Wichtigste (LCP, gut bis 2,5 Sekunden)? Wie schnell reagiert die Seite (INP, gut bis 200 Millisekunden)? Bleibt alles an seinem Platz (CLS, gut bis 0,1)? Entscheidend ist der Wert, den 75 Prozent der Besuche erreichen."
+art: Grundlagen
+thema: Technik
+status: freigegeben
+stand: 2026-12-28
+pruefen_bis: 2027-06-28
+begriff: "core web vitals erklärt"
+absicht: lernen
+minuten: 6
+cta: check
+probe: "Zuordnung typischer Ursachen zu jedem Messwert"
+fragen:
+  - "Was sind gute Core Web Vitals?"
+  - "Warum unterscheiden sich PageSpeed und Search Console?"
+  - "Was bremst kleine Websites am häufigsten?"
+naechste:
+  - /branchen/hochzeitslocations/
+  - /wissen/alt-texte/
+  - /wissen/website-relaunch-seo-ablauf/
+  - /seo-check/
+  - /wissen/seo/
+quellen:
+  - titel: "web.dev: Web Vitals"
+    url: "https://web.dev/articles/vitals?hl=de"
+    abruf: 2026-12-28
+---
+
+## Drei Momente beim Laden
+
+**LCP, Largest Contentful Paint.** Der Moment, in dem das größte sichtbare Element fertig ist. Meist das Titelbild oder die Überschrift. Vorher starrt man auf eine halbleere Seite.
+
+**INP, Interaction to Next Paint.** Die Zeit zwischen Tippen und sichtbarer Reaktion, über den ganzen Besuch betrachtet. Ein Menü, das erst nach einer Sekunde aufgeht, verdirbt diesen Wert.
+
+**CLS, Cumulative Layout Shift.** Maß für unerwartete Sprünge. Sie wollen auf „Termin“ tippen, oben lädt ein Banner nach, und Sie treffen „Abbrechen“.
+
+| Messwert | Gut | Typische Ursache bei kleinen Websites |
+|---|---|---|
+| LCP | bis 2,5 s | Titelfoto direkt aus der Kamera, langsames Hosting |
+| INP | bis 200 ms | viele Zusatzprogramme, Chatfenster, schwere Seitenbaukästen |
+| CLS | bis 0,1 | Bilder ohne Größenangabe, später eingeblendete Leisten |
+
+## Labor und Feld
+
+PageSpeed Insights zeigt zwei Arten von Werten. Oben stehen, falls vorhanden, Daten echter Besuche aus dem Chrome-Browser. Darunter ein einzelner Test unter festgelegten Bedingungen.
+
+Der Test eignet sich zur Fehlersuche und schwankt von Lauf zu Lauf. Über die Erfahrung Ihrer Besucher sagen die Felddaten mehr. Kleine Websites haben oft zu wenige Besuche dafür. „Keine Daten“ ist dann eine normale Auskunft und kein Mangel.
+
+INP lässt sich ohne echte Bedienung nicht sinnvoll messen. Wer Ihnen aus einem einzelnen Testlauf einen INP Ihrer Besucher nennt, verwechselt etwas.
+
+## Womit Sie anfangen
+
+1. **Bilder verkleinern.** Ein Foto mit 6.000 Pixeln Breite wird auf dem Smartphone auf etwa 400 Punkte geschrumpft, aber vollständig übertragen. Speichern Sie passende Größen, möglichst als WebP oder AVIF.
+2. **Breite und Höhe angeben.** Dann reserviert der Browser den Platz und nichts springt.
+3. **Das Titelbild nicht verzögert laden.** Verzögertes Laden ist für Bilder weiter unten gedacht.
+4. **Zusatzprogramme zählen.** Jedes Chatfenster, jede Karte, jedes Schrift- oder Statistikskript kostet Zeit. Was ist davon noch in Gebrauch?
+5. **Erst danach an den Code.** Vorher lohnt sich das selten.
+
+## Wie wichtig ist das für die Suche?
+
+Eine schnelle Seite ersetzt keine passende Antwort. Betrachten Sie Ladezeit als Höflichkeit: Sie verhindert, dass Menschen gehen, bevor sie Ihr Angebot gesehen haben. Jagen Sie keiner 100 hinterher, wenn auf der Seite noch kein Preis steht.
+
+## Ihre Aufgabe
+
+Öffnen Sie Ihre Seite am Smartphone mit abgeschaltetem WLAN. Zählen Sie, bis Sie lesen können, was Sie anbieten. Tippen Sie dann sofort auf das Menü. Was Sie dabei stört, stört auch Ihre Kunden. Unser [SEO-Check](/seo-check/) meldet fehlende Bildmaße, misst aber keine Ladezeit.

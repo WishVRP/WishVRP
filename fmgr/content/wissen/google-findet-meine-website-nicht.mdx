@@ -1,0 +1,86 @@
+---
+title: "Google findet meine Website nicht: 7 Prüfungen – FMGR"
+description: "Ihre Website erscheint nicht bei Google? Sieben Prüfungen in der richtigen Reihenfolge, von der einfachen Suche bis zur URL-Prüfung in der Search Console."
+h1: "Google findet meine Website nicht"
+kurz: "Klären Sie zuerst, ob Ihre Seite gar nicht im Index steht oder nur weit hinten erscheint. Das sind zwei verschiedene Probleme. Beim ersten blockiert meist eine Einstellung oder es fehlt ein Link. Beim zweiten fehlt es an Inhalt, der zur Suche passt."
+art: Anleitung
+thema: Technik
+status: freigegeben
+stand: 2026-12-28
+pruefen_bis: 2027-06-28
+begriff: "google findet meine website nicht"
+absicht: direkt testen
+minuten: 7
+cta: check
+probe: "Entscheidungstabelle mit Meldungen aus der Search Console"
+fragen:
+  - "Warum erscheint meine Website nicht bei Google?"
+  - "Wie melde ich eine Website bei Google an?"
+  - "Wie lange dauert es, bis Google eine neue Seite findet?"
+naechste:
+  - /wissen/noindex-robots-canonical/
+  - /wissen/interne-links/
+  - /wissen/wie-lange-dauert-seo/
+  - /seo-check/
+quellen:
+  - titel: "Google: Startleitfaden zur Suchmaschinenoptimierung"
+    url: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Indexierung mit noindex blockieren"
+    url: "https://developers.google.com/search/docs/crawling-indexing/block-indexing?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Einführung zu robots.txt-Dateien"
+    url: "https://developers.google.com/search/docs/crawling-indexing/robots/intro?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Best Practices für Links"
+    url: "https://developers.google.com/search/docs/crawling-indexing/links-crawlable?hl=de"
+    abruf: 2026-12-28
+---
+
+## 1. Ist überhaupt etwas im Index?
+
+Geben Sie bei Google `site:ihre-domain.de` ein. Erscheinen Seiten, kennt Google Ihre Website. Dann springen Sie zu Prüfung 6. Die Liste ist nur eine Stichprobe, ihre Länge sagt nichts über die genaue Zahl der aufgenommenen Seiten.
+
+Erscheint nichts, gehen Sie der Reihe nach weiter.
+
+## 2. Was sagt die Search Console?
+
+Die [Search Console](https://search.google.com/search-console) ist kostenlos. Nach der Bestätigung Ihrer Website geben Sie oben die Adresse Ihrer Startseite ein. Die URL-Prüfung nennt den Status und oft den Grund.
+
+| Meldung, sinngemäß | Bedeutung | Nächster Schritt |
+|---|---|---|
+| URL ist auf Google | Aufgenommen | Weiter mit Prüfung 6 |
+| Durch „noindex“ ausgeschlossen | Eine Einstellung sperrt die Seite | Prüfung 3 |
+| Durch robots.txt blockiert | Google darf nicht lesen | Prüfung 4 |
+| Gecrawlt, zurzeit nicht indexiert | Gelesen, aber nicht aufgenommen | Inhalt prüfen: Ist die Seite eigenständig und hilfreich? |
+| Unbekannt | Google kennt die Adresse nicht | Prüfung 5 |
+
+## 3. Steht noch eine Sperre aus der Bauphase?
+
+Während des Aufbaus sperrt man Suchmaschinen gern aus und vergisst es dann. In WordPress steckt der Schalter unter „Einstellungen“ und „Lesen“: „Suchmaschinen davon abhalten, diese Website zu indexieren“. Er muss aus sein.
+
+Der [SEO-Check](/seo-check/) zeigt Ihnen, ob eine Seite `noindex` enthält. Was diese Angabe von einer robots.txt-Sperre unterscheidet, erklärt der Beitrag zu [noindex, robots.txt und Canonical](/wissen/noindex-robots-canonical/).
+
+## 4. Darf Google die Seite lesen?
+
+Rufen Sie `ihre-domain.de/robots.txt` auf. Steht unter `User-agent: *` die Zeile `Disallow: /`, ist alles gesperrt. Auch ein Passwortschutz oder ein übereifriger Schutz vor Bots beim Hosting kann Google abweisen. Die URL-Prüfung zeigt mit „Live-URL testen“, was Google tatsächlich erhält.
+
+## 5. Führt ein Weg dorthin?
+
+Google findet neue Seiten vor allem über Links. Eine Seite, die nur über die Suche der Website oder ein Formular erreichbar ist, bleibt leicht unentdeckt. Verlinken Sie jede wichtige Seite aus dem Menü oder aus einem passenden Text. Reichen Sie außerdem in der Search Console Ihre Sitemap ein. Das ist die Liste Ihrer Adressen, oft unter `/sitemap.xml`.
+
+Ein Antrag auf Indexierung ist möglich, aber kein Knopf, der die Aufnahme erzwingt.
+
+## 6. Im Index, aber unauffindbar?
+
+Suchen Sie nach einem ungewöhnlichen Satz von Ihrer Seite in Anführungszeichen. Erscheint sie dabei, ist die Technik wahrscheinlich in Ordnung. Dann lautet die Frage: Warum sollte Google gerade diese Seite für „Dachdecker Heilbronn“ zeigen?
+
+Häufig fehlt die passende Seite. Ein Betrieb nennt acht Leistungen in einer Zeile und wundert sich, dass er für keine gefunden wird. Eine Seite, die „Flachdach sanieren“ mit Ablauf, Preisrahmen und Fotos erklärt, hat eine andere Grundlage.
+
+## 7. Wie neu ist das alles?
+
+Bei frischen Änderungen hilft Geduld. Google nennt für manche Änderungen Stunden, für andere mehrere Monate. Prüfen Sie nach ein bis zwei Wochen erneut statt täglich. Mehr dazu unter [Wie lange dauert SEO?](/wissen/wie-lange-dauert-seo/).
+
+## Ihre Aufgabe
+
+Prüfen Sie heute die Startseite und Ihre wichtigste Leistungsseite mit der URL-Prüfung. Notieren Sie Adresse, Meldung und Datum. Mit diesen drei Angaben kann Ihnen auch jemand anderes sofort helfen.

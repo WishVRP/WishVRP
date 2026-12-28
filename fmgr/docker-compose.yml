@@ -1,0 +1,46 @@
+# Datenbank, Website und Abrufdienst. Der Abrufdienst hat keinen Zugriff auf die Datenbank.
+x-bau: &bau
+  context: .
+  args: [SITE_MODE, SITE_URL, OPERATOR_NAME, OPERATOR_STREET, OPERATOR_CITY, OPERATOR_REPRESENTED_BY, OPERATOR_EMAIL, OPERATOR_PHONE, OPERATOR_VAT_ID, TAX_MODE, APPROVED_PRICES, APPROVED_PRIVACY, APPROVED_IMPRINT, PROMO_ACTIVE, PROMO_MONTHLY_DURATION, CHECKER_ENABLED, MEASURE_FUNNEL, KI_TRAINING, RETENTION_INQUIRY_DAYS]
+x-hart: &hart
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment: { POSTGRES_USER: fmgr, POSTGRES_DB: fmgr, POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD in .env setzen}" }
+    volumes: [db:/var/lib/postgresql/data]
+    networks: [intern]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U fmgr"], interval: 5s, retries: 12 }
+  migration:
+    build: { <<: *bau, target: werkzeug }
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://fmgr:${DB_PASSWORD}@db:5432/fmgr" }
+    networks: [intern]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    <<: *hart
+    build: { <<: *bau, target: web }
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://fmgr:${DB_PASSWORD}@db:5432/fmgr", CHECKER_URL: "http://checker:4100" }
+    ports: ["127.0.0.1:3000:3000"]
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000"]
+    networks: [intern, pruefung, aussen]
+    depends_on: { migration: { condition: service_completed_successfully } }
+  checker:
+    <<: *hart
+    build: { <<: *bau, target: checker }
+    environment: { CHECKER_TOKEN: "${CHECKER_TOKEN:?CHECKER_TOKEN in .env setzen}" }
+    tmpfs: ["/tmp"]
+    mem_limit: 256m
+    pids_limit: 100
+    networks: [pruefung, abruf]
+networks:
+  intern: { internal: true }
+  pruefung: { internal: true }
+  aussen: {}
+  abruf: {}
+volumes: { db: {} }

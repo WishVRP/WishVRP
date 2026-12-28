@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
+import { euro, offers, type OfferKey } from "../config/offers";
 
 /** Inhalte liegen als geprüfte MDX-Dateien im Repository. Kein Editor führt fremden Code aus. */
 const schema = z.object({
@@ -30,7 +31,8 @@ export function allDocs(): Doc[] {
       const r = schema.safeParse(data);
       if (!r.success) throw new Error(`content/${bereich}/${f}: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
       const slug = f.replace(/\.mdx$/, "");
-      out.push({ ...r.data, slug, bereich, path: `/${bereich}/${slug}/`, body: content, words: content.split(/\s+/).length });
+      const kurz = r.data.kurz.replace(/<Preis angebot="(\w+)" \/>/g, (_, k: OfferKey) => euro(offers[k].regularCents));
+      out.push({ ...r.data, kurz, slug, bereich, path: `/${bereich}/${slug}/`, body: content, words: content.split(/\s+/).length });
     }
   }
   return (cache = out);

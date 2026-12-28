@@ -1,0 +1,79 @@
+---
+title: "Strukturierte Daten: Was JSON-LD wirklich bringt – FMGR"
+description: "Strukturierte Daten erklären Suchmaschinen, was auf einer Seite steht. Welche Typen für kleine Betriebe sinnvoll sind und welche Angaben Ärger machen."
+h1: "Strukturierte Daten verständlich erklärt"
+kurz: "Strukturierte Daten wiederholen sichtbare Angaben in einer Form, die Maschinen sicher lesen können. Sie können besondere Darstellungen in der Suche ermöglichen, erzwingen aber keine. Zeichnen Sie nur aus, was auf der Seite steht und stimmt."
+art: Grundlagen
+thema: Technik
+status: freigegeben
+stand: 2026-12-28
+pruefen_bis: 2027-06-28
+begriff: "strukturierte daten einfach erklärt"
+absicht: lernen
+minuten: 5
+cta: bestand
+probe: "Kommentiertes Beispiel für eine Kursseite"
+fragen:
+  - "Was ist JSON-LD?"
+  - "Welche strukturierten Daten braucht ein lokaler Betrieb?"
+  - "Bringen FAQ-Daten noch etwas?"
+naechste:
+  - /tools/json-ld-pruefer/
+  - /wissen/zitierfaehige-antworten/
+  - /wissen/noindex-robots-canonical/
+quellen:
+  - titel: "Google: Einführung in strukturierte Daten"
+    url: "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Änderungsprotokoll der Suchdokumentation"
+    url: "https://developers.google.com/search/updates?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Website für generative KI-Funktionen optimieren"
+    url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide?hl=de"
+    abruf: 2026-12-28
+---
+
+## Ein Etikett für Angaben
+
+Menschen erkennen „89 €“ neben „2 Stunden“ als Preis und Dauer. Software muss raten. Strukturierte Daten kleben ein Etikett daran: Das ist der Preis, das die Währung, das der Anbieter. Google empfiehlt dafür das Format JSON-LD, einen kleinen Datenblock im Quelltext.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Messer schärfen",
+  "provider": { "@type": "Organization", "name": "Musterschmiede" },
+  "offers": { "@type": "Offer", "price": "12.00", "priceCurrency": "EUR" }
+}
+```
+
+Die Angaben sind erfunden. Beachten Sie den Punkt im Preis: `12.00`, nicht `12,00`.
+
+## Was sich für kleine Betriebe lohnt
+
+| Typ | Wofür | Achtung |
+|---|---|---|
+| Organization oder LocalBusiness | Name, Logo, Adresse, Telefon | Muss mit Impressum und Unternehmensprofil übereinstimmen |
+| BreadcrumbList | Pfad der Seite | Einfach, fehlerarm |
+| Service oder Product | Leistung oder Ware mit Preis | Nur sichtbare, aktuelle Preise |
+| Event | Kurse mit festem Termin | Vergangene Termine entfernen |
+| Article | Ratgeber | Echtes Datum, echter Autor |
+
+Fangen Sie mit einem Typ an, der zur Seite passt. Mehr Blöcke machen eine Seite nicht besser.
+
+## Was sie nicht können
+
+Ein gültiger Datenblock garantiert keine besondere Darstellung. Ob Google eine zeigt, entscheidet Google. Für die KI-Funktionen der Google-Suche brauchen Sie laut Google kein eigenes Markup.
+
+Die ausklappbaren FAQ-Ergebnisse zeigt Google nicht mehr an, seit 2026 ist auch die Dokumentation dazu entfernt. Fragen und Antworten auf der Seite bleiben für Leser sinnvoll. Nur der Grund „mehr Platz bei Google“ ist weggefallen.
+
+## Fehler mit Folgen
+
+- **Erfundene Sterne.** Bewertungen auszeichnen, die niemand abgegeben hat, ist Täuschung und kann zu Maßnahmen von Google führen.
+- **Unsichtbare Angaben.** Was im Datenblock steht, muss auch auf der Seite stehen.
+- **Vergessene Werte.** Der Preis steigt, der Datenblock bleibt. Lassen Sie beide aus derselben Quelle erzeugen.
+- **Ein fehlendes Komma.** Dann ist der ganze Block unlesbar. Der [JSON-LD-Prüfer](/tools/json-ld-pruefer/) nennt Ihnen die Zeile.
+
+## Ihre Aufgabe
+
+Suchen Sie im Quelltext Ihrer Startseite nach `ld+json`. Steht dort etwas, vergleichen Sie Name, Adresse und Telefon mit dem Impressum. Abweichungen zuerst beheben, danach über neue Typen nachdenken. Ob eine Seite für besondere Darstellungen infrage kommt, zeigt der [Test für Rich-Suchergebnisse](https://search.google.com/test/rich-results) von Google.

@@ -1,0 +1,78 @@
+---
+title: "Weiterleitungsplan erstellen: Schritt für Schritt – FMGR"
+description: "Alte Adressen auf neue Seiten umleiten: So sammeln Sie URLs, ordnen passende Ziele zu, vermeiden Ketten und testen den Plan. Mit Beispieltabelle."
+h1: "So erstellen Sie einen Weiterleitungsplan"
+kurz: "Ein Weiterleitungsplan ordnet jeder alten Adresse die Seite zu, die dieselbe Frage beantwortet. Dauerhafte Umzüge erhalten den Status 301 oder 308. Alles pauschal auf die Startseite zu leiten, hilft weder Besuchern noch Google."
+art: Anleitung
+thema: Technik
+status: freigegeben
+stand: 2026-12-28
+pruefen_bis: 2027-06-28
+begriff: "weiterleitungsplan erstellen"
+absicht: direkt testen
+minuten: 6
+cta: neubau
+probe: "Beispielplan mit fünf Entscheidungen und Begründung"
+fragen:
+  - "Was ist eine 301-Weiterleitung?"
+  - "Wohin leite ich eine gelöschte Seite um?"
+  - "Was ist eine Weiterleitungskette?"
+naechste:
+  - /tools/weiterleitungsplan/
+  - /wissen/website-relaunch-seo-ablauf/
+  - /wissen/noindex-robots-canonical/
+quellen:
+  - titel: "Google: Weiterleitungen und die Google Suche"
+    url: "https://developers.google.com/search/docs/crawling-indexing/301-redirects?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Website migrieren"
+    url: "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes?hl=de"
+    abruf: 2026-12-28
+---
+
+## Wann Sie den Plan brauchen
+
+Immer, wenn eine öffentliche Adresse wegfällt oder sich ändert: Relaunch, neue Domain, zusammengelegte Seiten, umbenannte Leistung. Alte Adressen leben weiter, in Lesezeichen, in Google, auf gedruckten Flyern und in Links von Partnern.
+
+## Schritt 1: Alle Adressen sammeln
+
+Legen Sie eine Tabelle an und füllen Sie sie aus mehreren Quellen: Sitemap, Leistungsbericht der Search Console, Zugriffsprotokolle, Visitenkarten und Prospekte. Entfernen Sie Doppelte. `/Kurse`, `/kurse` und `/kurse/` können drei verschiedene Adressen sein.
+
+## Schritt 2: Das passende Ziel wählen
+
+Fragen Sie bei jeder Zeile: Was wollte jemand auf der alten Seite? Wo findet er das jetzt?
+
+| Alte Adresse | Entscheidung | Begründung |
+|---|---|---|
+| `/kurs-paare.html` | 301 auf `/schmieden-zu-zweit/` | Gleiches Angebot, neuer Name |
+| `/leistungen/schleifen` | 301 auf `/messer-schaerfen/` | Gleiche Frage, bessere Seite |
+| `/aktion-ostern-2019` | 410 oder 404 | Kein Ersatz, niemand sucht danach |
+| `/team/meyer` | 301 auf `/ueber-uns/` | Übergeordnete Seite hilft noch |
+| `/kurse/` | bleibt | Adresse ist gut, nichts ändern |
+
+Gibt es kein sinnvolles Ziel, ist eine ehrliche Fehlerseite besser als ein Sprung ins Unerwartete. Gestalten Sie sie so, dass von dort Wege weiterführen.
+
+## Schritt 3: Die richtige Art
+
+- **301 oder 308** für dauerhafte Umzüge. In den Ergebnissen erscheint das neue Ziel.
+- **302 oder 307** für vorübergehende Umwege, zum Beispiel während einer Wartung. In den Ergebnissen bleibt die alte Adresse.
+
+Richten Sie Weiterleitungen auf dem Server oder im Redaktionssystem ein. Umleitungen per JavaScript sind laut Google nur der letzte Ausweg.
+
+## Schritt 4: Ketten und Schleifen auflösen
+
+Aus zwei Relaunches entsteht schnell: A führt zu B, B führt zu C. Tragen Sie A direkt auf C um. Google folgt zwar mehreren Schritten, empfiehlt aber den direkten Weg. Für Menschen bedeutet jeder Schritt Wartezeit. Bei einer Schleife zeigt A auf B und B auf A, dann lädt gar nichts mehr.
+
+Das Werkzeug [Weiterleitungsplan](/tools/weiterleitungsplan/) findet beides in Ihrer Liste und gibt Regeln für Apache, Nginx oder eine CSV-Datei aus. Es arbeitet nur in Ihrem Browser.
+
+## Schritt 5: Interne Links anpassen
+
+Eine Weiterleitung ist kein Ersatz für saubere Links. Menü, Texte und Sitemap sollen direkt auf die neuen Adressen zeigen. Sonst läuft jeder Klick auf Ihrer eigenen Website über einen Umweg.
+
+## Schritt 6: Testen und behalten
+
+Rufen Sie nach dem Umzug jede wichtige alte Adresse auf. Beobachten Sie danach die Fehlerseiten in den Protokollen, denn dort tauchen die vergessenen Adressen auf. Behalten Sie die Regeln so lange wie möglich, mindestens ein Jahr.
+
+## Ihre Aufgabe
+
+Nehmen Sie die zehn Seiten mit den meisten Klicks. Schreiben Sie für jede das künftige Ziel auf. Fällt Ihnen bei einer keins ein, fehlt vielleicht eine Seite auf der neuen Website.

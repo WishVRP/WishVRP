@@ -1,0 +1,101 @@
+---
+title: "Bot-Zugriff prüfen: Wer darf Ihre Website lesen? – FMGR"
+description: "Googlebot, OAI-SearchBot, GPTBot, PerplexityBot: welche Bots für die Suche da sind, welche fürs Training und wie Sie Ihre robots.txt richtig einstellen."
+h1: "Bot-Zugriff prüfen: Suche erlauben, Training entscheiden"
+kurz: "Suchbots und Trainingsbots sind verschiedene Programme mit eigenen Namen. Sie können zum Beispiel OAI-SearchBot für die ChatGPT-Suche erlauben und GPTBot für das Training sperren. Zuständig ist die robots.txt, manchmal blockiert zusätzlich ein Schutzdienst beim Hosting."
+art: Anleitung
+thema: KI-Suche
+status: freigegeben
+stand: 2026-12-28
+pruefen_bis: 2027-03-28
+begriff: "gptbot robots.txt oai-searchbot"
+absicht: direkt testen
+minuten: 5
+cta: check
+probe: "Drei fertige robots.txt-Varianten"
+fragen:
+  - "Soll ich GPTBot sperren?"
+  - "Was ist OAI-SearchBot?"
+  - "Hält sich jeder Bot an die robots.txt?"
+naechste:
+  - /wissen/noindex-robots-canonical/
+  - /wissen/ki-suche/
+  - /tools/
+quellen:
+  - titel: "OpenAI: Overview of OpenAI Crawlers (englisch)"
+    url: "https://platform.openai.com/docs/bots"
+    abruf: 2026-12-28
+  - titel: "Perplexity: Perplexity Crawlers (englisch)"
+    url: "https://docs.perplexity.ai/guides/bots"
+    abruf: 2026-12-28
+  - titel: "Google: Übersicht der allgemeinen Crawler"
+    url: "https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers?hl=de"
+    abruf: 2026-12-28
+  - titel: "Google: Einführung zu robots.txt-Dateien"
+    url: "https://developers.google.com/search/docs/crawling-indexing/robots/intro?hl=de"
+    abruf: 2026-12-28
+---
+
+## Wer ist wer?
+
+| Name in der robots.txt | Betreiber | Aufgabe |
+|---|---|---|
+| Googlebot | Google | Google-Suche einschließlich der KI-Funktionen in der Suche |
+| Google-Extended | Google | Steuerzeichen für die Nutzung von Inhalten, kein eigener Bot |
+| OAI-SearchBot | OpenAI | Suche in ChatGPT |
+| GPTBot | OpenAI | Inhalte für das Training von Modellen |
+| ChatGPT-User | OpenAI | Abruf, wenn jemand in ChatGPT eine Seite öffnen lässt |
+| PerplexityBot | Perplexity | Suche bei Perplexity, laut Anbieter kein Training |
+| Perplexity-User | Perplexity | Abruf auf Wunsch einer Person |
+
+Stand der Anbieterangaben: 28. Dezember 2026. Namen und Aufgaben ändern sich, prüfen Sie die verlinkten Quellen.
+
+## Drei Varianten
+
+**Alles offen.** Sie möchten gefunden werden und haben nichts gegen Training:
+
+```text
+User-agent: *
+Allow: /
+```
+
+**Suche ja, Training nein.** Für viele Betriebe ein guter Mittelweg:
+
+```text
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+```
+
+**KI-Suche von OpenAI ebenfalls aus.** Dann erscheinen Sie laut OpenAI nicht mehr in Antworten der ChatGPT-Suche, höchstens noch als Link zur Navigation:
+
+```text
+User-agent: OAI-SearchBot
+Disallow: /
+```
+
+OpenAI und Perplexity nennen bis zu etwa 24 Stunden, bis eine Änderung wirkt.
+
+## Grenzen der robots.txt
+
+Sie ist eine Bitte. Seriöse Anbieter halten sich daran, andere nicht. Bei Abrufen, die eine Person selbst auslöst, können die Regeln laut OpenAI und Perplexity unbeachtet bleiben. Vertrauliches gehört deshalb hinter ein Passwort.
+
+Umgekehrt nützt ein „Allow“ nichts, wenn eine Firewall den Bot abweist. Schutzdienste sperren KI-Bots manchmal per Schalter. Fragen Sie Ihr Hosting oder sehen Sie in den Einstellungen nach.
+
+## So prüfen Sie es
+
+1. `ihre-domain.de/robots.txt` im Browser öffnen.
+2. Nach den Namen aus der Tabelle suchen.
+3. Steht unter `User-agent: *` ein `Disallow: /`? Dann ist alles gesperrt, was nicht eigens erlaubt wurde.
+4. In den Zugriffsprotokollen nach „OAI-SearchBot“ suchen und den Status ansehen. Eine 200 bedeutet Erfolg, eine 403 Ablehnung.
+
+Vorsicht bei Protokollen: Jeder kann sich als bekannter Bot ausgeben. Die Anbieter veröffentlichen Listen ihrer echten Adressen.
+
+## Ihre Aufgabe
+
+Entscheiden Sie mit einem Satz: „Unsere Inhalte dürfen für das Training verwendet werden: ja oder nein.“ Schreiben Sie die Entscheidung mit Datum auf und passen Sie die Datei an. Danach prüft der [SEO-Check](/seo-check/), ob Googlebot weiterhin Zugang hat.
