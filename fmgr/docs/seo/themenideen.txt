@@ -1,13 +1,13 @@
 # thema|cluster|absicht|prio|begründung|status|ziel
-Website verbessern lassen statt neu bauen|Kaufinteresse|vergleichen|A|Führt direkt zur Wahl zwischen zwei Angeboten. /leistungen/ beantwortet nur die Kurzfassung.|offen|/wissen/website-verbessern-oder-neu/
+Website verbessern lassen statt neu bauen|Kaufinteresse|vergleichen|A|Führt direkt zur Wahl zwischen zwei Angeboten. /leistungen/ beantwortet nur die Kurzfassung.|Entwurf mit Gliederung|/wissen/website-verbessern-oder-neu/
 SEO-Beratung oder Umsetzung: Was kaufen Sie?|Kaufinteresse|vergleichen|B|Häufiger Streitpunkt in Angeboten, gut mit einer Gegenüberstellung lösbar.|offen|/wissen/seo-beratung-oder-umsetzung/
-SEO-Angebote vergleichen: Fragenliste|Kaufinteresse|vergleichen|A|Suchergebnisse zeigen überwiegend Preisübersichten, kaum prüfbare Fragenlisten.|offen|/wissen/seo-angebote-vergleichen/
+SEO-Angebote vergleichen: Fragenliste|Kaufinteresse|vergleichen|A|Suchergebnisse zeigen überwiegend Preisübersichten, kaum prüfbare Fragenlisten.|Entwurf mit Gliederung|/wissen/seo-angebote-vergleichen/
 Website-Festpreis: Was muss drinstehen?|Kaufinteresse|kaufen|A|Passt zum eigenen Modell und klärt Grenzen vor der Anfrage.|offen|/wissen/website-festpreis/
-Website von einer anderen Agentur übernehmen|Kaufinteresse|lernen|A|Konkreter Anlass mit hoher Dringlichkeit: Zugänge, Rechte, Domain.|offen|/wissen/website-uebernehmen/
-Laufende Website-Pflege: Was fällt wirklich an?|Kaufinteresse|vergleichen|B|Ergänzt /betreuung/ um eine Liste zum Selbermachen.|offen|/wissen/website-pflege/
+Website von einer anderen Agentur übernehmen|Kaufinteresse|lernen|A|Konkreter Anlass mit hoher Dringlichkeit: Zugänge, Rechte, Domain.|Entwurf mit Gliederung|/wissen/website-uebernehmen/
+Laufende Website-Pflege: Was fällt wirklich an?|Kaufinteresse|vergleichen|B|Ergänzt den Beitrag zu laufenden Kosten um eine Liste zum Selbermachen.|Entwurf mit Gliederung|/wissen/website-pflege/
 Vor dem Relaunch optimieren oder danach?|Kaufinteresse|lernen|C|Teilfrage, zuerst als Abschnitt im Relaunch-Beitrag prüfen.|zusammengelegt|/wissen/website-relaunch-seo-ablauf/
 SEO ohne Vertrag und ohne Abo|Kaufinteresse|kaufen|A|Gleiche Absicht wie das Einmalangebot, keine eigene Seite.|zusammengelegt|/seo-geo-optimierung/
-Website-Abo oder Kauf|Kaufinteresse|vergleichen|B|Abo-Angebote erscheinen im Suchergebnis zu Betreuungskosten. Vergleich über drei Jahre hilft.|offen|/wissen/website-abo-oder-kauf/
+Website-Abo oder Kauf|Kaufinteresse|vergleichen|B|Abo-Angebote erscheinen im Suchergebnis zu laufenden Kosten. Vergleich über drei Jahre hilft.|offen|/wissen/website-abo-oder-kauf/
 Was passiert nach Projektende?|Kaufinteresse|lernen|B|Eigentum, Zugänge und Wartung werden selten vorab geklärt.|offen|/wissen/website-uebergabe/
 Rote Flaggen bei Ranking-Garantien|Kaufinteresse|lernen|B|Schützt Leser und erklärt, warum FMGR keine Garantie gibt.|offen|/wissen/ranking-garantie/
 Backlinks kaufen: Risiken|Kaufinteresse|lernen|B|Google-Richtlinien sind eindeutig belegbar.|offen|/wissen/backlinks-kaufen/
@@ -16,7 +16,7 @@ Klickrate verstehen|Grundlagen|lernen|C|Rechner und Impressionen-Beitrag decken 
 Rankings schwanken: normal oder Problem?|Grundlagen|lernen|A|Akuter Anlass, klarer Prüfablauf möglich.|offen|/wissen/ranking-schwankungen/
 Rankings plötzlich weg|Grundlagen|lernen|A|Hohe Dringlichkeit, Google bietet eine Originalquelle zur Fehlersuche.|offen|/wissen/rankings-verloren/
 Durchschnittliche Position richtig lesen|Grundlagen|lernen|B|Missverständliche Kennzahl, Rechenbeispiel möglich.|offen|/wissen/durchschnittliche-position/
-Search Console einrichten|Grundlagen|lernen|A|Voraussetzung für fast jede andere Anleitung.|offen|/wissen/search-console-einrichten/
+Search Console einrichten|Grundlagen|lernen|A|Voraussetzung für fast jede andere Anleitung.|Entwurf mit Gliederung|/wissen/search-console-einrichten/
 Search Console: Zugriff für Dienstleister geben|Grundlagen|lernen|A|Wird in jedem Projekt gebraucht, ersetzt Passwortweitergabe.|offen|/wissen/search-console-zugriff/
 Bing Webmaster Tools für kleine Betriebe|Grundlagen|lernen|B|Eigene Suchdaten außerhalb von Google, wenig Aufwand.|offen|/wissen/bing-webmaster-tools/
 Sichtbarkeitsindex: Was er sagt und was nicht|Grundlagen|lernen|C|Für kleine Websites oft ungeeignet. Kurzer Beitrag genügt.|offen|/wissen/sichtbarkeitsindex/
@@ -26,7 +26,7 @@ Konkurrenten in der Suche finden|Grundlagen|lernen|B|Wettbewerber im Markt und i
 Alte Beiträge aktualisieren oder löschen|Grundlagen|lernen|B|Häufig größerer Nutzen als neue Seiten.|offen|/wissen/inhalte-aktualisieren/
 Doppelte Themen zusammenlegen|Grundlagen|lernen|B|Löst konkurrierende eigene Seiten, mit Entscheidungstabelle.|offen|/wissen/seiten-zusammenlegen/
 Einen Text für eine Leistungsseite schreiben|Grundlagen|lernen|A|Direkt nutzbar, ergänzt das Briefing-Werkzeug.|offen|/wissen/leistungsseite-schreiben/
-Preise auf der Website nennen?|Grundlagen|vergleichen|A|Wiederkehrende Frage bei Handwerk und Kursen, wirkt auf Anfragen.|offen|/wissen/preise-auf-der-website/
+Preise auf der Website nennen?|Grundlagen|vergleichen|A|Wiederkehrende Frage bei Handwerk und Kursen, wirkt auf Anfragen.|Entwurf mit Gliederung|/wissen/preise-auf-der-website/
 sitemap.xml: Wozu und wie?|Technik|lernen|B|Kleine Websites brauchen sie nicht zwingend. Das lässt sich belegen.|offen|/wissen/sitemap/
 404-Fehler: Welche sind egal?|Technik|lernen|A|Search-Console-Meldungen verunsichern. Klare Sortierung hilft.|offen|/wissen/404-fehler/
 Weiterleitungsketten auflösen|Technik|direkt testen|C|Werkzeug und Anleitung decken es ab.|zusammengelegt|/tools/weiterleitungsplan/

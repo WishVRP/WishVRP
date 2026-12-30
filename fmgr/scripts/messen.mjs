@@ -1,7 +1,7 @@
 // Labormessung am gebauten Stand: Chromium, Netz 1,6 Mbit/s mit 150 ms Laufzeit, Prozessor vierfach gebremst, 390 × 844. Median aus drei Läufen. Keine Felddaten.
 import { chromium } from "playwright";
 const base = process.argv[2] ?? "http://localhost:3000";
-const seiten = ["/", "/seo-check/", "/preise/", "/ergebnisse/messermanufaktur-ulbrich/", "/wissen/", "/wissen/viele-impressionen-wenige-klicks/", "/projektanfrage/"];
+const seiten = process.argv[3]?.split(",") ?? ["/", "/seo-check/", "/preise/", "/ergebnisse/messermanufaktur-ulbrich/", "/wissen/", "/wissen/viele-impressionen-wenige-klicks/", "/projektanfrage/"];
 const med = (a) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const b = await chromium.launch();
 async function lauf(pfad, desktop) {

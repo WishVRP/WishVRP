@@ -9,7 +9,7 @@ export default function Page() {
     <>
       <PageHead crumbs={[{ name: "Werkzeuge", path: "/tools/" }]} title="Welche Aufgabe steht an?" intro="Sieben Werkzeuge, die in Ihrem Browser laufen. Ohne Konto, mit Beispieldaten zum Ausprobieren." />
       <section className="sek papier"><div className="w"><ul className="aufgaben-wahl">{corePages.filter((p) => p.group === "werkzeug").map((p) => <li key={p.path}><Link href={p.path}><span className="leise">{wann[p.path]}</span><strong>{p.name}</strong><span className="pfeil-link">{p.cta} <span aria-hidden="true">→</span></span></Link></li>)}</ul></div></section>
-      <ClosingCheck title="Das achte Werkzeug: der SEO-Check" text="Er liest eine ganze Seite und sagt, womit Sie anfangen können." />
+      <ClosingCheck title="Das achte Werkzeug: der Website-Check" text="Er liest eine ganze Seite und sagt, womit Sie anfangen können." />
     </>
   );
 }

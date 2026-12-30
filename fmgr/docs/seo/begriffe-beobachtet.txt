@@ -10,4 +10,4 @@ SEO für Dachdecker|vergleichen|Branchen|/branchen/dachdecker/|B|Agenturseiten u
 Google findet meine Website nicht|lernen|Technik|/wissen/google-findet-meine-website-nicht/|A|Google-Hilfe steht oben. Lücke: kurze Reihenfolge für Laien
 in ChatGPT gefunden werden|lernen|KI-Suche|/wissen/ki-suche/|A|Medien und Agenturen, wenige Wirksamkeitsbelege. Lücke: nüchterne Einordnung mit Primärquellen
 Website Relaunch SEO Checkliste|direkt testen|Relaunch|/tools/relaunch-checkliste/|A|Ratgeber und PDF-Listen. Lücke: abhakbar ohne Kontaktdaten
-Website Betreuung monatlich Kosten|vergleichen|Betreuung|/betreuung/|B|Hosting- und Wartungsratgeber, Absicht gemischt
+Website Betreuung monatlich Kosten|vergleichen|Support|/wissen/laufende-kosten-website/|B|Hosting- und Wartungsratgeber, Absicht gemischt

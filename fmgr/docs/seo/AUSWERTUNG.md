@@ -1,6 +1,6 @@
-# Monatliche Auswertung
+# Suchdaten auswerten
 
-Für FMGR selbst und für Kunden mit Betreuung. Jede Website behält ihre eigene Property. Kundendaten kommen nie in die Property von FMGR.
+Für die eigene Website von FMGR und für die Vorher-nachher-Dokumentation einzelner Projekte. Laufende Auswertungen sind kein Angebot. Jede Website behält ihre eigene Property. Kundendaten kommen nie in die Property von FMGR.
 
 1. **Zeitraum:** 28 vollständige Tage gegen die 28 Tage davor. Wenn vorhanden, zusätzlich derselbe Zeitraum im Vorjahr. Die letzten drei Tage weglassen, sie können vorläufig sein.
 2. **Trennen:** Smartphone und Desktop, Suchen mit und ohne Firmennamen, Thema, Zielseite.

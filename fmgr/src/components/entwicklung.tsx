@@ -19,7 +19,7 @@ export function Entwicklung() {
       <div className="saeulen" style={{ "--oben": oben } as React.CSSProperties}>
         <div className="linien" aria-hidden="true">{Array.from({ length: oben / stufe + 1 }, (_, i) => oben - i * stufe).filter((v, i) => oben / stufe <= 5 || i % 2 === 0).map((v) => <span key={v} style={{ bottom: `${(v / oben) * 100}%` }}>{num(v)}</span>)}</div>
         {zeiten.map((z, i) => (
-          <button key={z.label} type="button" className="saeule" aria-pressed={an === i} onMouseEnter={() => setAn(i)} onFocus={() => setAn(i)} onClick={() => setAn(i)} aria-label={`${z.label}: ${num(r.werte[i])} ${r.titel}${t ? `, davon ${num(t.werte[i])} ${t.name}` : ""}`}>
+          <button key={z.label} type="button" className="saeule" aria-pressed={an === i} onMouseEnter={() => setAn(i)} onFocus={() => setAn(i)} onClick={() => setAn(i)}>
             <span className="turm"><span className={`voll${t ? " matt" : ""}${i ? " neu" : ""}`} style={{ height: `${(r.werte[i] / oben) * 100}%` }}><b>{num(r.werte[i])}</b>{t && <span className="teil" style={{ height: `${(t.werte[i] / r.werte[i]) * 100}%` }}><b>{num(t.werte[i])}</b></span>}</span></span>
             <span className="zeit">{z.short}</span>
           </button>

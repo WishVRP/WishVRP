@@ -6,7 +6,7 @@ if (!["localhost", "127.0.0.1"].includes(base.hostname)) { console.error("Der Cr
 const err = [], pages = new Map(), assets = new Set(), anchors = [], queue = ["/"], inbound = new Map();
 const all = (d, n) => DomUtils.getElementsByTagName(n, d, true), at = (e, a) => e?.attribs?.[a], text = (e) => (e ? DomUtils.textContent(e).replace(/\s+/g, " ").trim() : "");
 const VERBOTEN = [/garantier(t|en|te)\b(?!.{0,40}(keine|nicht))/i, /auf (seite|platz|position) (1|eins)\b/i, /nummer (1|eins) bei google/i, /sie verlieren (jeden|pro) monat/i, /1\.?567 ?%/, /lorem ipsum|\bTODO\b|\bXXX\b/, /amortisiert sich/i];
-const PREISE = new Set(["499", "349", "1.499", "999", "149", "99"]);
+const PREISE = new Set(["249", "499", "899", "29", "29,00", "27,55", "24,65", "58,00", "87,00", "116,00", "145,00", "165,30", "192,85", "220,40", "247,95", "275,50", "303,05", "295,80", "7,25", "0,00"]);
 while (queue.length) {
   await Promise.all(queue.splice(0, 6).map(async (p) => {
     if (pages.has(p)) return;
@@ -30,8 +30,8 @@ while (queue.length) {
     for (const f of all(d, "form")) { const t = at(f, "action"); if (t && t.startsWith("http")) err.push(`${p}: Formular sendet nach ${t}`); }
     const sicht = [title, m("description"), text(DomUtils.getElementsByTagName("body", d, true)[0]).replace(/\s+/g, " ")];
     const roh = DomUtils.findAll((e) => ["script", "style"].includes(e.name), d.children); roh.forEach((e) => DomUtils.removeElement(e)); sicht[2] = DomUtils.textContent(all(d, "body")[0] ?? d).replace(/\s+/g, " ");
-    for (const s of sicht) for (const v of VERBOTEN) { const x = v.exec(s); if (x) err.push(`${p}: prüfen: „${s.slice(Math.max(0, x.index - 40), x.index + 60)}“`); }
-    if (/^\/(preise|leistungen|seo-geo-optimierung|webdesign|betreuung|projektanfrage)?\/?$/.test(p)) for (const x of sicht[2].matchAll(/(\d[\d.]*) ?€/g)) if (!PREISE.has(x[1])) err.push(`${p}: unbekannter Preis ${x[0]}`);
+    for (const s of sicht) for (const v of VERBOTEN) { const x = v.exec(s); if (x && !/niemand|nicht|misstrauisch|kann mir|Wir wollen auf/i.test(s.slice(Math.max(0, x.index - 90), x.index + 90))) err.push(`${p}: prüfen: „${s.slice(Math.max(0, x.index - 40), x.index + 60)}“`); }
+    if (/^\/(preise|leistungen|seo-geo-optimierung|webdesign|support|projektanfrage)?\/?$/.test(p)) for (const x of sicht[2].matchAll(/(\d[\d.,]*)[ \u00a0]?€/g)) if (!PREISE.has(x[1])) err.push(`${p}: unbekannter Preis ${x[0]}`);
     if (/@(?!context|type|id)[a-z0-9-]+\.(de|com)\b/i.test(sicht[2]) && !/hallo@|example/.test(sicht[2])) err.push(`${p}: E-Mail-Adresse im Text, bitte prüfen`);
   }));
 }

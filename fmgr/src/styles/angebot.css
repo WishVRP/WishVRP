@@ -128,3 +128,5 @@
 .entwicklung .umschalter button[aria-pressed="true"] { background: #efb58a; color: #1a120c; }
 .seitenkopf.mit-bild h1 { font-size: clamp(2.1rem, 3.5vw, 3.3rem); }
 @media (max-width: 40rem) { .fall .tab th, .fall .tab td { padding-inline: .3rem; font-size: .85rem; } .fall .tab th:first-child, .fall .tab td:first-child { padding-left: 0; } .fall .tab tr > :last-child { padding-right: 0; } }
+.fuss-gitter > * { min-width: 0; } .fuss li a, .fuss h2 { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 22rem) { .fuss-gitter { column-gap: 1rem; } .fuss li a { font-size: .9375rem; } }

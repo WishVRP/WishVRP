@@ -12,7 +12,7 @@ export const landing: Seite[] = [
       { h: "Agentur, Baukasten oder jemand aus dem Bekanntenkreis?", text: ["Ein Baukasten kostet wenig Geld und viel Zeit. Er passt, wenn Sie gern selbst gestalten und schreiben. Der Neffe hilft oft gut am Anfang, ist aber selten da, wenn zwei Jahre später etwas nicht geht.", "Eine Agentur lohnt sich, wenn Sie Ihre Abende anders nutzen möchten und jemand an Suchmaschinen, Smartphones und Ladezeit denken soll. [Selbst machen oder machen lassen?](/wissen/website-selbst-erstellen-oder-erstellen-lassen/) hilft bei der Entscheidung."] },
     ],
     faq: [["Wie lange dauert es?", "Das hängt vor allem davon ab, wann Texte, Bilder und Rückmeldungen da sind. Einen Zeitplan nennen wir im Angebot. [Was Projekte schnell oder langsam macht](/wissen/wie-lange-dauert-eine-website/)"], ["Entstehen monatliche Kosten?", "Bei uns nicht. Hosting und Domain zahlen Sie direkt beim Anbieter. [Support](/support/) ist freiwillig."], ["Kann ich später selbst etwas ändern?", "Ja. Bei Business und Premium gehört eine Einweisung dazu."], ["Was ist, wenn mir der Entwurf nicht gefällt?", "Je nach Paket sind eine bis drei Korrekturrunden enthalten. Am meisten hilft es, wenn Sie vorab [Designbeispiele](/webdesign/beispiele/) auswählen, die Ihnen gefallen."]],
-    weiter: ["/website-kosten/", "/webdesign/beispiele/", "/unternehmenswebsite/", "/onepager-erstellen-lassen/"] },
+    weiter: ["/website-kosten/", "/webdesign/beispiele/", "/website-fuer-kleinunternehmen/", "/onepager-erstellen-lassen/"] },
 
   { path: "/onepager-erstellen-lassen/", eltern: W, angebot: "onepager", umfang: "onepager", designs: ["hundesalon", "tattoo-studio", "kosmetikstudio"],
     h1: "Onepager erstellen lassen: eine Seite, die alles sagt", intro: "Ihr Angebot, ein paar gute Bilder und ein klarer Weg zum Kontakt. Mehr braucht es zum Start oft nicht.",
@@ -50,7 +50,7 @@ export const landing: Seite[] = [
       { h: "Ein Beispiel für eine einzige Seite", ton: "dunkel", schritte: [["„Ich plane kleine Bäder, in denen man sich bewegen kann“", "Einstieg mit Portrait und Knopf „Erstgespräch vereinbaren“"], ["Drei Projekte mit Grundriss, Dauer und Preisrahmen", "Der Teil, den Interessierte wirklich lesen"], ["So arbeite ich", "Vier Schritte, jeweils mit der Zeit, die Sie dafür brauchen"], ["Kontakt", "Telefonzeiten, E-Mail und ein kurzes Formular"]], fuss: "Erfundenes Beispiel für eine Innenarchitektin oder einen Innenarchitekten." },
     ],
     faq: [["Ich habe noch keine Referenzen. Und jetzt?", "Beschreiben Sie Ihr Vorgehen an einem Beispiel und nennen Sie es auch so. Erfinden Sie keine Kunden."], ["Brauche ich ein Logo?", "Nein. Ihr Name in einer guten Schrift reicht völlig."], ["Reicht mein Social-Media-Profil?", "Es hilft, aber Sie entscheiden dort nicht über Reichweite und Regeln. Eine eigene Adresse bleibt Ihnen."], ["Muss meine Privatanschrift ins Impressum?", "Was genau hinein muss, klärt eine Rechtsberatung. Wir bauen ein, was Sie uns geben, und beraten nicht zu Rechtsfragen."]],
-    weiter: ["/onepager-erstellen-lassen/", "/website-fuer-existenzgruender/", "/webdesign/beispiele/", "/chatgpt-sichtbarkeit/"] },
+    weiter: ["/onepager-erstellen-lassen/", "/website-fuer-existenzgruender/", "/webdesign/beispiele/", "/website-fuer-kleinunternehmen/"] },
 
   { path: "/website-fuer-existenzgruender/", eltern: W, angebot: "onepager", designs: ["cafe", "fitnessstudio", "hundesalon"],
     h1: "Gegründet? Dann klein und richtig anfangen", intro: "Am Anfang ändert sich vieles noch. Deshalb genügt zuerst ein sauberer Auftritt, der später mitwachsen kann.",
@@ -111,7 +111,7 @@ export const landing: Seite[] = [
       { h: "Was OnPage nicht kann", ton: "dunkel", text: ["Es ersetzt keine Nachfrage. Sucht niemand nach Ihrem Angebot, bringt auch der beste Titel keine Besucher. Und wie stark andere Websites auf Sie verweisen, ändert sich dadurch nicht."] },
     ],
     faq: [["Wie oft muss ein Suchbegriff im Text vorkommen?", "Dafür gibt es keine sinnvolle Zahl. Schreiben Sie so, dass die Frage beantwortet ist. Künstliche Wiederholungen schaden der Lesbarkeit."], ["Schreiben Sie meine Texte komplett neu?", "Bei der Optimierung verbessern wir vorhandene Texte. Fehlt eine ganze Leistung, besprechen wir das vorher."], ["Behalten Sie meinen Ton bei?", "Ja. Sie geben alle Änderungen frei, bevor das Projekt endet."]],
-    weiter: ["/wissen/titel-und-beschreibung-schreiben/", "/tools/snippet-vorschau/", "/technisches-seo/", "/ki-sichtbarkeit/"] },
+    weiter: ["/wissen/titel-und-beschreibung-schreiben/", "/tools/snippet-vorschau/", "/technisches-seo/", "/google-ranking-verbessern/"] },
 
   { path: "/lokales-seo/", eltern: S, angebot: "seo",
     h1: "Lokales SEO: gefunden werden, wo Sie arbeiten", intro: "Wer „Dachdecker in der Nähe“ sucht, sieht zuerst eine Karte und dann Websites. Beides sollte dieselben, vollständigen Angaben zeigen.",
@@ -121,7 +121,7 @@ export const landing: Seite[] = [
       { h: "Bitte keine 40 Stadtseiten", ton: "dunkel", text: ["Seiten, auf denen nur der Ortsname wechselt, helfen niemandem. Google zählt solche Brückenseiten zu den Verstößen gegen seine Spam-Richtlinien.", "Eine Ortsseite lohnt sich, wenn Sie dort etwas Eigenes zu sagen haben: ein Projekt, eine Besonderheit bei Genehmigungen, eine eigene Adresse. [Lokale Leistungsseiten ohne doppelte Texte](/wissen/lokale-leistungsseiten/)"] },
     ],
     faq: [["Richten Sie mein Unternehmensprofil ein?", "Das machen Sie am besten selbst, denn Google verlangt eine Bestätigung vom Inhaber. Unsere [Anleitung](/wissen/google-unternehmensprofil-einrichten/) führt durch alle Schritte."], ["Wie viele Standorte sind im Preis enthalten?", "Einer. Mehrere Standorte rechnen wir einzeln."], ["Darf ich um Bewertungen bitten?", "Bitten ja, dafür bezahlen oder auswählen, wer schreiben darf, nein. Fragen Sie nach jedem Auftrag auf dieselbe Weise."]],
-    weiter: ["/wissen/lokale-suche/", "/branchen/", "/onpage-seo/", "/seo-check/"] },
+    weiter: ["/wissen/lokale-suche/", "/branchen/", "/seo-fuer-kleinunternehmen/", "/seo-check/"] },
 
   { path: "/google-ranking-verbessern/", eltern: S, angebot: "check",
     h1: "Google-Ranking verbessern: sieben Schritte, die sich lohnen", intro: "Nicht alles auf einmal. Diese Reihenfolge verhindert, dass Sie Texte schreiben, die Google gar nicht lesen darf.",

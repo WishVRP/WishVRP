@@ -1,6 +1,12 @@
 # Ablauf 2: Neue Website
 
-Umfang: insgesamt bis zu 15 Inhaltsseiten, 2 Korrekturrunden, 1 Standort, 1 Sprache. Shops, Buchungssysteme und Datenübernahmen separat anbieten.
+| Paket | Seiten | Texte | Korrekturrunden |
+|---|---|---|---|
+| Onepager | 1 Seite, bis zu 6 Bereiche | liefert der Kunde | 1 |
+| Business | bis zu 7 | im vereinbarten Umfang | 2 |
+| Premium | bis zu 15 | im vereinbarten Umfang | 3 |
+
+Impressum und Datenschutz zählen nicht mit. Shops, Buchungssysteme, Portale und weitere Sprachen einzeln anbieten. Verbindlich ist der Umfang im angenommenen Angebot.
 
 ## 1. Zugänge
 - [ ] Domainverwaltung: Der Kunde bleibt Inhaber und ändert Einträge selbst oder lädt uns ein
@@ -31,7 +37,7 @@ Startseite und wichtigste Leistung zuerst. An ihnen klären sich Ton, Bildsprach
 - [ ] Entwurf: Startseite und eine Leistungsseite, Smartphone zuerst
 - [ ] Korrekturrunde 1: gesammelt, schriftlich
 - [ ] Übrige Seiten, Texte, Bilder, Formular mit Testempfänger
-- [ ] Korrekturrunde 2: gesammelt, schriftlich. Weitere Wünsche als Zusatz anbieten
+- [ ] Weitere Korrekturrunden je nach Paket, gesammelt über den Kundenbereich. Das System zählt mit. Mehr nur als Zusatz
 - [ ] Titel, Beschreibungen, interne Links, strukturierte Daten, Sitemap
 - [ ] Rechtstexte liefert oder prüft der Kunde mit Fachleuten
 
@@ -50,7 +56,7 @@ Startseite und wichtigste Leistung zuerst. An ihnen klären sich Ton, Bildsprach
 ## 10. Rückfallplan
 Alte Website mindestens 30 Tage startklar halten. DNS-Laufzeit vor dem Umzug senken. Bei Ausfall des Kontaktwegs oder vieler Serverfehler zurückschalten und Kunden anrufen.
 
-## 11. Bericht und Übergabe
+## 11. Übergabe
 - [ ] Einweisung mit den drei häufigsten Aufgaben
 - [ ] Liste: Konten, Verträge, Lizenzen, Kosten, Bildrechte
-- [ ] Auswertung nach 30 Tagen mit der [Berichtsvorlage](BERICHTSVORLAGE.md)
+- [ ] Projekt auf „Abgeschlossen“ setzen. Gebuchter Support beginnt damit von selbst

@@ -13,10 +13,10 @@ async function anfrage(p: Page, o: { angebot: string; firma: string; mail: strin
   await p.getByLabel("Geschäftliche E-Mail-Adresse").fill(o.mail); await weiter(p);
   await expect(p.getByRole("heading", { name: "Stimmt alles?" })).toBeFocused();
 }
-const absenden = (p: Page) => p.getByRole("button", { name: "Unverbindlich anfragen" });
+const absenden = (p: Page) => p.getByRole("button", { name: "Unverbindliches Angebot anfordern" });
 
 test("Neuprojekt ohne Domain, fehlende Einwilligung, doppelter Klick", async ({ page }) => {
-  await anfrage(page, { angebot: "Neue Website gestalten", firma: "Testdach Eins", mail: "eins@test.example" });
+  await anfrage(page, { angebot: "Onepager", firma: "Testdach Eins", mail: "eins@test.example" });
   await absenden(page).click();
   await expect(page.locator("#e-privacy")).toBeVisible();
   await page.getByRole("checkbox").check();
@@ -26,17 +26,17 @@ test("Neuprojekt ohne Domain, fehlende Einwilligung, doppelter Klick", async ({ 
   expect(await axe(page)).toEqual([]);
 });
 test("Pflichtfelder: bestehende Website braucht eine Adresse", async ({ page }) => {
-  await page.goto("/projektanfrage/?leistung=bestand");
-  await page.locator("fieldset").getByText("Vorhandene Website verbessern", { exact: true }).click(); await weiter(page); await weiter(page);
+  await page.goto("/projektanfrage/?leistung=seo");
+  await page.locator("fieldset").getByText("SEO & GEO Komplettoptimierung", { exact: true }).click(); await weiter(page); await weiter(page);
   await expect(page.getByLabel("Adresse der Website")).toBeFocused();
   await expect(page.getByLabel("Adresse der Website")).toHaveAttribute("aria-invalid", "true");
 });
 test("Anfrage funktioniert auch ohne JavaScript", async ({ browser }) => {
   const c = await browser.newContext({ javaScriptEnabled: false, baseURL: "http://localhost:3100", extraHTTPHeaders: { "x-forwarded-for": "203.0.113.9" } }), p = await c.newPage();
   await p.goto("/projektanfrage/");
-  await p.locator('input[name=offer][value=betreuung]').check();
+  await p.locator('input[name=offer][value=seo]').check();
   await p.locator("[name=domain]").fill("ohnejs.example"); await p.locator("[name=service]").fill("Reinigung"); await p.locator("[name=company]").fill("Ohne JS"); await p.locator("[name=name]").fill("Alex Beispiel"); await p.locator("[name=email]").fill("ohnejs@test.example"); await p.locator("[name=privacy]").check();
-  await p.getByRole("button", { name: "Unverbindlich anfragen" }).click();
+  await p.getByRole("button", { name: "Unverbindliches Angebot anfordern" }).click();
   await expect(p).toHaveURL(/danke/);
   await c.close();
 });
@@ -48,14 +48,14 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
   const post = async (betreff: RegExp, mail: string) => { await admin.goto("/intern/postfach/"); const t = await admin.locator("details, tr, li, article").filter({ hasText: mail }).filter({ hasText: betreff }).first().textContent(); return t!.match(/http:\/\/localhost:3100\/\S+?\/(?=\s|$|[A-ZBb]itte)/)![0]; };
   let geheim = "", projektA = "";
   const kunde = async (p: Page, firma: string, mail: string) => {
-    await anfrage(p, { angebot: "Vorhandene Website verbessern", firma, mail, domain: "test.example" });
+    await anfrage(p, { angebot: "SEO & GEO Komplettoptimierung", firma, mail, domain: "test.example" });
     await p.getByRole("checkbox").check(); await absenden(p).click(); await p.waitForURL(/danke/);
     await admin.goto("/intern/anfragen/"); await admin.getByRole("row").filter({ hasText: firma }).getByRole("link").first().click();
     await admin.getByRole("button", { name: /Entwurf|anlegen/i }).first().click();
     await admin.getByRole("button", { name: "Prüfung abgeschlossen, senden" }).click();
     await expect(admin.getByText(/Testpostfach/).first()).toBeVisible();
     await p.goto((await admin.getByRole("link", { name: "Kundenansicht" }).getAttribute("href"))!);
-    await expect(p.locator("main")).toContainText("499");
+    await expect(p.locator("main")).toContainText("249");
     await p.getByRole("button", { name: "Angebot verbindlich annehmen" }).click();
     await expect(p.getByText("Bitte bestätigen Sie Umfang und Preis.")).toBeVisible();
     await p.getByRole("checkbox").check();
@@ -103,9 +103,83 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
     expect((await a.goto(`/portal/${projektB}/`))!.status()).toBe(404);
     expect((await b.goto("/intern/"))!.status()).toBe(404);
   });
+  test("Projekt: Datei hochladen, Freigabe, Übergabe, Support bis zur Bestätigung", async () => {
+    test.setTimeout(120_000);
+    // Kunde lädt eine Datei hoch, ein Skript wird abgewiesen, fremde Dateien bleiben verschlossen
+    await a.goto(`/portal/${projektA}/`);
+    await a.locator("input[type=file]").setInputFiles({ name: "texte.txt", mimeType: "text/plain", buffer: Buffer.from("Dachreparatur, Dachfenster, Notdienst") });
+    await a.getByRole("button", { name: "Hochladen" }).click();
+    const datei = a.locator('a[href^="/portal/dokument/"]', { hasText: "texte.txt" }); await expect(datei).toBeVisible();
+    const weg = (await datei.getAttribute("href"))!;
+    expect((await a.request.get(weg)).status()).toBe(200);
+    expect((await b.request.get(weg)).status()).toBe(404);
+    await a.locator("input[type=file]").evaluate((e) => e.removeAttribute("accept"));
+    await a.locator("input[type=file]").setInputFiles({ name: "boese.html", mimeType: "text/html", buffer: Buffer.from("<script>alert(1)</script>") });
+    await a.getByRole("button", { name: "Hochladen" }).click();
+    await expect(a.locator(".meldung.fehler")).toBeVisible();
+    await expect(a.locator("main")).not.toContainText("boese.html");
+    // Kundenfreigabe braucht einen Vorschaulink
+    const adresse = `/intern/projekte/${projektA}/`, status = async (x: string, link?: string) => { await admin.goto(adresse); await admin.locator("select[name=status]").first().selectOption(x); if (link) await admin.locator("[name=vorschau]").fill(link); await admin.locator("form", { has: admin.locator("select[name=status]") }).first().getByRole("button").click(); await admin.waitForURL(/[?]/); };
+    await status("kundenfreigabe"); await expect(admin.locator(".meldung.fehler")).toContainText("Vorschaulink");
+    await status("kundenfreigabe", "https://vorschau.example/dach/"); await expect(admin.locator(".meldung.fehler")).toHaveCount(0);
+    await a.goto(`/portal/${projektA}/`); await expect(a.getByRole("link", { name: /Vorschau öffnen/ })).toHaveAttribute("href", "https://vorschau.example/dach/");
+    await a.getByLabel("Änderungswünsche, bitte gesammelt").fill("Telefonnummer bitte größer."); await a.getByRole("button", { name: "Änderungswünsche senden" }).click();
+    await expect(a.locator("main")).toContainText("Korrekturphase");
+    await status("abgeschlossen");
+    // Support: erst nach der Übergabe, Preis vom Server, Beginn erst mit Bestätigung
+    await a.goto(`/portal/${projektA}/`); await a.getByText("Support buchen", { exact: true }).click();
+    await a.locator("select[name=months]").selectOption("6"); await expect(a.locator("select[name=months] option:checked")).toContainText("165,30");
+    await a.locator("form", { has: a.locator("select[name=months]") }).getByRole("button").click();
+    await expect(a.getByText("Ihre Buchungsanfrage ist angekommen")).toBeVisible();
+    await admin.goto("/intern/support/"); const v = admin.locator("article.vorgang").filter({ hasText: "165,30" }).first();
+    const bestaetigen = () => v.getByRole("button", { name: "Bestätigen und Kunden informieren" }).click(), fremd = v.locator("select[name=customer]"), eigen = await fremd.inputValue();
+    await fremd.selectOption({ label: await fremd.locator("option", { hasText: "Testbad Drei" }).innerText() }); await bestaetigen();
+    await expect(admin.locator(".meldung.fehler")).toContainText("gehört zu einem anderen Kunden");
+    await fremd.selectOption(eigen); await bestaetigen();
+    await expect(admin.getByText("Support bestätigt.")).toBeVisible();
+    await a.goto(`/portal/${projektA}/`); await expect(a.locator("main")).toContainText("20 von 20 Minuten");
+    const melde = async (art: string, betreff: string) => { await a.getByText("Aufgabe oder Mangel melden").click(); const f = a.locator("form", { has: a.locator("[name=betreff]") }); await f.locator("select[name=art]").selectOption(art); await f.locator("[name=betreff]").fill(betreff); await f.locator("[name=text]").fill("Bitte ansehen."); await f.getByRole("button").click(); await expect(a.locator("main")).toContainText(betreff); };
+    await melde("support", "Öffnungszeiten ändern"); await melde("mangel", "Menü klemmt");
+    await expect(a.locator("li").filter({ hasText: "Menü klemmt" })).toContainText("kostenlos");
+    await admin.goto("/intern/support/"); const auf = admin.locator("article.vorgang").filter({ hasText: "Öffnungszeiten ändern" });
+    await expect(admin.locator("article.vorgang").filter({ hasText: "Menü klemmt" }).locator("[name=minutes]")).toHaveCount(0);
+    await auf.locator("[name=minutes]").first().fill("25"); await auf.getByRole("button", { name: "Zeit buchen" }).click(); await expect(admin.locator(".meldung.fehler")).toContainText("20 Minuten frei");
+    await auf.locator("[name=minutes]").first().fill("12"); await auf.getByRole("button", { name: "Zeit buchen" }).click(); await expect(admin.locator(".meldung.fehler")).toHaveCount(0);
+    await a.goto(`/portal/${projektA}/`); await expect(a.locator("main")).toContainText("8 von 20 Minuten");
+    expect(await axe(a)).toEqual([]);
+  });
+  test("PDF, Kundenakte, Auswertung und Archiv", async () => {
+    await admin.goto(`/intern/projekte/${projektA}/`);
+    const pdf = await admin.request.get((await a.request.get(`/portal/${projektA}/`).then((r) => r.text())).match(/\/angebot\/[^"]+pdf\//)![0].replace(/&amp;/g, "&"));
+    expect(pdf.headers()["content-type"]).toContain("application/pdf"); expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    await admin.getByText("Zeit erfassen", { exact: true }).click(); await admin.locator("form", { has: admin.locator("select[name=kind] option[value=aktiv]") }).locator("[name=minutes]").fill("60"); await admin.getByRole("button", { name: "Zeit speichern" }).click();
+    await expect(admin.getByRole("row", { name: /Umsatz je aktiver Stunde/ })).toContainText("€");
+    await admin.goto("/intern/kunden/"); await admin.getByRole("row", { name: /Testdach Zwei/ }).getByRole("link").first().click(); await expect(admin.locator("main")).toContainText(/KD-\d+/); await expect(admin.locator("main")).toContainText(/SU-\d+/);
+    expect(await axe(admin)).toEqual([]);
+    await admin.goto("/intern/auswertung/"); await expect(admin.locator("main")).toContainText("498");
+  });
+  test("Inhalte: Preis, Frage und Beitrag ändern sich auf der Website", async ({ page }) => {
+    test.setTimeout(120_000);
+    const karte = admin.locator("section, article, div").filter({ has: admin.locator("input[name=key][value=premium]") }).last();
+    await admin.goto("/intern/inhalte/?b=leistungen");
+    await karte.locator("xpath=ancestor-or-self::*[self::details][1]").evaluate((e) => ((e as HTMLDetailsElement).open = true)).catch(async () => { for (const s of await admin.locator("details.klapp > summary").all()) await s.click(); });
+    const f = admin.locator("form", { has: admin.locator("input[name=key][value=premium]") }).first();
+    await f.locator("[name=preis]").fill("950"); await f.getByRole("button", { name: "Speichern" }).click();
+    await expect(admin.locator(".meldung").first()).toBeVisible();
+    await page.goto("/preise/"); await expect(page.locator("main")).toContainText("950 €"); await expect(page.locator("main")).not.toContainText("899");
+    await page.goto("/premium-website/").catch(() => null);
+    await admin.goto("/intern/inhalte/?b=leistungen"); await admin.getByText("Vorgaben wiederherstellen").click(); await admin.getByLabel("Meine Änderungen in diesem Bereich verwerfen").check(); await admin.getByRole("button", { name: "Zurücksetzen" }).click();
+    await expect(admin.locator(".meldung").first()).toBeVisible();
+    await page.goto("/preise/"); await expect(page.locator("main")).toContainText("899 €");
+    await admin.goto("/intern/inhalte/?b=faq"); await admin.getByText("Anlegen", { exact: true }).click();
+    const n = admin.locator("form", { has: admin.locator("input[name=id][value='']") }).first();
+    await n.locator("[name=frage]").fill("Ist das eine Testfrage?"); await n.locator("[name=antwort]").fill("Ja. Die Optimierung kostet {seo}."); await n.getByRole("button", { name: "Speichern" }).click();
+    await expect(admin.locator(".meldung").first()).toBeVisible();
+    await page.goto("/faq/"); await page.getByText("Ist das eine Testfrage?").click(); await expect(page.getByText("Die Optimierung kostet 249")).toBeVisible();
+  });
   test("Interne Seiten sind bedienbar und fehlerfrei", async () => {
     test.setTimeout(90_000);
-    for (const x of ["/intern/", "/intern/anfragen/", "/intern/projekte/", `/intern/projekte/${projektA}/`, "/intern/kalkulator/", "/intern/redaktion/", "/intern/postfach/", "/intern/einstellungen/"]) {
+    for (const x of ["/intern/", "/intern/anfragen/", "/intern/projekte/", `/intern/projekte/${projektA}/`, "/intern/kalkulator/", "/intern/redaktion/", "/intern/postfach/", "/intern/kunden/", "/intern/support/", "/intern/auswertung/", ...["leistungen", "faq", "designs", "referenzen", "artikel", "firma", "seo"].map((b) => `/intern/inhalte/?b=${b}`), "/intern/einstellungen/"]) {
       expect((await admin.goto(x))!.status(), x).toBe(200);
       expect(await axe(admin), x).toEqual([]);
     }

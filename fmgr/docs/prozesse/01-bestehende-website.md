@@ -1,6 +1,8 @@
-# Ablauf 1: Bestehende Website verbessern
+# Ablauf 1: SEO & GEO Komplettoptimierung
 
-Umfang: bis zu 25 bestehende Inhaltsseiten, bis zu 8 neue, 1 Standort, 1 Sprache. Preise stehen in `src/config/offers.ts`.
+Umfang: bis zu 50 bestehende Inhaltsseiten einer Website, 1 Standort, 1 Sprache, einmaliger Festpreis. Keine neuen Unterseiten, kein Neubau. Preise und Grenzen stehen im internen Bereich unter Inhalte, Vorgaben in `src/config/katalog.ts`.
+
+Der Festpreis trägt nur mit klarer Reihenfolge: zuerst Vorlagen und Technik, die auf allen Seiten wirken, dann die wichtigsten Seiten einzeln, zuletzt der Rest in Gruppen. Zeit im Projekt erfassen.
 
 ## Vor dem Angebot
 - [ ] System, Seitenzahl, Sprachen und Standorte prüfen. Passt der Festpreis?
@@ -32,7 +34,7 @@ Umfang: bis zu 25 bestehende Inhaltsseiten, bis zu 8 neue, 1 Standort, 1 Sprache
 - [ ] Jeder Suchabsicht genau eine Seite zuordnen
 
 ## 5. Prioritäten
-Reihenfolge: Blockiert etwas die Aufnahme? Passt die Seite zur Suche? Fehlt eine wichtige Antwort? Danach Feinheiten.
+Reihenfolge: Blockiert etwas die Aufnahme? Passt die Seite zur Suche? Fehlt auf einer vorhandenen Seite eine wichtige Antwort? Danach Feinheiten.
 - [ ] Plan mit Aufwand im Kundenbereich als Freigabe anlegen
 
 ## 6. Sicherung und Testumgebung
@@ -58,6 +60,9 @@ Reihenfolge: Blockiert etwas die Aufnahme? Passt die Seite zur Suche? Fehlt eine
 ## 10. Rückfallplan
 Auslöser: Formular ohne Funktion, Serverfehler, wichtige Seite nicht aufrufbar. Dann sofort letzte Version einspielen, Kunden informieren, Ursache in der Testumgebung suchen. Verantwortliche Person und Speicherort der Sicherung vor dem Start eintragen.
 
-## 11. Bericht nach 30 Tagen
-- [ ] [Berichtsvorlage](BERICHTSVORLAGE.md) ausfüllen, veröffentlichen, Gespräch anbieten
-- [ ] Eigene Zugänge entfernen lassen, falls keine Betreuung folgt
+## 11. Abschluss
+- [ ] Abschlussdokumentation im Projekt anlegen: erledigt, vorher und nachher, offene Punkte, nächste Schritte ([Vorlage](BERICHTSVORLAGE.md))
+- [ ] Projekt auf „Abgeschlossen“ setzen. Der Kunde bekommt eine Nachricht, gebuchter Support beginnt
+- [ ] Eigene Zugänge entfernen lassen. Ausnahme: gebuchter Support
+- Mängel an unserer Arbeit beheben wir kostenlos, unabhängig vom Support
+- Eine Folgeprüfung gibt es nur, wenn der Kunde sie beauftragt

@@ -1,6 +1,6 @@
-# Bericht: [Firma], [Zeitraum]
+# Abschlussdokumentation: [Firma], [Zeitraum]
 
-Dieselben vier Teile hat das Formular „Bericht“ im Projekt. Leere Teile gibt es nicht: Gab es keine Unsicherheit, steht dort, warum.
+Dieselben vier Teile hat das Formular „Dokumentation“ im Projekt. Leere Teile gibt es nicht: Gab es keine Unsicherheit, steht dort, warum.
 
 ## 1. Erledigte Arbeit
 | Datum | Stelle | Vorher | Nachher | Grund |

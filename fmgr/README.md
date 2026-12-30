@@ -1,6 +1,6 @@
 # FMGR
 
-Website, kostenloser SEO-Check, Projektanfrage, interner Bereich und Kundenbereich.
+Website, Website-Check, Konfigurator, Designgalerie, interner Bereich und Kundenbereich. Stand der Arbeit: [FMGR-PROGRESS.md](FMGR-PROGRESS.md)
 
 ## Lokal starten
 Voraussetzung: Node 22 und PostgreSQL 16 mit leerer Datenbank `fmgr` (Benutzer und Passwort `fmgr`, nur lokal). Für Tests zusätzlich eine leere Datenbank `fmgr_test`.
@@ -27,10 +27,15 @@ Gebauten Stand starten: `npm run build && npm start`
 | `npm run golive` | was vor dem Livebetrieb fehlt |
 
 ## Wo steht was?
-- Preise und Umfang: `src/config/offers.ts`
+- Preise, Umfang, Support: Vorgaben in `src/config/katalog.ts`, Änderungen im internen Bereich unter „Inhalte“ (Tabelle `inhalte`)
+- Konfigurator: Regeln in `src/lib/planung.ts`, Oberfläche in `src/components/planer.tsx`
+- Designkonzepte: `src/config/designs.ts`, `src/components/entwurf/`, Bilder neu erzeugen mit `node scripts/entwuerfe.mjs`
+- Branchen: `src/config/branchen.ts`, `src/config/branchen-seiten.ts`
+- Suchseiten wie `/website-kosten/`: `src/config/landing.ts`
+- Nachrichten: `src/lib/vorlagen.ts`
 - Betreiber und Schalter: `.env`, Vorlage `.env.example`
 - Titel und Beschreibungen der Kernseiten: `src/config/pages.ts`
-- Beiträge: `content/wissen/`, `content/branchen/`
+- Beiträge: `content/wissen/`, `content/branchen/`, eigene Beiträge im internen Bereich
 - Zahlen der Fallstudie: `src/config/case-ulbrich.ts`
 - Prüfregeln: `src/lib/check/`, Abrufdienst: `services/checker/`
 - Datenbank: `db/migrations/`

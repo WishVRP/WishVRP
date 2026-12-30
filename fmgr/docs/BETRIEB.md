@@ -10,7 +10,7 @@ Gedacht für einen Server mit 2 Kernen und 4 GB Speicher, Docker und Caddy. **De
 5. `betrieb/Caddyfile.beispiel` anpassen und Caddy neu laden.
 6. Administrator einladen: `docker compose run --rm migration node --conditions=react-server --import tsx scripts/admin.ts name@firma.de`
 
-Betreiberangaben, Preise und Schalter werden beim Bau eingesetzt. Nach jeder Änderung neu bauen.
+Schalter und Freigaben (`APPROVED_*`, `TAX_MODE`) werden beim Bau eingesetzt. Danach neu bauen. Preise, Texte, FAQ, Referenzen und Betreiberangaben lassen sich im internen Bereich unter „Inhalte“ ohne neuen Bau ändern.
 
 ## Von Staging zu live
 1. `docker compose run --rm migration node --import tsx scripts/golive.ts` darf nur noch „SITE_MODE steht nicht auf live“ melden.
@@ -24,7 +24,7 @@ Betreiberangaben, Preise und Schalter werden beim Bau eingesetzt. Nach jeder Än
 |---|---|---|
 | Sicherung, verschlüsselt | täglich | `betrieb/sicherung.sh`, Ziel außerhalb des Servers |
 | Wiederherstellung proben | monatlich | `betrieb/wiederherstellung-testen.sh` |
-| Löschfristen anwenden | täglich | `scripts/aufraeumen.ts` |
+| Support beenden und erinnern, Löschfristen anwenden | täglich | `scripts/aufraeumen.ts` |
 | Updates und `npm audit` | monatlich | auf Staging, dann Tests |
 | Beiträge mit abgelaufenem Prüfdatum | monatlich | `npm run redaktion -- pruefen` |
 
@@ -37,7 +37,6 @@ Vor jedem Update Sicherung anlegen und das laufende Abbild benennen (`docker tag
 | `CHECKER_ENABLED=false` | nur noch HTML-Dateien prüfen |
 | `PAGESPEED_API_KEY` leer | Geschwindigkeitsmessung ausgeblendet |
 | `MEASURE_FUNNEL` | anonyme Tageszähler |
-| `PROMO_ACTIVE`, `PROMO_MONTHLY_DURATION` | Einführungspreise. Dauer 0: Betreuung nur zum Regelpreis |
 | `KI_TRAINING` | Trainingsbots sperren oder erlauben |
 | `RETENTION_INQUIRY_DAYS` | Löschfrist für Anfragen ohne Auftrag |
 

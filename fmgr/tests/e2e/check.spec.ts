@@ -20,12 +20,12 @@ test("Check: Ergebnis, Aufgaben, Druckansicht und Übergabe an die Anfrage", asy
   const pdf = await page.pdf({ path: info.outputPath("bericht.pdf"), format: "A4" });
   expect(pdf.length).toBeGreaterThan(20_000);
   await page.emulateMedia({ media: "screen" });
-  await page.getByRole("button", { name: /Umsetzung anfragen/ }).click();
+  await page.getByRole("button", { name: "Unverbindliches Angebot erhalten" }).click();
   await page.waitForURL("**/projektanfrage/");
-  await page.locator("fieldset").getByText("Vorhandene Website verbessern").click();
+  await page.locator("fieldset").getByText("SEO & GEO Komplettoptimierung", { exact: true }).click();
   await page.getByRole("button", { name: /Weiter zu/ }).click();
   await expect(page.getByLabel("Adresse der Website")).toHaveValue(/gut\.fmgr/);
-  await expect(page.getByText("Aus Ihrem SEO-Check übernommen")).toBeVisible();
+  await expect(page.getByText("Aus Ihrem Website-Check übernommen")).toBeVisible();
 });
 test("Check: Seite aus JavaScript wird nur teilweise bewertet", async ({ page }) => {
   await pruefe(page, "http://js.fmgr/");
@@ -57,9 +57,9 @@ test("Check: fremde Herkunft wird abgewiesen", async ({ request }) => {
   expect((await request.post("/api/check/", { headers: { origin: "https://boese.example" }, data: { url: "http://gut.fmgr/" } })).status()).toBe(403);
 });
 test("Kurzformular der Startseite übernimmt die Adresse", async ({ page }) => {
-  await page.goto("/branchen/");
-  await page.getByLabel("Ihre Website").fill("gut.fmgr");
-  await page.getByRole("button", { name: /kostenlos prüfen/ }).click();
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Ihre Website" }).first().fill("gut.fmgr");
+  await page.getByRole("button", { name: "Meine Website kostenlos analysieren" }).click();
   await page.waitForURL("**/seo-check/");
   await expect(page.getByLabel("Ihre Website")).toHaveValue("gut.fmgr");
 });

@@ -19,7 +19,7 @@ Deshalb sind Volumen, Klicks, Impressionen und Position in `keyword-map.csv` lee
 - `keyword-map.csv`, `seitenplan.csv`, `themenideen.csv`: erzeugt mit `npm run recherche`
 - `begriffe-beobachtet.txt`, `themenideen.txt`: von Hand gepflegt
 - `freigaben.csv`: wer welchen Beitrag sachlich geprüft hat
-- `ki-testfragen.csv`, `MONATSAUSWERTUNG.md`
+- `ki-testfragen.csv`, `AUSWERTUNG.md`
 
 ## Prioritäten
 A: klare Aufgabe, Bezug zu einer Leistung oder einem Werkzeug und eine erkennbare Lücke. B: nützlich, aber ohne dringenden Anlass. C: Randthema oder starke Überschneidung. „Zusammengelegt“ heißt: Eine vorhandene Seite beantwortet die Frage.
