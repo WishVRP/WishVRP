@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { day } from "@/components/intern/ui";
-import { euro } from "@/config/offers";
+import { euro } from "@/config/katalog";
 import { isUuid, one } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 export default async function Page({ params }: PageProps<"/intern/rechnung/[id]">) {

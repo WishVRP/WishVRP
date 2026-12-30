@@ -5,6 +5,7 @@ const immutable = [{ key: "Cache-Control", value: "public, max-age=31536000, imm
 const nextConfig: NextConfig = {
   trailingSlash: true,
   poweredByHeader: false,
+  devIndicators: false,
   output: "standalone",
   outputFileTracingRoot: import.meta.dirname,
   outputFileTracingIncludes: { "/*": ["./content/**/*", "./src/fonts/*.woff"] },

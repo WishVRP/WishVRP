@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { euro, type OfferKey } from "@/config/offers";
+import { euro, type LeistungKey } from "@/config/katalog";
 import { calculate, hm } from "@/lib/calc";
-const preset: Record<OfferKey, number[]> = { bestand: [19, 12, 15, 60, 0, 45], neubau: [19, 15, 60, 120, 180, 60], betreuung: [0, 2, 25, 0, 0, 30] };
-const labels = ["Direkte Kosten in Euro (Tools, Fremdleistung)", "Zahl der Seiten", "Minuten je Seite", "Abstimmung in Minuten", "Korrekturen in Minuten", "Berichte in Minuten"];
-export function Calculator({ revenue, rate, kind }: { revenue: number; rate: number; kind: OfferKey }) {
+const preset: Record<LeistungKey, number[]> = { seo: [0, 15, 8, 20, 0, 40], onepager: [0, 1, 120, 15, 30, 20], business: [0, 7, 40, 30, 60, 30], premium: [0, 15, 40, 60, 90, 60] };
+const labels = ["Direkte Kosten in Euro (Tools, Fremdleistung)", "Zahl der Seiten", "Minuten je Seite", "Abstimmung in Minuten", "Korrekturen in Minuten", "Dokumentation in Minuten"];
+export function Calculator({ revenue, rate, kind }: { revenue: number; rate: number; kind: LeistungKey }) {
   const [v, setV] = useState<string[]>([String(revenue), String(rate), ...preset[kind].map(String)]);
   const n = v.map((x) => Math.max(0, Number(x.replace(",", ".")) || 0));
   const r = calculate({ revenueCents: Math.round(n[0] * 100), hourlyCents: Math.round(n[1] * 100), directCents: Math.round(n[2] * 100), pages: n[3], minutesPerPage: n[4], meetings: n[5], corrections: n[6], reporting: n[7] });
