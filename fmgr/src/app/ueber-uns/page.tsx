@@ -10,15 +10,15 @@ export default function Page() {
   const o = site.operator;
   return (
     <>
-      <PageHead crumbs={[{ name: "Über FMGR", path: "/ueber-uns/" }]} title="Wir machen Websites verständlich" intro="Für Menschen, die etwas suchen, und für Systeme, die beim Suchen helfen."><p className="reihe"><Link className="knopf" href="/kontakt/">Kontakt aufnehmen</Link></p></PageHead>
+      <PageHead crumbs={[{ name: "Über FMGR", path: "/ueber-uns/" }]} title="Gute Websites, die sich kleine Betriebe leisten können" intro="FMGR baut und verbessert Websites zum Festpreis. Mit einer Ansprechperson und ohne Pflichtvertrag danach."><p className="reihe"><Link className="knopf" href="/kontakt/">Kontakt aufnehmen</Link></p></PageHead>
       <section className="sek hell" aria-labelledby="wofuer"><div className="w zweiteilig">
         <h2 id="wofuer">Wofür FMGR da ist</h2>
-        <div className="stapel"><p className="vor">FMGR arbeitet für Unternehmen mit konkreten Leistungen: Handwerksbetriebe, Manufakturen, Kursanbieter, Fahrzeugaufbereiter, Hochzeitslocations.</p><p>Viele dieser Betriebe sind gut in dem, was sie tun. Ihre Website erzählt es nur nicht so, dass jemand Fremdes es findet und versteht. Daran arbeiten wir.</p><p>Wer verantwortlich ist: {o.represented || o.legalName || <Missing what="Name der verantwortlichen Person" />}{o.city ? `, ${o.city}` : ""}. Alle Angaben stehen im <Link href="/impressum/">Impressum</Link>.</p></div>
+        <div className="stapel"><p className="vor">FMGR arbeitet für Unternehmen mit konkreten Leistungen: Handwerk, Gastronomie, Studios, Dienstleister, Manufakturen.</p><p>Viele kleine Betriebe zahlen monatlich für eine Website, ohne zu wissen, wofür. Bei uns zahlen Sie einmal, bekommen alle Zugänge und entscheiden selbst, ob Sie später Hilfe möchten.</p><p>Und viele Betriebe sind gut in dem, was sie tun. Ihre Website erzählt es nur nicht so, dass jemand Fremdes es findet und versteht. Daran arbeiten wir.</p><p>Wer verantwortlich ist: {o.represented || o.legalName || <Missing what="Name der verantwortlichen Person" />}{o.city ? `, ${o.city}` : ""}. Alle Angaben stehen im <Link href="/impressum/">Impressum</Link>.</p></div>
       </div></section>
       <section className="sek papier" aria-labelledby="haltung"><div className="w">
         <div className="kopf"><h2 id="haltung">Was wir zusagen und was nicht</h2></div>
         <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab"><thead><tr><th scope="col">Wir sagen zu</th><th scope="col">Wir sagen nicht zu</th></tr></thead><tbody>
-          <tr><td>Den Umfang, wie er im Angebot steht</td><td>Eine bestimmte Position bei Google</td></tr><tr><td>Den vereinbarten Preis</td><td>Eine bestimmte Zahl an Klicks oder Anfragen</td></tr><tr><td>Ein Protokoll jeder Änderung</td><td>Eine Erwähnung in ChatGPT oder anderen KI-Diensten</td></tr><tr><td>Einen Bericht mit Unsicherheiten</td><td>Dass sich die Investition in einer bestimmten Zeit rechnet</td></tr>
+          <tr><td>Den Umfang, wie er im Angebot steht</td><td>Eine bestimmte Position bei Google</td></tr><tr><td>Den vereinbarten Preis</td><td>Eine bestimmte Zahl an Klicks oder Anfragen</td></tr><tr><td>Eine Übergabe, nach der Ihnen alles gehört</td><td>Eine Erwähnung in ChatGPT oder anderen KI-Diensten</td></tr><tr><td>Mehrkosten nur nach Ihrer Zustimmung</td><td>Dass sich die Investition in einer bestimmten Zeit rechnet</td></tr>
         </tbody></table></div>
       </div></section>
       <section className="sek dunkel" aria-labelledby="umgang"><div className="w zweiteilig">

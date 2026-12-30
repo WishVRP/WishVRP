@@ -4,13 +4,14 @@ import { ImageResponse } from "next/og";
 import { MARK, WORD } from "@/components/ui/logo-paths";
 import { ulbrich } from "@/config/case-ulbrich";
 import { corePages } from "@/config/pages";
-import { published } from "@/lib/content";
+import { branchenSeite } from "@/config/branchen-seiten";
+import { beitraege } from "@/lib/artikel";
 
-const heads: Record<string, string> = { "/": "Wie gut findet man Ihre Website?", [ulbrich.path]: `Von ${ulbrich.metrics.clicks[0]} auf ${ulbrich.metrics.clicks[1]} Google-Klicks` };
+const heads: Record<string, string> = { "/": "Professionelle Websites. Faire Festpreise.", [ulbrich.path]: `Von ${ulbrich.metrics.clicks[0]} auf ${ulbrich.metrics.clicks[1]} Google-Klicks` };
 /** Vorschaubild für geteilte Links. Der Text stammt nur aus bekannten Seiten, nie aus der Adresse. */
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams.get("p") ?? "/";
-  const c = corePages.find((x) => x.path === p), d = c ? undefined : published().find((x) => x.path === p);
+  const c = corePages.find((x) => x.path === p), d = c ? undefined : (await beitraege()).find((x) => x.path === p) ?? (branchenSeite(p.slice(10, -1)) ? { h1: branchenSeite(p.slice(10, -1))!.h1, art: "Branche" } : undefined);
   if (!c && !d) return new Response("Nicht gefunden", { status: 404 });
   const title = heads[p] ?? d?.h1 ?? c!.name, art = d?.art ?? (c!.group === "werkzeug" ? "Kostenloses Werkzeug" : p === ulbrich.path ? ulbrich.name : "Webdesign · SEO · GEO");
   const font = await fs.readFile(path.join(process.cwd(), "src/fonts/space-grotesk-latin-600-normal.woff"));

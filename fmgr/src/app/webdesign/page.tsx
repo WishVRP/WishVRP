@@ -1,47 +1,33 @@
 import Link from "next/link";
-import { ClosingCheck, Devices, Faq } from "@/components/sections";
-import { OfferHeadActions, Scope, ServiceLd } from "@/components/offer-parts";
+import { Fremdkosten, LeistungLd, Pakete, PaketVergleich, Umfang } from "@/components/angebot";
+import { Mockup } from "@/components/mockup";
+import { Faq } from "@/components/sections";
+import { findDesign } from "@/config/designs";
 import { ulbrich } from "@/config/case-ulbrich";
-import { offers } from "@/config/offers";
+import { getKatalog } from "@/lib/inhalte";
 import { Breadcrumbs, coreMeta } from "@/lib/seo";
 export const generateMetadata = () => coreMeta("/webdesign/");
-export default function Page() {
-  const o = offers.neubau;
+export default async function Page() {
+  const k = await getKatalog();
   return (
     <>
-      <ServiceLd o={o} />
-      <section className="seitenkopf stahl"><div className="w projekt"><div><PageHeadInner /><OfferHeadActions o={o} /></div><Devices /></div></section>
-      <section className="sek hell" aria-labelledby="plan"><div className="w">
-        <div className="kopf"><h2 id="plan">Zuerst der Seitenplan, dann das Design</h2><p className="vor leise">Jede Seite bekommt eine Aufgabe. So könnte ein Plan für einen erfundenen Kochkursanbieter aussehen.</p></div>
-        <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab breit3"><thead><tr><th scope="col">Seite</th><th scope="col">Frage der Besucher</th><th scope="col">Nächster Schritt</th></tr></thead><tbody>
-          {[["Startseite", "Was gibt es hier und passt es zu mir?", "Kurs wählen"], ["Italienisch kochen", "Was kochen wir, wie lange, was kostet es?", "Termin ansehen"], ["Kochkurs für Firmen", "Wie viele Personen passen, was ist mit Allergien?", "Angebot anfordern"], ["Gutschein", "Wie kommt er an, wie lange gilt er?", "Gutschein bestellen"], ["Anfahrt und Parken", "Komme ich mit der Bahn hin?", "Route öffnen"]].map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}
-        </tbody></table></div>
-      </div></section>
-      <Scope o={o} />
+      <LeistungLd l={k.leistungen.premium} name="Webdesign" />
+      <section className="seitenkopf dunkel mit-bild"><div className="w"><div><Breadcrumbs items={[{ name: "Leistungen", path: "/leistungen/" }, { name: "Webdesign", path: "/webdesign/" }]} /><h1>Webdesign, das zu Ihrem Betrieb passt</h1><p className="vor">Ein Restaurant braucht eine Karte, eine Werkstatt einen Terminwunsch. Wir gestalten Ihre Website nach dem, was Ihre Kunden suchen. Zum Festpreis.</p><p className="reihe"><Link className="knopf" href="/webdesign/beispiele/">Passendes Design finden</Link><Link className="knopf zweit" href="/website-planen/">Jetzt meinen Preis berechnen</Link></p></div><Mockup d={findDesign("abendkarte")!} gross /></div></section>
+      <section className="sek hell" id="pakete" aria-labelledby="p"><div className="w"><div className="kopf"><h2 id="p">Drei Größen, drei Festpreise</h2></div><Pakete k={k} /></div></section>
+      <section className="sek papier" aria-labelledby="v"><div className="w"><div className="kopf"><h2 id="v">Worin sich die Pakete unterscheiden</h2></div><PaketVergleich k={k} /><div className="fremd"><Fremdkosten /></div></div></section>
+      <Umfang l={k.leistungen.premium} id="premium" titel="Premium im Detail" />
       <section className="sek dunkel" aria-labelledby="ablauf"><div className="w zweiteilig">
-        <div className="stapel"><h2 id="ablauf">Von der ersten Skizze bis online</h2><p className="vor leise">Zwei Korrekturrunden sind enthalten. Eine Runde heißt: Sie sammeln alle Wünsche, wir setzen sie zusammen um.</p></div>
-        <ol className="ablauf">
-          <li><h3>Seitenplan und Suchbegriffe</h3><p className="leise">Wir klären, welche Fragen die Website beantworten soll.</p></li>
-          <li><h3>Entwurf</h3><p className="leise">Sie sehen Startseite und eine Leistungsseite, auf Smartphone und Desktop.</p></li>
-          <li><h3>Erste Korrekturrunde</h3><p className="leise">Danach bauen wir alle Seiten mit Texten und Bildern.</p></li>
-          <li><h3>Zweite Korrekturrunde</h3><p className="leise">Feinschliff in der geschützten Testumgebung.</p></li>
-          <li><h3>Freigabe und Umzug</h3><p className="leise">Alte Adressen leiten wir weiter. Online geht es erst nach Ihrem Ja.</p></li>
-          <li><h3>Auswertung nach 30 Tagen</h3><p className="leise">Sie sehen, was sich verändert hat und was noch unklar ist.</p></li>
-        </ol>
+        <div className="stapel haft"><h2 id="ablauf">Von der ersten Skizze bis online</h2><p className="vor leise">Eine Korrekturrunde heißt: Sie sammeln alle Wünsche, wir setzen sie zusammen um.</p></div>
+        <ol className="ablauf"><li><h3>Seitenplan</h3><p className="leise">Wir klären, welche Fragen die Website beantworten soll und welche Seiten es dafür braucht.</p></li><li><h3>Entwurf</h3><p className="leise">Sie sehen die Gestaltung auf Smartphone und Desktop.</p></li><li><h3>Umsetzung</h3><p className="leise">Danach bauen wir alle Seiten mit Texten, Bildern und Formularen.</p></li><li><h3>Korrekturen</h3><p className="leise">Je nach Paket eine bis drei Runden in der geschützten Vorschau.</p></li><li><h3>Freigabe und Übergabe</h3><p className="leise">Online geht die Website erst nach Ihrem Ja. Alte Adressen leiten wir weiter.</p></li></ol>
       </div></section>
-      <section className="sek hell" aria-labelledby="kosten"><div className="w zweiteilig">
-        <div className="stapel"><h2 id="kosten">Was zusätzlich kostet</h2><p>Hosting, Domain und manche Lizenzen zahlen Sie direkt beim Anbieter. Die Beträge nennen wir vor dem Auftrag. So bleibt alles auf Ihren Namen und Sie können jederzeit wechseln.</p></div>
-        <Faq items={[
-          { q: "Ich habe noch keine Domain. Geht das?", a: <p>Ja. Lassen Sie das Feld in der Anfrage leer. Wir helfen bei der Auswahl und Einrichtung, registriert wird sie auf Sie.</p> },
-          { q: "Was ist mit Shop oder Buchungssystem?", a: <p>Beides ist möglich, gehört aber nicht zum Festpreis. Sie erhalten ein eigenes Angebot, bevor wir beginnen.</p> },
-          { q: "Verliere ich beim Umzug meine Google-Positionen?", a: <p>Schwankungen nach einem Umzug sind normal, und niemand kann sie ausschließen. Ein sauberer <Link href="/tools/weiterleitungsplan/">Weiterleitungsplan</Link> verhindert vermeidbare Fehler. Mehr dazu im <Link href="/wissen/website-relaunch-seo-ablauf/">Ablauf für den Relaunch</Link>.</p> },
-          { q: "Kann ich die Website danach selbst pflegen?", a: <p>Ja. Zur Übergabe gehört eine Einweisung in die Stellen, die Sie selbst ändern möchten.</p> },
-        ]} />
-      </div></section>
-      <ClosingCheck title="Alte Website? Prüfen Sie sie zuerst" text={`So wissen Sie, was Sie mitnehmen sollten. Wie es bei der ${ulbrich.name} lief, zeigt die Fallstudie.`} />
+      <section className="sek hell" aria-labelledby="echt"><div className="w zweiteilig"><h2 id="echt">Konzepte zeigen, was geht. Dieses Projekt ist echt</h2><div className="stapel"><p className="vor">Die Bilder in unserer Galerie zeigen erfundene Betriebe. Die Website der {ulbrich.name} haben wir für einen echten Kunden neu gebaut.</p><p><Link className="pfeil-link" href={ulbrich.path}>Zur Fallstudie mit Zahlen <span aria-hidden="true">→</span></Link></p></div></div></section>
+      <section className="sek papier" aria-labelledby="fragen"><div className="w zweiteilig"><h2 id="fragen">Häufige Fragen</h2><Faq items={[
+        { q: "Ich habe noch keine Domain. Geht das trotzdem?", a: <p>Ja. Wir helfen bei der Auswahl und Einrichtung, registriert wird sie auf Sie. <Link href="/wissen/domain-und-hosting/">Domain und Hosting erklärt</Link></p> },
+        { q: "Verliere ich beim Umzug meine Google-Positionen?", a: <p>Schwankungen nach einem Umzug sind normal, und niemand kann sie ausschließen. Ein sauberer <Link href="/tools/weiterleitungsplan/">Weiterleitungsplan</Link> verhindert vermeidbare Fehler. Mehr dazu im <Link href="/wissen/website-relaunch-seo-ablauf/">Ablauf für den Relaunch</Link>.</p> },
+        { q: "Bekomme ich genau das Design aus der Galerie?", a: <p>Ein Konzept ist der Ausgangspunkt. Beim Onepager passen wir es an Ihre Farben und Ihr Logo an. Bei Business und Premium entwickeln wir es für Ihren Betrieb weiter.</p> },
+        { q: "Kann ich die Website danach selbst pflegen?", a: <p>Ja. Wir richten sie so ein, dass Sie die vereinbarten Inhalte selbst ändern können.</p> },
+      ]} /></div></section>
+      <section className="sek lime abschluss"><div className="w stapel"><h2>Welches Design gefällt Ihnen?</h2><p className="vor">Merken Sie sich Favoriten und übernehmen Sie einen davon in Ihre Anfrage.</p><p className="reihe"><Link className="knopf" href="/webdesign/beispiele/">20 Designkonzepte ansehen</Link></p></div></section>
     </>
   );
-}
-function PageHeadInner() {
-  return <><Breadcrumbs items={[{ name: "Leistungen", path: "/leistungen/" }, { name: "Webdesign", path: "/webdesign/" }]} /><h1>Eine Website, die Kundenfragen beantwortet</h1><p className="vor">Gestaltung, Texte, Technik und SEO aus einer Planung. Das Bild zeigt die Website der <Link href={ulbrich.path}>{ulbrich.name}</Link>, die wir neu gebaut haben.</p></>;
 }

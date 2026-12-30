@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
-import { euro, offers, type OfferKey } from "../config/offers";
 
 /** Inhalte liegen als geprüfte MDX-Dateien im Repository. Kein Editor führt fremden Code aus. */
 const schema = z.object({
@@ -10,11 +9,14 @@ const schema = z.object({
   art: z.enum(["Anleitung", "Grundlagen", "Kaufberatung", "Themenseite", "Branche"]), thema: z.enum(["SEO", "Technik", "KI-Suche", "Lokale Suche", "Kosten und Auswahl", "Messen", "Branchen"]),
   status: z.enum(["entwurf", "pruefung", "freigegeben"]), stand: z.string().regex(/^\d{4}-\d\d-\d\d$/), pruefen_bis: z.string().regex(/^\d{4}-\d\d-\d\d$/),
   begriff: z.string(), absicht: z.enum(["lernen", "kaufen", "vergleichen", "direkt testen"]), fragen: z.array(z.string()).default([]), probe: z.string(), minuten: z.number().optional(),
-  naechste: z.array(z.string()).min(2), cta: z.enum(["check", "bestand", "neubau", "betreuung"]),
+  naechste: z.array(z.string()).min(2), cta: z.enum(["check", "seo", "website", "onepager", "support"]),
+  /** Erstes Erscheinen. Fehlt die Angabe, gilt der Stand. */
+  veroeffentlicht: z.string().regex(/^\d{4}-\d\d-\d\d$/).optional(),
   quellen: z.array(z.object({ titel: z.string(), url: z.url(), abruf: z.string() })).default([]),
   weg: z.array(z.object({ frage: z.string(), text: z.string() })).optional(),
 });
-export type Doc = z.infer<typeof schema> & { slug: string; bereich: "wissen" | "branchen"; path: string; body: string; words: number };
+export const artikelSchema = schema;
+export type Doc = z.infer<typeof schema> & { /** Im internen Bereich geschrieben: reines Markdown ohne Komponenten */ intern?: boolean; slug: string; bereich: "wissen" | "branchen"; path: string; body: string; words: number };
 const root = path.join(process.cwd(), "content");
 let cache: Doc[] | null = null;
 
@@ -26,13 +28,12 @@ export function allDocs(): Doc[] {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".mdx")).sort()) {
       const { data, content } = matter(fs.readFileSync(path.join(dir, f), "utf8"));
-      for (const k of ["stand", "pruefen_bis"]) if (data[k] instanceof Date) data[k] = (data[k] as Date).toISOString().slice(0, 10);
+      for (const k of ["stand", "pruefen_bis", "veroeffentlicht"]) if (data[k] instanceof Date) data[k] = (data[k] as Date).toISOString().slice(0, 10);
       for (const s of (data.quellen as { abruf: unknown }[] | undefined) ?? []) if (s.abruf instanceof Date) s.abruf = s.abruf.toISOString().slice(0, 10);
       const r = schema.safeParse(data);
       if (!r.success) throw new Error(`content/${bereich}/${f}: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
       const slug = f.replace(/\.mdx$/, "");
-      const kurz = r.data.kurz.replace(/<Preis angebot="(\w+)" \/>/g, (_, k: OfferKey) => euro(offers[k].regularCents));
-      out.push({ ...r.data, kurz, slug, bereich, path: `/${bereich}/${slug}/`, body: content, words: content.split(/\s+/).length });
+      out.push({ ...r.data, slug, bereich, path: `/${bereich}/${slug}/`, body: content, words: content.split(/\s+/).length });
     }
   }
   return (cache = out);

@@ -9,4 +9,7 @@ const html = `<!doctype html><html><head><title>Willkommen</title><meta name="vi
 <h2>Termine</h2><p>Der Kurs findet an jedem ersten Samstag im Monat statt.</p><a href="/termine/">hier</a><a href="/gutschein/">mehr</a></body></html>`;
 
 export const demoReport = () =>
-  evaluate(html, { mode: "demo", shownUrl: "https://musterschmiede.example/", status: 200, https: true, redirects: 0, xRobots: "", robots: { found: true, googlebot: true, oaiSearch: true, perplexity: true } }, new Date("2026-12-28T10:00:00Z"));
+  evaluate(html, { mode: "demo", shownUrl: "https://musterschmiede.example/", status: 200, https: true, redirects: 0, xRobots: "", antwortMs: 620, robots: { found: true, googlebot: true, oaiSearch: true, perplexity: true } }, new Date("2026-12-28T10:00:00Z"), {
+    seiten: [{ pfad: "/", titel: "Willkommen", beschreibung: false, h1: true, noindex: false }, { pfad: "/kurse/", titel: "Kurse – Musterschmiede", beschreibung: true, h1: true, noindex: false }, { pfad: "/termine/", titel: "Willkommen", beschreibung: false, h1: false, noindex: false }, { pfad: "/kontakt/", titel: "Kontakt – Musterschmiede", beschreibung: false, h1: true, noindex: false }],
+    sitemap: "gefunden", links: { geprueft: 9, defekt: [{ pfad: "/gutschein/", status: 404 }] }, groesse: { zahl: 14, basis: "sitemap", sicher: true, ausgeschlossen: 2 }, unvollstaendig: false,
+  });

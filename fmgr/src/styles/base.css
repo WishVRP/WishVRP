@@ -5,7 +5,7 @@
   --kupfer: #d98a55; --kupfer-hell: #f0b78d; --stahl: #14110f;
   --warn: #a13a12; --warn-d: #ffb48a;
   --display: var(--font-display), "Arial Narrow", system-ui, sans-serif; --lese: var(--font-lese), system-ui, sans-serif;
-  --rand: clamp(1.15rem, 4.2vw, 4rem); --luft: clamp(4.5rem, 9vw, 9rem); --r: 4px;
+  --rand: clamp(1.15rem, 4.2vw, 4rem); --luft: clamp(4.5rem, 9vw, 9rem); --r: 8px;
   --kurve: cubic-bezier(.2, .7, .2, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }

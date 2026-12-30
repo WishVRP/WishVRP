@@ -12,11 +12,13 @@ export async function submitInquiry(_: FormState, f: FormData): Promise<FormStat
   const values = Object.fromEntries([...f.entries()].filter((e): e is [string, string] => typeof e[1] === "string" && !e[0].startsWith("$")));
   // Honigtopf: Menschen sehen dieses Feld nicht. Die Meldung bleibt neutral, es wird nichts vorgetäuscht.
   if (values.website_bestaetigen) return { errors: {}, values, general: "Die Anfrage konnte nicht angenommen werden. Bitte laden Sie die Seite neu." };
-  const p = inquirySchema.safeParse({ ...values, key: values.key || randomUUID(), domain: values.domain ?? "" });
+  let plan: unknown;
+  if (values.plan) { try { plan = JSON.parse(values.plan.slice(0, 6000)); } catch { return { errors: {}, values, general: "Ihre Auswahl ließ sich nicht lesen. Bitte laden Sie die Seite neu, Ihre Angaben bleiben gespeichert." }; } }
+  const p = inquirySchema.safeParse({ ...values, plan, offer: plan ? "unsicher" : values.offer, key: values.key || randomUUID(), domain: values.domain ?? "" });
   if (!p.success) {
     const errors: Record<string, string> = {};
     for (const i of p.error.issues) errors[String(i.path[0])] ??= i.message;
-    return { errors, values, general: "Einige Angaben fehlen noch." };
+    return { errors, values, general: errors.plan ? "Ihre Auswahl passt nicht mehr zu unseren Leistungen. Bitte gehen Sie einen Schritt zurück." : "Einige Angaben fehlen noch." };
   }
   let ref: string;
   try {

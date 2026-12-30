@@ -23,8 +23,8 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
   useEffect(() => {
     setJs(true); setKey(crypto.randomUUID());
     try {
-      const h = JSON.parse(sessionStorage.getItem(HANDOVER) ?? "null") as { url?: string; punkte?: string[] } | null;
-      if (h) { sessionStorage.removeItem(HANDOVER); setPoints(h.punkte ?? []); setV((c) => ({ ...c, domain: h.url ?? "", offer: c.offer || "bestand" })); }
+      const h = JSON.parse(sessionStorage.getItem(HANDOVER) ?? "null") as { url?: string; punkte?: string[]; seiten?: number | null } | null;
+      if (h) { sessionStorage.removeItem(HANDOVER); setPoints(h.punkte ?? []); setV((c) => ({ ...c, domain: h.url ?? "", offer: c.offer || "seo", ...(h.seiten ? { pages: h.seiten > 50 ? "mehr als 50" : h.seiten > 15 ? "16 bis 50" : h.seiten > 7 ? "8 bis 15" : h.seiten > 1 ? "2 bis 7" : "1" } : {}) })); }
     } catch { /* nichts zu übernehmen */ }
   }, []);
   useEffect(() => { const k = Object.keys(state.errors); if (k.length) setStep(Math.min(...k.map((x) => stepOf[x] ?? 4))); }, [state]);
@@ -32,7 +32,7 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
   useEffect(() => { if (first.current) { first.current = false; return; } head.current?.focus(); }, [step]);
 
   const set = (k: string) => (e: { target: { value: string } }) => { setV((c) => ({ ...c, [k]: e.target.value })); setLocal((c) => { const n = { ...c }; delete n[k]; return n; }); };
-  const neu = v.offer === "neubau";
+  const neu = v.offer !== "seo";
   const check = (s: number) => {
     const e: Record<string, string> = {};
     if (s === 0 && !v.offer) e.offer = "Bitte wählen Sie eine Leistung.";
@@ -76,19 +76,20 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
           {options.map((o) => <label key={o.key}><input type="radio" name="offer" value={o.key} checked={v.offer === o.key} onChange={set("offer")} /><span><strong>{o.label}</strong><br /><span className="leise klein">{o.price} · {o.limits}</span></span></label>)}
         </fieldset>
         {err("offer")}
+        {neu && v.offer && v.offer !== "unsicher" && <p className="leise">Den Umfang einer neuen Website stellen Sie im <Link href={`/website-planen/?paket=${v.offer}`}>Konfigurator</Link> genauer zusammen. Dort sehen Sie sofort den Preis.</p>}
       </div>
 
       <div hidden={hide(1)} className="stapel">
         {title(1, neu ? "Gibt es schon eine Website?" : "Um welche Website geht es?")}
         {field("domain", neu ? "Bisherige Adresse" : "Adresse der Website", { optional: neu, ph: "ihre-firma.de", auto: "url", help: neu ? "Lassen Sie das Feld leer, wenn Sie neu starten." : undefined })}
         {field("system", "Womit ist sie gebaut?", { optional: true, list: ["WordPress", "Wix", "Jimdo", "Squarespace", "Shopify", "Webflow", "Individuell programmiert", "Etwas anderes", "Weiß ich nicht"] })}
-        {points.length > 0 && <div className="hinweis"><p><strong>Aus Ihrem SEO-Check übernommen</strong></p><ul>{points.map((p) => <li key={p}>{p}</li>)}</ul><button type="button" className="knopf zweit klein-k" style={{ marginTop: ".7rem" }} onClick={() => setPoints([])}>Punkte entfernen</button></div>}
+        {points.length > 0 && <div className="hinweis"><p><strong>Aus Ihrem Website-Check übernommen</strong></p><ul>{points.map((p) => <li key={p}>{p}</li>)}</ul><button type="button" className="knopf zweit klein-k" style={{ marginTop: ".7rem" }} onClick={() => setPoints([])}>Punkte entfernen</button></div>}
       </div>
 
       <div hidden={hide(2)} className="stapel">
         {title(2, "Wie groß ist das Projekt?")}
         {field("service", "Ihre wichtigste Leistung", { ph: "z. B. Dachreparaturen", help: "Womit möchten Sie vor allem gefunden werden?" })}
-        {field("pages", "Seitenzahl, grob geschätzt", { optional: true, list: ["1 bis 5", "6 bis 15", "16 bis 25", "mehr als 25", "Weiß ich nicht"] })}
+        {field("pages", "Seitenzahl, grob geschätzt", { optional: true, list: ["1", "2 bis 7", "8 bis 15", "16 bis 50", "mehr als 50", "Weiß ich nicht"] })}
         {field("languages", "Sprachen", { optional: true })}
         {field("locations", "Zahl der Standorte", { optional: true })}
         {field("goal", "Was soll sich ändern?", { optional: true, area: true, help: "Zum Beispiel: mehr Anfragen für Kurse, weniger Rückfragen am Telefon. Bitte keine Passwörter." })}
@@ -117,7 +118,7 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
       <div className="reihe" style={{ marginTop: "2rem" }}>
         {js && step > 0 && <button type="button" className="knopf zweit" onClick={() => { setLocal({}); setStep(step - 1); }}>Zurück</button>}
         {js && step < 4 && <button type="button" className="knopf" onClick={() => check(step) && setStep(step + 1)}>Weiter zu: {steps[step + 1]}</button>}
-        {(!js || step === 4) && <button type="submit" className="knopf" disabled={pending}>{pending ? "Wird gesendet …" : "Unverbindlich anfragen"}</button>}
+        {(!js || step === 4) && <button type="submit" className="knopf" disabled={pending}>{pending ? "Wird gesendet …" : "Unverbindliches Angebot anfordern"}</button>}
       </div>
     </form>
   );

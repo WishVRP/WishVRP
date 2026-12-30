@@ -1,122 +1,106 @@
 import Link from "next/link";
-import { CheckTool } from "@/components/check/check-tool";
-import { CaseTeaser, ChangeLog, ClosingCheck, Devices, Faq, Price, TaxNote } from "@/components/sections";
-import { SnippetCompare } from "@/components/snippet-compare";
+import { Pakete, SeoAngebot, Fremdkosten } from "@/components/angebot";
+import { MiniCheck } from "@/components/check/mini-check";
+import { Mockup } from "@/components/mockup";
+import { CaseTeaser, Faq } from "@/components/sections";
+import { DesignSchau } from "@/components/start/design-schau";
+import { Schau } from "@/components/start/schau";
+import { SupportRechner } from "@/components/support-rechner";
+import { Icon2 } from "@/components/ui/icons2";
 import { ulbrich } from "@/config/case-ulbrich";
-import { offerList } from "@/config/offers";
+import { branchen } from "@/config/branchen";
+import { designs, stilNamen } from "@/config/designs";
+import { abPreis, euro } from "@/config/katalog";
 import { abs, site } from "@/config/site";
+import { fragen } from "@/lib/faq";
+import { getKatalog } from "@/lib/inhalte";
 import { coreMeta, JsonLd } from "@/lib/seo";
 
 export const generateMetadata = () => coreMeta("/");
+const auswahl = ["ziegelrot", "abendkarte", "schnittkante", "spannung", "gartenweg", "klartext"];
 
-const probe = {
-  bestand: (
-    <figure className="arbeitsprobe">
-      <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab">
-        <caption className="vh">Google-Klicks einzelner Seiten der Messermanufaktur Ulbrich</caption>
-        <thead><tr><th scope="col">Seite</th><th scope="col" className="z">{ulbrich.before.short}</th><th scope="col" className="z">{ulbrich.after.short}</th></tr></thead>
-        <tbody>{ulbrich.pages.map((p) => <tr key={p.name}><th scope="row">{p.name}</th><td className="z">{p.before}</td><td className="z"><strong>{p.after}</strong></td></tr>)}</tbody>
-      </table></div>
-      <figcaption>Arbeitsprobe: Google-Klicks je Seite bei der Messermanufaktur Ulbrich. <Link href={ulbrich.path}>Mehr dazu</Link></figcaption>
-    </figure>
-  ),
-  neubau: <Devices />,
-  betreuung: (
-    <figure className="arbeitsprobe">
-      <div className="protokoll" style={{ background: "#fff", border: "1px solid var(--linie)" }}>
-        <h4>Muster eines Monatsberichts</h4>
-        <div className="eintrag"><p className="klein leise">Gemessen</p><p>{ulbrich.metrics.mobileClicks[1]} mobile Google-Klicks nach {ulbrich.metrics.mobileClicks[0]} in den 28 Tagen davor</p></div>
-        <div className="eintrag"><p className="klein leise">Unsicher</p><p>Die Klickrate sank leicht von {ulbrich.metrics.ctr[0]} auf {ulbrich.metrics.ctr[1]}. Die Weihnachtszeit verzerrt den Vergleich.</p></div>
-        <div className="eintrag"><p className="klein leise">Nächster Schritt</p><p>Im Februar erneut messen, wenn die Saison vorbei ist</p></div>
-      </div>
-      <figcaption>Arbeitsprobe: Berichtsmuster mit echten Zahlen aus dem Projekt Messermanufaktur Ulbrich</figcaption>
-    </figure>
-  ),
-};
-
-const reading = [
-  ["Anleitung", "/wissen/viele-impressionen-wenige-klicks/", "Viele Impressionen, wenige Klicks", "Aufgabe: zwei Zeiträume vergleichen und die eine Seite finden, bei der sich ein neuer Titel lohnt."],
-  ["Anleitung", "/wissen/google-ki-suche-messen/", "Google KI-Suche messen", "Aufgabe: den richtigen Bericht öffnen und KI-Klicks nicht doppelt zählen."],
-  ["Checkliste", "/tools/relaunch-checkliste/", "Relaunch, ohne alte Adressen zu verlieren", "Aufgabe: 26 Punkte abhaken, bevor die neue Website online geht."],
-];
-
-export default function Home() {
+export default async function Home() {
+  const k = await getKatalog(), ab = euro(abPreis(k)), faq = await fragen("start");
   return (
     <>
       <JsonLd data={{ "@graph": [
-        { "@type": "Organization", "@id": abs("/#organisation"), name: site.name, url: abs("/"), logo: abs("/marke/icon-512.png"), ...(site.operator.email && { email: site.operator.email }) },
+        { "@type": "Organization", "@id": abs("/#organisation"), name: site.name, url: abs("/"), logo: abs("/marke/icon-512.png"), description: "Websites, Webdesign, SEO und GEO zum Festpreis", ...(site.operator.email && { email: site.operator.email }) },
         { "@type": "WebSite", "@id": abs("/#website"), name: site.name, url: abs("/"), inLanguage: "de-DE", publisher: { "@id": abs("/#organisation") } },
       ] }} />
-      <CheckTool
-        urlCheck={site.features.urlCheck} pageSpeed={site.features.pageSpeed}
-        intro={<>
-          <p className="marke-zeile leise">SEO · KI-Suche · Webdesign</p>
-          <h1>Wie gut <span className="akzent">findet</span> man Ihre Website?</h1>
-          <p className="vor">Prüfen Sie kostenlos eine Seite. Sie sehen, was funktioniert, wo Hürden liegen und was Sie zuerst verbessern können.</p>
-        </>}
-      >
-        {ulbrich.released && (
-          <div className="beleg-zeile"><div className="w"><Link href={ulbrich.path}><span className="leise">{ulbrich.name}</span><strong>Von {ulbrich.metrics.clicks[0]} auf {ulbrich.metrics.clicks[1]} Google-Klicks</strong><span className="pf">Fallstudie ansehen →</span></Link></div></div>
-        )}
-      </CheckTool>
-
-      <section className="sek hell" aria-labelledby="vorschau-titel"><div className="w">
-        <div className="kopf"><h2 id="vorschau-titel">Zwei Zeilen entscheiden, ob jemand klickt</h2><p className="vor leise">Schalten Sie um. Derselbe Betrieb, dasselbe Angebot, ein anderer Eindruck im Suchergebnis.</p></div>
-        <SnippetCompare />
+      <section className="start dunkel hero"><div className="w start-gitter">
+        <div className="start-text">
+          <h1><span>Professionelle Websites.</span> <span>Bessere Sichtbarkeit.</span> <span className="akzent">Faire Festpreise.</span></h1>
+          <p className="vor">Wir erstellen Ihre neue Website oder optimieren Ihren bestehenden Internetauftritt für Google und KI-Suchmaschinen. Bereits ab {ab}.</p>
+          <p className="reihe"><Link className="knopf" href="/website-planen/">Neue Website erstellen lassen</Link><Link className="knopf zweit" href="/seo-check/">Website kostenlos prüfen</Link></p>
+          <ul className="vorteile">{["Einmalige Festpreise", "Keine verpflichtende monatliche Betreuung", "Persönlicher Ansprechpartner", "Optionaler Support"].map((x) => <li key={x}><Icon2 name="haken" />{x}</li>)}</ul>
+        </div>
+        <Schau />
       </div></section>
 
-      <section className="sek papier" aria-labelledby="leistungen-titel"><div className="w">
-        <div className="kopf"><h2 id="leistungen-titel">Was wir für Sie tun können</h2><TaxNote /></div>
-        <div className="zeilen">
-          {offerList.map((o) => (
-            <details key={o.key} name="leistung" open={o.key === "bestand"}>
-              <summary><span className="nr">{o.nr}</span><h3 className="ti">{o.short}</h3><span className="pr"><Price o={o} /></span><span className="plus" aria-hidden="true" /></summary>
-              <div className="inhalt">
-                <div className="stapel">
-                  <p className="vor">{o.summary}</p>
-                  <ul className="liste">{o.limits.map((l) => <li key={l}>{l}</li>)}</ul>
-                  <p className="reihe" style={{ marginTop: "1.8rem" }}><Link className="knopf" href={`/projektanfrage/?leistung=${o.key}`}>{o.action}</Link><Link className="pfeil-link" href={o.path}>Leistung im Detail</Link></p>
-                </div>
-                {probe[o.key]}
-              </div>
-            </details>
-          ))}
+      <section className="belege" aria-label="Darauf können Sie sich verlassen"><div className="w"><ul>
+        {([["preis", "Preis steht vorher fest", "Mehraufwand nur nach Ihrem Ja"], ["vertrag", "Kein Pflicht-Abo", "Nichts verlängert sich von selbst"], ["person", "Eine feste Ansprechperson", "Von der Anfrage bis zur Übergabe"], ["haken", "Alles gehört Ihnen", "Domain, Inhalte und Zugänge"]] as const).map(([i, a, b]) => <li key={a}><Icon2 name={i} /><span><strong>{a}</strong><span>{b}</span></span></li>)}
+      </ul></div></section>
+
+      <section className="sek hell" aria-labelledby="bedarf"><div className="w">
+        <div className="kopf"><h2 id="bedarf">Wobei können wir Ihnen helfen?</h2></div>
+        <ul className="wege vier">
+          {([["neu", "Neue Website", "Sie haben noch keine oder möchten neu beginnen.", "/website-planen/?hilfe=neu", "Mein Projekt zusammenstellen"], ["modernisieren", "Alte Website modernisieren", "Sie ist da, wirkt aber veraltet oder hakt auf dem Smartphone.", "/website-planen/?hilfe=modernisieren", "Modernisierung planen"], ["seo", "Besser gefunden werden", "Ihre Website bleibt. Wir optimieren sie für Google und KI-Suchen.", "/seo-geo-optimierung/", `Für ${euro(k.leistungen.seo.cents)} optimieren lassen`], ["unsicher", "Ich bin mir unsicher", "Zwei kurze Fragen, dann schlagen wir einen Weg vor.", "/website-planen/?hilfe=unsicher", "Weg finden"]] as const).map(([i, t, x, h, c]) => <li key={t}><Link href={h}><Icon2 name={i} /><h3>{t}</h3><p>{x}</p><span className="pfeil-link">{c} <span aria-hidden="true">→</span></span></Link></li>)}
+        </ul>
+      </div></section>
+
+      <section className="sek dunkel" aria-labelledby="check"><div className="w check-band">
+        <div><h2 id="check">Was hält Ihre Website zurück?</h2><p className="vor leise" style={{ marginTop: "1.2rem" }}>Adresse eingeben, kurz warten, Ergebnis lesen. Ohne Anmeldung und ohne E-Mail-Adresse.</p>
+          <ul className="bereiche">{[["SEO", "Titel, Überschriften, Links, Bildtexte"], ["Technik", "Indexierung, Sitemap, defekte Links"], ["Performance", "Antwortzeit, Skripte, Bildformate"], ["Smartphone", "Darstellung, Zoom, Telefonnummer"], ["KI-Lesbarkeit", "Eigener FMGR-Prüfwert, offen dokumentiert"]].map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul></div>
+        <div className="stapel"><MiniCheck id="start-url" button="Meine Website kostenlos analysieren" /><p className="leise klein">Neugierig, wie das aussieht? <Link href="/seo-check/beispielbericht/">Beispielbericht ansehen</Link></p></div>
+      </div></section>
+
+      <section className="sek papier" aria-labelledby="designs"><div className="w">
+        <div className="kopf"><h2 id="designs">So könnte Ihre Website aussehen</h2><p className="vor leise">Jede Branche braucht einen anderen Aufbau. Schalten Sie um.</p></div>
+        <DesignSchau items={auswahl.map((s) => { const d = designs.find((x) => x.slug === s)!; return { slug: d.slug, name: d.name, idee: d.idee, stil: stilNamen[d.stil], branche: branchen.find((b) => b.slug === d.branche)!.name, bild: <Mockup d={d} gross /> }; })} />
+      </div></section>
+
+      <section className="sek hell" aria-labelledby="leistungen"><div className="w zweiteilig">
+        <div className="stapel haft"><h2 id="leistungen">Drei Leistungen, klar abgegrenzt</h2><p className="vor leise">Sie buchen, was Sie brauchen. Mehr verkaufen wir Ihnen nicht.</p><p><Link className="pfeil-link" href="/leistungen/">Alle Leistungen ansehen <span aria-hidden="true">→</span></Link></p></div>
+        <div className="paare">
+          <div><h3><Link href="/webdesign/">Neue Website</Link></h3><p>Design, Umsetzung für alle Geräte, SEO-Grundlagen und Übergabe. Ab {euro(k.leistungen.onepager.cents)}.</p></div>
+          <div><h3><Link href="/website-relaunch/">Relaunch</Link></h3><p>Ihre alte Website wird neu gebaut. Gute Inhalte und alte Adressen nehmen wir mit.</p></div>
+          <div><h3><Link href="/seo-geo-optimierung/">SEO &amp; GEO</Link></h3><p>Bis zu {k.leistungen.seo.seiten} bestehende Seiten, damit Google und KI-Suchen sie besser finden und verstehen. {euro(k.leistungen.seo.cents)}.</p></div>
         </div>
       </div></section>
 
-      <CaseTeaser />
-
-      <section className="sek dunkel" aria-labelledby="ablauf-titel"><div className="w">
-        <div className="kopf"><h2 id="ablauf-titel">So läuft ein Projekt ab</h2><p className="vor leise">{site.trustLine}</p></div>
-        <div className="zweiteilig">
-          <ol className="ablauf">
-            <li><h3>Kostenlos prüfen</h3><p className="leise">Sie prüfen eine Seite selbst. Danach wissen Sie, ob sich ein Gespräch lohnt.</p></li>
-            <li><h3>Umfang und Preis festlegen</h3><p className="leise">Wir sehen uns System und Seitenzahl an. Sie erhalten ein Angebot mit festem Preis.</p></li>
-            <li><h3>Zugänge einladen</h3><p className="leise">Sie laden uns in CMS, Hosting und Search Console ein. Passwörter brauchen wir nicht.</p></li>
-            <li><h3>Umsetzen und abnehmen</h3><p className="leise">Wir sichern den alten Stand, arbeiten in einer Testumgebung und halten jede Änderung fest. Online geht es nach Ihrer Freigabe.</p></li>
-            <li><h3>Nach 30 Tagen auswerten</h3><p className="leise">Sie erhalten einen Bericht mit Zahlen, Unsicherheiten und nächsten Schritten. Ein Abo entsteht dadurch nicht.</p></li>
-          </ol>
-          <div className="stapel haft"><ChangeLog /><p className="reihe"><Link className="pfeil-link" href="/preise/">Preise und Leistungsgrenzen <span aria-hidden="true">→</span></Link><Link className="pfeil-link" href="/arbeitsweise/">Arbeitsweise im Detail <span aria-hidden="true">→</span></Link></p></div>
-        </div>
+      <section className="sek papier" aria-labelledby="preise"><div className="w">
+        <div className="kopf"><h2 id="preise">Ein Preis. Einmal bezahlen.</h2><p className="vor leise">Neue Website oder Relaunch: Wählen Sie nach Umfang.</p></div>
+        <Pakete k={k} />
+        <div style={{ marginTop: "2.5rem" }}><SeoAngebot k={k} ebene="h3" /></div>
+        <div className="fremd"><Fremdkosten /></div>
+        <p className="reihe" style={{ marginTop: "1.5rem" }}><Link className="knopf" href="/website-planen/">Jetzt meinen Preis berechnen</Link><Link className="pfeil-link" href="/preise/">Pakete im Vergleich <span aria-hidden="true">→</span></Link></p>
       </div></section>
 
-      <section className="sek hell" aria-labelledby="wissen-titel"><div className="w">
-        <div className="kopf"><h2 id="wissen-titel">Lieber selbst anfangen?</h2><p className="vor leise">Drei Beiträge, jeweils mit einer Aufgabe, die Sie heute erledigen können.</p></div>
-        <ul className="beitraege">{reading.map(([art, h, t, x]) => <li key={h}><Link href={h}><span className="art">{art}</span><h3>{t}</h3><p className="leise">{x}</p></Link></li>)}</ul>
-        <p style={{ marginTop: "1.5rem" }}><Link className="pfeil-link" href="/wissen/">Alle Themen durchsuchen <span aria-hidden="true">→</span></Link></p>
+      {ulbrich.released && <CaseTeaser />}
+
+      <section className="sek dunkel" aria-labelledby="ablauf"><div className="w zweiteilig">
+        <div className="stapel haft"><h2 id="ablauf">So läuft es ab</h2><p className="vor leise">Sie kennen den Preis vor dem Start und sehen die Website, bevor sie online geht.</p><p><Link className="pfeil-link" href="/arbeitsweise/">Ablauf im Detail <span aria-hidden="true">→</span></Link></p></div>
+        <ol className="ablauf">
+          <li><h3>Projekt zusammenstellen</h3><p className="leise">Im Konfigurator oder mit einer kurzen Anfrage. Dauert wenige Minuten und verpflichtet zu nichts.</p></li>
+          <li><h3>Festes Angebot erhalten</h3><p className="leise">Wir prüfen Ihre Angaben und nennen Umfang, Grenzen und Preis.</p></li>
+          <li><h3>Unterlagen hochladen</h3><p className="leise">Logo, Bilder und Texte landen geschützt in Ihrem Kundenbereich.</p></li>
+          <li><h3>Vorschau prüfen</h3><p className="leise">Sie sammeln Änderungswünsche, wir setzen sie um.</p></li>
+          <li><h3>Freigeben und übernehmen</h3><p className="leise">Danach gehört alles Ihnen. Eine Folgebetreuung ist nicht nötig.</p></li>
+        </ol>
       </div></section>
 
-      <section className="sek papier" aria-labelledby="faq-titel"><div className="w zweiteilig">
-        <h2 id="faq-titel">Fragen, die oft zuerst kommen</h2>
-        <Faq items={[
-          { q: "Wie viel Arbeit habe ich damit?", a: <p>Sie laden uns in Ihre Systeme ein, beantworten Fragen zu Ihrem Angebot und geben das Ergebnis frei. Texte und Technik übernehmen wir. Je genauer Sie Ihre häufigsten Kundenfragen kennen, desto schneller geht es.</p> },
-          { q: "Wann sehe ich eine Veränderung?", a: <p>Google muss geänderte Seiten zuerst neu abrufen und bewerten. Das kann Tage oder Monate dauern. Wir messen vor Beginn und 30 Tage nach Abschluss. Eine bestimmte Position sagen wir nicht zu. <Link href="/wissen/wie-lange-dauert-seo/">Mehr zur Dauer</Link></p> },
-          { q: "Empfiehlt mich danach auch ChatGPT?", a: <p>Das kann niemand zusagen. Wir sorgen dafür, dass wichtige Angaben klar im Text stehen, abrufbar sind und sich nicht widersprechen. Ob ein KI-System Sie nennt, prüfen wir mit Stichproben. <Link href="/wissen/ki-suche/">So funktioniert KI-Suche</Link></p> },
-          { q: "Was passiert mit meinen Daten?", a: <p>Den Bericht des SEO-Checks speichern wir nicht. Bei einer Anfrage speichern wir nur, was Sie absenden. Zugänge laufen über Einladungen, die Sie jederzeit zurücknehmen können. <Link href="/datenschutz/">Datenschutz</Link></p> },
-        ]} />
+      <section className="sek hell" aria-labelledby="support"><div className="w">
+        <div className="kopf"><h2 id="support">Hilfe danach? Nur, wenn Sie möchten</h2><p className="vor leise">Für kleine Änderungen und Fragen: bis zu {k.support.minuten} Minuten im Monat, 1 bis {k.support.maxMonate} Monate. Endet von selbst.</p></div>
+        <SupportRechner s={k.support} />
+        <p style={{ marginTop: "1.5rem" }}><Link className="pfeil-link" href="/support/">Was Support enthält und was nicht <span aria-hidden="true">→</span></Link></p>
       </div></section>
 
-      <ClosingCheck />
+      <section className="sek papier" aria-labelledby="faq"><div className="w zweiteilig">
+        <div className="stapel haft"><h2 id="faq">Fragen, die oft zuerst kommen</h2><p><Link className="pfeil-link" href="/faq/">Alle Fragen und Antworten <span aria-hidden="true">→</span></Link></p></div>
+        <Faq items={faq} />
+      </div></section>
+
+      <section className="sek lime abschluss"><div className="w stapel"><h2>Was soll Ihre Website für Sie tun?</h2><p className="vor">Stellen Sie Ihr Projekt zusammen und sehen Sie sofort den Preis. Oder prüfen Sie zuerst, was Sie schon haben.</p><p className="reihe"><Link className="knopf" href="/website-planen/">Jetzt meinen Preis berechnen</Link><Link className="knopf zweit" href="/seo-check/">Meine Website kostenlos analysieren</Link></p></div></section>
     </>
   );
 }

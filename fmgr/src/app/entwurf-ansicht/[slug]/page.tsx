@@ -8,5 +8,6 @@ export default async function Page({ params, searchParams }: PageProps<"/entwurf
   if ((process.env.SITE_MODE || "lokal") !== "lokal") notFound();
   const d = findDesign((await params).slug);
   if (!d) notFound();
-  return <div className="ew-allein"><Entwurf d={d} mobil={(await searchParams).m === "1"} /></div>;
+  const q = await searchParams;
+  return <div className={`ew-allein${q.x === "1" ? " roe" : ""}`}><Entwurf d={d} mobil={q.m === "1"} /></div>;
 }

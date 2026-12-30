@@ -2,37 +2,41 @@ import Link from "next/link";
 import { CheckTool } from "@/components/check/check-tool";
 import { Faq } from "@/components/sections";
 import { Icon } from "@/components/ui/icons";
+import { checkPreise } from "@/lib/inhalte";
 import { site } from "@/config/site";
 import { Breadcrumbs, coreMeta, JsonLd } from "@/lib/seo";
 export const generateMetadata = () => coreMeta("/seo-check/");
-export default function Page() {
+export default async function Page() {
   return (
     <>
-      <JsonLd data={{ "@type": "WebApplication", name: "FMGR SEO-Check", applicationCategory: "BusinessApplication", operatingSystem: "Browser", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" } }} />
-      <CheckTool urlCheck={site.features.urlCheck} pageSpeed={site.features.pageSpeed} intro={<>
-        <Breadcrumbs items={[{ name: "SEO-Check", path: "/seo-check/" }]} />
-        <h1 style={{ fontSize: "clamp(2.35rem, 1.2rem + 4.2vw, 5rem)" }}>Kostenloser SEO-Check</h1>
-        <p className="vor">Eine Kurzprüfung für eine öffentliche Seite. Sie erhalten Befund, Beleg und die nächsten Schritte.</p>
+      <JsonLd data={{ "@type": "WebApplication", name: "FMGR Website-Check", applicationCategory: "BusinessApplication", operatingSystem: "Browser", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" } }} />
+      <CheckTool preise={await checkPreise()} urlCheck={site.features.urlCheck} pageSpeed={site.features.pageSpeed} intro={<>
+        <Breadcrumbs items={[{ name: "Website-Check", path: "/seo-check/" }]} />
+        <h1 style={{ fontSize: "clamp(2.35rem, 1.2rem + 4.2vw, 5rem)" }}>Kostenloser Website-Check</h1>
+        <p className="vor">Adresse eingeben, Ergebnis lesen, nächste Schritte kennen. Ohne Anmeldung und ohne E-Mail-Adresse.</p>
       </>} />
-      <section className="sek hell" aria-labelledby="was"><div className="w zweiteilig">
-        <div className="stapel"><h2 id="was">Was die Kurzprüfung sieht</h2><p className="vor leise">Wir lesen das HTML einer einzigen Seite, so wie der Server es ausliefert. Alle Regeln sind offen dokumentiert.</p><p><Link className="pfeil-link" href="/seo-check/methodik/">So prüfen wir <span aria-hidden="true">→</span></Link></p></div>
-        <ul className="leitbild">
-          <li><Icon name="technik" /><h3>Abruf und Indexierung</h3><p className="leise">Antwortet die Seite? Schließt etwas Google aus?</p></li>
-          <li><Icon name="inhalte" /><h3>Titel, Überschriften, Text</h3><p className="leise">Erkennt man das Angebot, bevor man klickt?</p></li>
-          <li><Icon name="design" /><h3>Links und Bilder</h3><p className="leise">Führen Links weiter? Sind Bilder beschrieben?</p></li>
-          <li><Icon name="ki" /><h3>Voraussetzungen für KI-Suche</h3><p className="leise">Dürfen die Suchbots von ChatGPT und Perplexity die Seite abrufen? Eine Empfehlung lässt sich daraus nicht ableiten.</p></li>
-        </ul>
+      <section className="sek hell" aria-labelledby="was"><div className="w">
+        <div className="kopf"><h2 id="was">Fünf Bereiche, jeder mit eigenem Wert</h2><p className="vor leise">Jeder Wert von 0 bis 100 folgt einer offenen Rechnung. <Link href="/seo-check/methodik/">So prüfen und rechnen wir</Link></p></div>
+        <div className="karten-text drei">
+          <div><Icon name="inhalte" /><h3>SEO</h3><p className="leise">Titel, Beschreibungen, Überschriften, interne Links und Alt-Texte.</p></div>
+          <div><Icon name="technik" /><h3>Technik</h3><p className="leise">HTTPS, Indexierung, Canonical, Sitemap und defekte Links.</p></div>
+          <div><Icon name="messung" /><h3>Performance</h3><p className="leise">Antwortzeit des Servers, bremsende Skripte und Bildformate.</p></div>
+          <div><Icon name="design" /><h3>Mobile Optimierung</h3><p className="leise">Darstellung, Vergrößern und antippbare Telefonnummer.</p></div>
+          <div><Icon name="ki" /><h3>KI-Lesbarkeit</h3><p className="leise">Ein eigener Prüfwert von FMGR: Dürfen KI-Suchen lesen, und stehen wichtige Angaben klar im Text?</p></div>
+          <div><Icon name="analyse" /><h3>Ihre nächsten Schritte</h3><p className="leise">Was gut läuft, was fehlt und womit Sie anfangen sollten. In verständlichen Worten.</p></div>
+        </div>
       </div></section>
       <section className="sek papier" aria-labelledby="nicht"><div className="w zweiteilig">
-        <h2 id="nicht">Was sie nicht sieht</h2>
-        <div className="stapel"><ul className="liste nein"><li>Ihre tatsächlichen Klicks und Positionen. Die stehen in Ihrer Search Console.</li><li>Andere Seiten Ihrer Website. Geprüft wird genau eine Adresse.</li><li>Inhalte, die erst JavaScript im Browser erzeugt. Dann steht „Nicht erkennbar“ im Bericht.</li><li>Ob Ihr Text überzeugt.</li></ul><p>Für eine Prüfung der ganzen Website braucht es einen Auftrag. Sie ist Teil von <Link href="/seo-geo-optimierung/">SEO &amp; GEO für Ihre bestehende Website</Link>.</p></div>
+        <h2 id="nicht">Was der Check nicht sieht</h2>
+        <div className="stapel"><ul className="liste nein"><li>Ihre tatsächlichen Klicks und Positionen. Die stehen in Ihrer Search Console.</li><li>Ihre ganze Website. Wir prüfen die eingegebene Seite und eine kleine Stichprobe weiterer Seiten.</li><li>Inhalte, die erst JavaScript im Browser erzeugt. Dann steht „Nicht erkennbar“ im Bericht.</li><li>Ob Ihr Text überzeugt.</li></ul><p>Alle Seiten nehmen wir uns bei der <Link href="/seo-geo-optimierung/">SEO &amp; GEO Komplettoptimierung</Link> vor.</p></div>
       </div></section>
       <section className="sek hell" aria-labelledby="fragen"><div className="w zweiteilig">
         <h2 id="fragen">Fragen zum Check</h2>
         <Faq items={[
+          { q: "Muss ich meine E-Mail-Adresse angeben?", a: <p>Nein. Sie sehen das ganze Ergebnis sofort. Wenn Sie möchten, schicken wir Ihnen eine Kurzfassung per E-Mail.</p> },
           { q: "Wird meine Adresse gespeichert?", a: <p>Nein. Der Bericht erscheint nur in Ihrem Browser und verschwindet, wenn Sie die Seite schließen. Mehr dazu unter <Link href="/datenschutz/">Datenschutz</Link>.</p> },
-          { q: "Warum gibt es keine Note von 0 bis 100?", a: <p>Eine einzelne Zahl würde Genauigkeit vortäuschen. Ein fehlender Alt-Text und eine gesperrte Seite sind sehr verschieden wichtig. Deshalb zeigen wir erfüllte Kriterien, offene Prüfungen und drei Aufgaben nach Priorität.</p> },
-          { q: "Meine Seite wird nicht geprüft. Woran liegt das?", a: <p>Häufig schließt die robots.txt automatische Abrufe aus. Das respektieren wir. Sie können die Seite im Browser speichern und als HTML-Datei prüfen. Weitere Fälle erklärt die <Link href="/faq/">Hilfe</Link>.</p> },
+          { q: "Was bedeutet die Zahl von 0 bis 100?", a: <p>Sie ist der gewichtete Anteil der erfüllten Kriterien. Was wir nicht prüfen konnten, zählt nicht mit und steht als „nicht geprüft“ im Bericht. Die Zahl sagt nichts über Ihre Position bei Google aus.</p> },
+          { q: "Meine Seite wird nicht geprüft. Woran liegt das?", a: <p>Häufig schließt die robots.txt automatische Abrufe aus. Das respektieren wir. Sie können die Seite im Browser speichern und als HTML-Datei prüfen. Weitere Fälle erklären die <Link href="/faq/#check">häufigen Fragen</Link>.</p> },
         ]} />
       </div></section>
     </>

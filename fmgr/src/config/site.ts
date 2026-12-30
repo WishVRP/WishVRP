@@ -22,6 +22,7 @@ export const site = {
     prices: env("APPROVED_PRICES") === "true",
     privacy: env("APPROVED_PRIVACY") === "true",
     imprint: env("APPROVED_IMPRINT") === "true",
+    terms: env("APPROVED_TERMS") === "true",
   },
   /** "netto" | "brutto" | "kleinunternehmer" – leer heißt: noch nicht geklärt */
   taxMode: env("TAX_MODE") as "" | "netto" | "brutto" | "kleinunternehmer",
@@ -52,6 +53,7 @@ export function goLiveGaps(): string[] {
   if (!site.taxMode) gaps.push("TAX_MODE ist nicht geklärt");
   if (!site.approvals.prices) gaps.push("Preisfreigabe (APPROVED_PRICES) fehlt");
   if (!site.approvals.privacy) gaps.push("Datenschutzprüfung (APPROVED_PRIVACY) fehlt");
+  if (!site.approvals.terms) gaps.push("AGB-Prüfung (APPROVED_TERMS) fehlt");
   if (!site.approvals.imprint) gaps.push("Impressumsprüfung (APPROVED_IMPRINT) fehlt");
   if (env("MAIL_TRANSPORT") !== "smtp" || !env("SMTP_HOST") || !env("MAIL_FROM")) gaps.push("Mailversand (SMTP, MAIL_FROM) ist nicht eingerichtet");
   if (env("AUTH_SECRET").length < 32) gaps.push("AUTH_SECRET fehlt oder ist zu kurz");

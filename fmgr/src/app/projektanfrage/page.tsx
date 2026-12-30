@@ -1,19 +1,25 @@
+import Link from "next/link";
 import { InquiryForm } from "@/components/inquiry-form";
 import { PageHead, TaxNote } from "@/components/sections";
-import { offerList, priceLabel } from "@/config/offers";
+import { euro, leistungKeys } from "@/config/katalog";
+import { getKatalog } from "@/lib/inhalte";
 import { coreMeta } from "@/lib/seo";
 export const generateMetadata = () => coreMeta("/projektanfrage/");
 export default async function Page({ searchParams }: PageProps<"/projektanfrage">) {
-  const l = (await searchParams).leistung;
-  const preset = offerList.find((o) => o.key === l)?.key;
+  const l = (await searchParams).leistung, k = await getKatalog();
+  const options = [
+    ...leistungKeys.map((x) => { const o = k.leistungen[x]; return { key: x as string, label: o.name, price: `${euro(o.cents)} einmalig`, limits: o.grenzen[0] }; }),
+    { key: "individuell", label: k.individuell.name, price: "eigenes Angebot", limits: "z. B. Shop, Buchung, mehrere Sprachen" },
+    { key: "unsicher", label: "Ich bin mir noch unsicher", price: "Beratung", limits: "Wir schlagen einen Weg vor" },
+  ];
   return (
     <>
-      <PageHead crumbs={[{ name: "Projektanfrage", path: "/projektanfrage/" }]} title="Projekt anfragen" intro="Fünf kurze Schritte. Sie können jederzeit zurückgehen und sehen vor dem Absenden alles noch einmal." />
+      <PageHead crumbs={[{ name: "Projektanfrage", path: "/projektanfrage/" }]} title="Unverbindliches Angebot erhalten" intro="Fünf kurze Schritte. Vor dem Absenden sehen Sie alles noch einmal."><p>Neue Website geplant? Im <Link href="/website-planen/">Konfigurator</Link> sehen Sie sofort den Preis.</p></PageHead>
       <section className="sek hell"><div className="w zweiteilig breit-links">
-        <InquiryForm preset={preset} options={offerList.map((o) => ({ key: o.key, label: o.short, price: priceLabel(o), limits: o.limits.slice(-1)[0] }))} />
+        <InquiryForm preset={options.find((o) => o.key === l)?.key} options={options} />
         <aside className="stapel haft">
           <h2 style={{ fontSize: "1.5rem" }}>Was danach passiert</h2>
-          <ol className="ablauf"><li><h3>Wir prüfen den Umfang</h3><p className="leise">Passt Ihr System und die Seitenzahl zum Festpreis?</p></li><li><h3>Sie erhalten Antwort</h3><p className="leise">Ein Angebot mit festem Preis oder eine Rückfrage.</p></li><li><h3>Sie entscheiden</h3><p className="leise">Erst mit Ihrer Annahme beginnt ein Auftrag.</p></li></ol>
+          <ol className="ablauf"><li><h3>Wir prüfen den Umfang</h3><p className="leise">Passt Ihr Vorhaben zum Festpreis?</p></li><li><h3>Sie erhalten Antwort</h3><p className="leise">Ein Angebot mit festem Preis oder eine Rückfrage.</p></li><li><h3>Sie entscheiden</h3><p className="leise">Erst mit Ihrer Annahme beginnt ein Auftrag.</p></li></ol>
           <TaxNote />
         </aside>
       </div></section>

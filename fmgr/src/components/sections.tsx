@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import desk from "@/assets/ulbrich-desktop.jpg";
 import mob from "@/assets/ulbrich-mobil.jpg";
 import { ulbrich } from "@/config/case-ulbrich";
-import { priceLabel, promo, promoApplies, type Offer } from "@/config/offers";
 import { taxNote } from "@/config/site";
 import { Breadcrumbs, type Crumb } from "@/lib/seo";
 import { Bars } from "./case-bars";
@@ -21,15 +20,6 @@ export function PageHead({ crumbs, title, intro, children }: { crumbs: Crumb[]; 
   );
 }
 
-export function Price({ o }: { o: Offer }) {
-  const intro = promoApplies(o.key);
-  return (
-    <>
-      {priceLabel(o, intro ? o.introCents : o.regularCents)}
-      {intro && <span className="klein"> Einführungspreis für die ersten {promo.maxCustomers} Kunden{o.key === "betreuung" ? `, gilt ${promo.monthlyDurationMonths} Monate, danach ${priceLabel(o)}` : `. Regulärer Preis: ${priceLabel(o)}`}</span>}
-    </>
-  );
-}
 export const TaxNote = () => <p className="leise klein">{taxNote}</p>;
 
 export function Devices() {
@@ -50,7 +40,7 @@ export function CaseTeaser() {
   return (
     <section className="sek stahl" aria-labelledby="fall-titel"><div className="w projekt">
       <div className="stapel">
-        <h2 id="fall-titel">Von {m.clicks[0]} auf {m.clicks[1]} Google-Klicks</h2>
+        <h2 id="fall-titel">Von {m.clicks[0]} auf {m.clicks[1]} Google-Klicks in 28 Tagen</h2>
         <p className="vor">Bei der {ulbrich.name} haben wir die Website neu gebaut, Suchseiten ergänzt und Inhalte für KI-Suchen aufbereitet.</p>
         <Bars title="Google-Klicks in 28 Tagen" before={m.clicks[0]} after={m.clicks[1]} labels={[ulbrich.before.label, ulbrich.after.label]} />
         <p className="leise klein">Quelle: {ulbrich.source}. Weihnachtszeit und Markensuchen können mitgewirkt haben. Der Anteil einzelner Maßnahmen lässt sich nicht beziffern.</p>
@@ -61,11 +51,11 @@ export function CaseTeaser() {
   );
 }
 
-export function ClosingCheck({ title = "Sehen Sie nach, wie Ihre Seite abschneidet", text = "Eine Seite, rund 20 Kriterien, ohne Anmeldung.", id }: { title?: string; text?: string; id?: string }) {
+export function ClosingCheck({ title = "Sehen Sie nach, wie Ihre Website abschneidet", text = "Mehrere Seiten, offene Kriterien, ohne Anmeldung.", id }: { title?: string; text?: string; id?: string }) {
   return (
     <section className="sek lime abschluss"><div className="w raster">
       <div className="stapel"><h2>{title}</h2><p className="vor">{text}</p></div>
-      <div className="stapel"><MiniCheck id={id ?? "abschluss-url"} /><p>Oder direkt: <Link href="/projektanfrage/"><strong>Projekt anfragen</strong></Link></p></div>
+      <div className="stapel"><MiniCheck id={id ?? "abschluss-url"} /><p>Neue Website geplant? <Link href="/website-planen/"><strong>Jetzt meinen Preis berechnen</strong></Link></p></div>
     </div></section>
   );
 }

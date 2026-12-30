@@ -134,6 +134,132 @@ export const kategorieNamen: Record<Kategorie, string> = { seo: "SEO", technik: 
 export const wert = (f: Finding[]): number | null => { const z = f.filter((x) => x.status === "erfuellt" || x.status === "offen"), g = z.reduce((a, x) => a + x.gewicht, 0); return z.length >= 2 ? Math.round((z.filter((x) => x.status === "erfuellt").reduce((a, x) => a + x.gewicht, 0) / g) * 100) : null; };
 export function bewerte(r: Report): Report {
   const teilwerte = (Object.keys(kategorieNamen) as Kategorie[]).map((key): Teilwert => { const f = r.findings.filter((x) => x.kategorie === key), z = f.filter((x) => x.status === "erfuellt" || x.status === "offen"); return { key, name: kategorieNamen[key], wert: wert(f), erfuellt: z.filter((x) => x.status === "erfuellt").length, pruefbar: z.length }; });
+  const count = (...s: Status[]) => r.findings.filter((f) => s.includes(f.status)).length;
+  return { ...r, teilwerte, gesamt: wert(r.findings.filter((f) => f.kategorie)), fulfilled: count("erfuellt"), checkable: count("erfuellt", "offen"), openChecks: count("manuell", "unbekannt") + r.manual.length, tasks: r.findings.filter((f) => f.status === "offen").sort((a, b) => b.gewicht - a.gewicht).slice(0, 3) };
+}
+
+export function evaluate(html: string, meta: FetchMeta, now = new Date(), website?: SiteFacts): Report {
+  const p = readPage(html);
+  if (p.stopped) meta = { ...meta, truncated: true };
+  const out: Finding[] = [];
+  const add = (id: string, group: Group, title: string, status: Status, gewicht: number, befund: string, rest: Partial<Finding> = {}) =>
+    out.push({ id, group, title, status, gewicht, befund, kategorie: kategorieVon[id], ...rest });
+  const file = meta.mode === "datei";
+  /** Wenig Text, aber Skripte: Inhalt entsteht vermutlich erst im Browser. Dann urteilen wir nicht. */
+  const shell = p.words < 50 && p.scripts > 0;
+  const NIE = "Im gelieferten HTML nicht erkennbar. Vermutlich entsteht der Inhalt erst durch JavaScript im Browser.";
+
+  // Abruf
+  if (file) {
+    add("abruf", "Abruf", "Seite ist abrufbar", "entfaellt", 10, "Bei einer Datei nicht prüfbar.");
+    add("https", "Abruf", "Verschlüsselte Verbindung (HTTPS)", "entfaellt", 9, "Bei einer Datei nicht prüfbar.");
+  } else {
+    add("abruf", "Abruf", "Seite ist abrufbar", "erfuellt", 10, `Die Seite antwortet mit Status ${meta.status ?? 200}${meta.redirects ? ` nach ${meta.redirects} Weiterleitung${meta.redirects > 1 ? "en" : ""}` : ""}.`);
+    add("https", "Abruf", "Verschlüsselte Verbindung (HTTPS)", meta.https ? "erfuellt" : "offen", 9, meta.https ? "Die Seite wird über HTTPS ausgeliefert." : "Die Seite wird ohne HTTPS ausgeliefert.", {
+      auswirkung: "Browser können die Seite als „nicht sicher“ kennzeichnen. Formulardaten wären unverschlüsselt.", massnahme: "SSL-Zertifikat im Hosting aktivieren und alle Aufrufe auf https:// weiterleiten.", aufwand: "ca. 30–60 Minuten",
+    });
+  }
+
+  // Inhalt
+  const t = p.titles[0] ?? "";
+  add("titel", "Inhalt", "Seitentitel vorhanden", t && p.titles.length === 1 ? "erfuellt" : "offen", 10,
+    !t ? "Es gibt keinen Seitentitel." : p.titles.length > 1 ? `Es gibt ${p.titles.length} Seitentitel im HTML.` : "Ein Seitentitel ist vorhanden.",
+    { beleg: t || undefined, auswirkung: "Der Titel ist oft die Überschrift Ihres Suchergebnisses. Fehlt er, wählt Google selbst einen Text.", massnahme: "Genau einen Titel vergeben, der Leistung und Firma nennt.", aufwand: "ca. 10 Minuten" });
+  if (!t) add("titel-aussage", "Inhalt", "Seitentitel nennt das Thema", "entfaellt", 8, "Ohne Titel nicht prüfbar.");
+  else {
+    const generic = GENERIC_TITLE.test(t);
+    add("titel-aussage", "Inhalt", "Seitentitel nennt das Thema", generic ? "offen" : "erfuellt", 9, generic ? "Der Titel ist sehr allgemein und nennt keine Leistung." : "Der Titel geht über „Startseite“ oder „Willkommen“ hinaus. Ob er zum Angebot passt, beurteilt am besten ein Mensch.",
+      { beleg: t, auswirkung: "Suchende erkennen nicht, was sie auf der Seite erwartet.", massnahme: "Leistung zuerst nennen, dann Besonderheit oder Ort, zuletzt den Firmennamen.", aufwand: "ca. 15 Minuten" });
+  }
+  const d = p.descriptions[0] ?? "";
+  add("beschreibung", "Inhalt", "Meta-Beschreibung vorhanden", d && p.descriptions.length === 1 ? "erfuellt" : "offen", 6, !d ? "Es gibt keine Meta-Beschreibung." : p.descriptions.length > 1 ? `Es gibt ${p.descriptions.length} Meta-Beschreibungen.` : "Eine Beschreibung ist vorhanden.",
+    { beleg: d || undefined, auswirkung: "Google kann den Text im Suchergebnis nutzen, wählt aber häufig auch einen Ausschnitt aus der Seite.", massnahme: "In ein bis zwei Sätzen sagen, was es gibt, für wen und was als Nächstes möglich ist.", aufwand: "ca. 15 Minuten" });
+  add("sprache", "Inhalt", "Sprache ist angegeben", /^[a-z]{2,3}(-[a-z0-9]+)*$/i.test(p.lang) ? "erfuellt" : "offen", 3, p.lang ? `Angegebene Sprache: ${p.lang}` : "Im HTML fehlt die Sprachangabe.",
+    { auswirkung: "Vorleseprogramme wählen sonst möglicherweise die falsche Aussprache.", massnahme: "Im <html>-Element lang=\"de\" ergänzen.", aufwand: "ca. 5 Minuten" });
+  const h1 = p.headings.filter((h) => h.level === 1 && h.text);
+  if (!h1.length && shell) add("h1", "Inhalt", "Hauptüberschrift (H1)", "unbekannt", 8, NIE);
+  else add("h1", "Inhalt", "Hauptüberschrift (H1)", h1.length ? "erfuellt" : "offen", 8, !h1.length ? "Es gibt keine Hauptüberschrift mit Text." : h1.length === 1 ? "Eine Hauptüberschrift ist vorhanden." : `Es gibt ${h1.length} Hauptüberschriften. Das ist erlaubt, eine einzige ist meist klarer.`,
+    { beleg: h1[0]?.text, auswirkung: "Besucher und Suchsysteme erkennen das Thema der Seite schlechter.", massnahme: "Eine Überschrift als H1 auszeichnen, die das Angebot der Seite benennt.", aufwand: "ca. 15 Minuten" });
+  if (p.headings.length < 2) add("struktur", "Inhalt", "Reihenfolge der Überschriften", shell ? "unbekannt" : "entfaellt", 3, shell ? NIE : "Zu wenige Überschriften für eine Aussage.");
+  else {
+    const jump = p.headings.find((h, i) => i > 0 && h.level > p.headings[i - 1].level + 1);
+    add("struktur", "Inhalt", "Reihenfolge der Überschriften", jump ? "offen" : "erfuellt", 3, jump ? "Eine Überschriftenebene wird übersprungen." : `${p.headings.length} Überschriften ohne übersprungene Ebene.`,
+      { beleg: jump ? `H${jump.level}: ${jump.text || "(leer)"}` : undefined, auswirkung: "Die Gliederung ist für Vorleseprogramme schwerer nachvollziehbar.", massnahme: "Ebenen der Reihe nach verwenden: H1, H2, H3. Die Größe gehört ins Design, nicht in die Ebene.", aufwand: "ca. 30 Minuten" });
+  }
+  add("text", "Inhalt", "Lesbarer Text im HTML", p.words >= 100 ? "erfuellt" : shell ? "unbekannt" : "offen", 8, p.words >= 100 ? `Rund ${p.words} Wörter stehen direkt im HTML.` : shell ? NIE : `Nur rund ${p.words} Wörter stehen im HTML.`,
+    { auswirkung: "Ohne Text können Besucher und Suchsysteme Ihr Angebot kaum einordnen.", massnahme: "Leistung, Ablauf, Preisrahmen und Kontakt als normalen Text ergänzen, nicht nur im Bild.", aufwand: "ca. 2–3 Stunden" });
+
+  // Indexierung
+  const noindex = p.robots.find((r) => /\b(noindex|none)\b/.test(r));
+  add("noindex", "Indexierung", "Kein Ausschluss im HTML", noindex ? "offen" : "erfuellt", 10, noindex ? "Die Seite bittet Suchmaschinen, sie nicht aufzunehmen." : "Kein noindex im HTML. Die Seite könnte also aufgenommen werden. Ob sie es ist, zeigt nur die Search Console.",
+    { beleg: noindex, auswirkung: "Google nimmt die Seite nicht in die Suche auf, solange der Hinweis besteht.", massnahme: "Klären, ob der Ausschluss gewollt ist. Wenn nicht: noindex entfernen.", aufwand: "ca. 15 Minuten" });
+  if (file) add("noindex-header", "Indexierung", "Kein Ausschluss durch den Server", "entfaellt", 10, "Server-Angaben sind in einer Datei nicht enthalten.");
+  else {
+    const x = /\b(noindex|none)\b/i.test(meta.xRobots ?? "");
+    add("noindex-header", "Indexierung", "Kein Ausschluss durch den Server", x ? "offen" : "erfuellt", 10, x ? "Der Server sendet einen Ausschluss (X-Robots-Tag)." : "Der Server sendet kein noindex.",
+      { beleg: x ? cut(meta.xRobots!) : undefined, auswirkung: "Google nimmt die Seite nicht in die Suche auf, solange der Hinweis besteht.", massnahme: "X-Robots-Tag in der Serverkonfiguration prüfen.", aufwand: "ca. 30 Minuten" });
+  }
+  if (meta.robots) add("robots", "Indexierung", "robots.txt erlaubt Google den Abruf", meta.robots.googlebot ? "erfuellt" : "offen", 9, !meta.robots.found ? "Es gibt keine robots.txt. Damit ist der Abruf nicht eingeschränkt." : meta.robots.googlebot ? "Googlebot darf diese Seite abrufen." : "Googlebot darf diese Seite laut robots.txt nicht abrufen.",
+    { auswirkung: "Google kann den Inhalt dann nicht lesen. Die Adresse kann trotzdem ohne Beschreibung in der Suche auftauchen.", massnahme: "Sperre in der robots.txt prüfen und bei Bedarf entfernen.", aufwand: "ca. 15 Minuten" });
+  else add("robots", "Indexierung", "robots.txt erlaubt Google den Abruf", file ? "entfaellt" : "unbekannt", 9, file ? "Bei einer Datei nicht prüfbar." : "Die robots.txt war nicht auswertbar.");
+  const can = [...new Set(p.canonicals)];
+  if (!can.length) add("canonical", "Indexierung", "Bevorzugte Adresse (Canonical)", "entfaellt", 4, "Keine Angabe vorhanden. Das ist kein Fehler, hilft aber, wenn derselbe Inhalt unter mehreren Adressen steht.");
+  else {
+    let same: boolean | null = null, bad = can.length > 1;
+    try {
+      const target = new URL(can[0], meta.mode === "datei" ? undefined : meta.shownUrl);
+      if (!/^https?:$/.test(target.protocol)) bad = true;
+      if (!file) { const o = new URL(meta.shownUrl); same = o.host === target.host && o.pathname.replace(/\/$/, "") === target.pathname.replace(/\/$/, ""); }
+    } catch { bad = true; }
+    add("canonical", "Indexierung", "Bevorzugte Adresse (Canonical)", bad ? "offen" : same === false ? "manuell" : "erfuellt", 7,
+      can.length > 1 ? "Es gibt mehrere, unterschiedliche Angaben." : bad ? "Die Angabe ist keine gültige Webadresse." : same === false ? "Die Seite verweist auf eine andere Adresse. Das kann gewollt sein. Bitte prüfen." : "Eine Angabe ist vorhanden und eindeutig.",
+      { beleg: cut(can[0].split("?")[0]), auswirkung: "Google ignoriert widersprüchliche Angaben oder bevorzugt eine andere Adresse.", massnahme: "Genau eine vollständige Adresse der gewünschten Seite angeben.", aufwand: "ca. 30 Minuten" });
+  }
+
+  // Links und Bilder
+  let internal = 0; const generic: string[] = []; let empty = 0;
+  for (const l of p.links) {
+    let same = false;
+    if (/^(mailto|tel|javascript|data):/i.test(l.href) || l.href.startsWith("#") || !l.href) continue;
+    try { same = file ? !/^(https?:)?\/\//i.test(l.href) : new URL(l.href, meta.shownUrl).host.replace(/^www\./, "") === new URL(meta.shownUrl).host.replace(/^www\./, ""); } catch { continue; }
+    if (same) internal++;
+    const name = l.text || l.label;
+    if (!name) empty++; else if (GENERIC_LINK.test(name) && !l.label) generic.push(name);
+  }
+  add("links", "Links und Bilder", "Links zu weiteren eigenen Seiten", internal ? "erfuellt" : shell ? "unbekannt" : "offen", 5, internal ? `${internal === 1 ? "1 interner Link" : `${internal} interne Links`} gefunden.` : shell ? NIE : "Es wurden keine internen Links gefunden.",
+    { auswirkung: "Besucher und Suchsysteme finden weitere Seiten schlechter.", massnahme: "Passende Leistungen, Preise und Kontakt als normale Links einbauen.", aufwand: "ca. 30 Minuten" });
+  if (!p.links.length) add("linktexte", "Links und Bilder", "Verständliche Linktexte", shell ? "unbekannt" : "entfaellt", 3, shell ? NIE : "Keine Links vorhanden.");
+  else {
+    const n = generic.length + empty;
+    add("linktexte", "Links und Bilder", "Verständliche Linktexte", n ? "offen" : "erfuellt", empty ? 5 : 3, n ? `${n} von ${p.links.length} Links sagen nicht, wohin sie führen${empty ? ` (${empty} davon ohne Text)` : ""}.` : "Alle gefundenen Links haben einen aussagekräftigen Text.",
+      { beleg: generic[0] ? `„${generic[0]}“` : undefined, auswirkung: "Wer Links vorgelesen bekommt oder überfliegt, versteht das Ziel nicht.", massnahme: "Linktext nach dem Ziel benennen, zum Beispiel „Preise für Schmiedekurse“.", aufwand: "ca. 30 Minuten" });
+  }
+  const im = p.images;
+  if (!im.total) { for (const [id, ti] of [["alt", "Bildbeschreibungen (Alt-Texte)"], ["bildmasse", "Bildgrößen im HTML angegeben"]]) add(id, "Links und Bilder", ti, shell ? "unbekannt" : "entfaellt", 4, shell ? NIE : "Keine Bilder im HTML."); }
+  else {
+    add("alt", "Links und Bilder", "Bildbeschreibungen (Alt-Texte)", im.noAlt ? "offen" : "erfuellt", 6, `${im.total === 1 ? "1 Bild" : `${im.total} Bilder`}, davon ohne Alt-Attribut: ${im.noAlt}. Als dekorativ gekennzeichnet (leer, das ist erlaubt): ${im.emptyAlt}.`,
+      { beleg: im.sample || undefined, auswirkung: "Blinde Menschen erfahren nicht, was das Bild zeigt. Der Bildersuche fehlt ein Hinweis.", massnahme: "Informative Bilder kurz beschreiben. Reine Schmuckbilder mit leerem alt=\"\" kennzeichnen.", aufwand: `ca. ${Math.max(10, Math.min(120, im.noAlt * 3))} Minuten` });
+    add("bildmasse", "Links und Bilder", "Bildgrößen im HTML angegeben", im.noSize ? "manuell" : "erfuellt", 4, im.noSize ? `Bilder ohne Breite und Höhe im HTML: ${im.noSize} von ${im.total}. Der Platz kann auch per CSS reserviert sein.` : "Alle Bilder nennen Breite und Höhe.");
+  }
+
+  // Technik
+  add("viewport", "Technik", "Darstellung auf Smartphones vorbereitet", /width\s*=\s*device-width/i.test(p.viewport) ? "erfuellt" : "offen", 8, p.viewport ? "Eine Viewport-Angabe ist vorhanden." : "Die Viewport-Angabe fehlt.",
+    { beleg: p.viewport || undefined, auswirkung: "Smartphones zeigen die Seite verkleinert wie am Desktop.", massnahme: "Viewport-Angabe ergänzen und die mobile Ansicht danach wirklich prüfen.", aufwand: "ab 10 Minuten, bei altem Design deutlich mehr" });
+  add("jsonld", "Technik", "Strukturierte Daten fehlerfrei lesbar", !p.jsonld.blocks ? "entfaellt" : p.jsonld.errors ? "offen" : "erfuellt", 4,
+    !p.jsonld.blocks ? "Keine JSON-LD-Daten vorhanden. Sie sind freiwillig." : p.jsonld.errors ? `${p.jsonld.errors} von ${p.jsonld.blocks} Blöcken sind kein gültiges JSON.` : `${p.jsonld.blocks} Block${p.jsonld.blocks > 1 ? "e" : ""} mit gültiger Syntax.`,
+    { beleg: p.jsonld.types.length ? `Typen: ${p.jsonld.types.slice(0, 8).join(", ")}` : undefined, auswirkung: "Suchmaschinen können fehlerhafte Blöcke nicht verwenden.", massnahme: "Den Block mit unserem JSON-LD-Prüfer korrigieren.", aufwand: "ca. 20 Minuten" });
+
+  // Anbieter
+  const hay = p.links.map((l) => `${l.text} ${l.label} ${l.href}`.toLowerCase());
+  const imprint = hay.some((h) => /impressum|imprint|legal-notice/.test(h));
+  const contact = hay.some((h) => /kontakt|contact|mailto:|tel:/.test(h));
+  add("anbieter", "Angaben zum Anbieter", "Impressum und Kontakt verlinkt", imprint && contact ? "erfuellt" : shell ? "unbekannt" : "offen", 6,
+    imprint && contact ? "Links zu Impressum und Kontakt sind erkennbar." : shell ? NIE : `Nicht erkennbar: ${[!imprint && "Impressum", !contact && "Kontakt"].filter(Boolean).join(" und ")}.`,
+    { auswirkung: "Besucher wissen nicht, wer hinter dem Angebot steht oder wie sie Sie erreichen.", massnahme: "Impressum und Kontakt von jeder Seite aus verlinken.", aufwand: "ca. 20 Minuten" });
+  add("antworten", "Angaben zum Anbieter", "Antworten zu Angebot und Preis", "manuell", 2,
+    `${p.prices.length ? "Preisangabe im Text erkannt." : "Keine Preisangabe im Text erkannt."} ${p.questions ? `${p.questions} Überschriften sind als Frage formuliert.` : ""} Ob die wichtigsten Kundenfragen beantwortet sind, muss ein Mensch lesen.`.replace(/\s+/g, " "),
+    { beleg: p.prices.length ? p.prices.join(" · ") : undefined });
+
   // Weitere Seiten derselben Website
   const TITEL = { sitemap: "Sitemap vorhanden", "defekte-links": "Interne Links funktionieren", "titel-eindeutig": "Jede Seite hat einen eigenen Titel", "seiten-angaben": "Beschreibung und Hauptüberschrift auf weiteren Seiten" };
   if (!website) for (const [id, ti] of Object.entries(TITEL)) add(id, "Weitere Seiten", ti, file ? "entfaellt" : "unbekannt", 4, file ? "Bei einer einzelnen Datei nicht prüfbar." : "Weitere Seiten wurden nicht geprüft.");
