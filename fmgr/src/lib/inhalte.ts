@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidatePath, unstable_cache, updateTag } from "next/cache";
 import { cache } from "react";
-import { mitPflege, type Katalog, type Pflege } from "@/config/katalog";
+import { abPreis, euro, mitPflege, type Katalog, type Pflege } from "@/config/katalog";
 import { q } from "./db";
 
 const lesen = async () => Object.fromEntries((await q<{ key: string; value: unknown }>("select key,value from inhalte")).map((r) => [r.key, r.value])) as Record<string, unknown>;
@@ -10,6 +10,7 @@ const gemerkt = unstable_cache(lesen, ["inhalte"], { tags: ["inhalte"], revalida
 export const inhalte = cache(async (): Promise<Record<string, unknown>> => { try { return await gemerkt(); } catch { try { return await lesen(); } catch { return {}; } } });
 export const inhalt = async <T,>(key: string) => (await inhalte())[key] as T | undefined;
 export const getKatalog = async (): Promise<Katalog> => mitPflege(await inhalt<Pflege>("katalog"));
+export const checkPreise = async () => { const k = await getKatalog(); return { seo: euro(k.leistungen.seo.cents), seoSeiten: k.leistungen.seo.seiten, ab: euro(abPreis(k)) }; };
 /** Für Geschäftsvorgänge: immer frisch und nie stillschweigend mit Vorgaben, falls die Datenbank fehlt. */
 export const katalogFrisch = async (): Promise<Katalog> => mitPflege((await q<{ value: Pflege }>("select value from inhalte where key='katalog'"))[0]?.value);
 export async function speichereInhalt(key: string, value: unknown, von: string) {

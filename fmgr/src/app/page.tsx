@@ -7,7 +7,7 @@ import { offerList } from "@/config/offers";
 import { abs, site } from "@/config/site";
 import { coreMeta, JsonLd } from "@/lib/seo";
 
-export const metadata = coreMeta("/");
+export const generateMetadata = () => coreMeta("/");
 
 const probe = {
   bestand: (

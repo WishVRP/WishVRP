@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ClosingCheck, Faq, PageHead, Price, TaxNote } from "@/components/sections";
 import { offerList } from "@/config/offers";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/preise/");
+export const generateMetadata = () => coreMeta("/preise/");
 const rows: [string, string, string, string][] = [
   ["Passt, wenn", "Ihre Website bleiben soll", "Sie neu beginnen", "die Grundlage steht"],
   ["Inhaltsseiten", "bis zu 25 bestehende, bis zu 8 neue", "insgesamt bis zu 15", "bis zu 2 neue pro Monat"],

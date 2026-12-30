@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ToolPage } from "@/components/tools/page-frame";
 import { JsonLdTool } from "@/components/tools/jsonld";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/tools/json-ld-pruefer/");
+export const generateMetadata = () => coreMeta("/tools/json-ld-pruefer/");
 export default function Page() {
   return (
     <ToolPage path="/tools/json-ld-pruefer/" title="JSON-LD prüfen" intro="Code einfügen, Fehlerstelle sehen. Der Code bleibt in Ihrem Browser." next={["/wissen/strukturierte-daten/", "/seo-check/", "/wissen/zitierfaehige-antworten/"]} tool={<JsonLdTool />}>

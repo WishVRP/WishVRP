@@ -137,3 +137,8 @@ export function leistungsmonat(start: Date, tag: Date): { nr: number; von: Date;
   return { nr: nr + 1, von, bis: supportEnde(start, nr + 1) };
 }
 export const standard = mitPflege();
+/** Setzt gültige Preise und Grenzen in Texte ein: {seo}, {onepager}, {business}, {premium}, {ab}, {support}, {supportMin}, {minuten}, {seoSeiten}, {businessSeiten}, {premiumSeiten}. */
+export function einsetzen(k: Katalog, t: string): string {
+  const w: Record<string, string> = { ab: euro(abPreis(k)), support: euro(k.support.cents, true), supportMin: euro(Math.min(...Array.from({ length: k.support.maxMonate }, (_, i) => supportPreis(k.support, i + 1).monatCents)), true), minuten: String(k.support.minuten), seoSeiten: String(k.leistungen.seo.seiten), businessSeiten: String(k.leistungen.business.seiten), premiumSeiten: String(k.leistungen.premium.seiten), ...Object.fromEntries(leistungKeys.map((x) => [x, euro(k.leistungen[x].cents)])) };
+  return t.replace(/\{(\w+)\}/g, (_, x: string) => { if (!(x in w)) throw new Error(`Unbekannter Platzhalter {${x}}`); return w[x]; });
+}

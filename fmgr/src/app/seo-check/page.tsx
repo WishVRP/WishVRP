@@ -4,7 +4,7 @@ import { Faq } from "@/components/sections";
 import { Icon } from "@/components/ui/icons";
 import { site } from "@/config/site";
 import { Breadcrumbs, coreMeta, JsonLd } from "@/lib/seo";
-export const metadata = coreMeta("/seo-check/");
+export const generateMetadata = () => coreMeta("/seo-check/");
 export default function Page() {
   return (
     <>
@@ -32,7 +32,7 @@ export default function Page() {
         <Faq items={[
           { q: "Wird meine Adresse gespeichert?", a: <p>Nein. Der Bericht erscheint nur in Ihrem Browser und verschwindet, wenn Sie die Seite schließen. Mehr dazu unter <Link href="/datenschutz/">Datenschutz</Link>.</p> },
           { q: "Warum gibt es keine Note von 0 bis 100?", a: <p>Eine einzelne Zahl würde Genauigkeit vortäuschen. Ein fehlender Alt-Text und eine gesperrte Seite sind sehr verschieden wichtig. Deshalb zeigen wir erfüllte Kriterien, offene Prüfungen und drei Aufgaben nach Priorität.</p> },
-          { q: "Meine Seite wird nicht geprüft. Woran liegt das?", a: <p>Häufig schließt die robots.txt automatische Abrufe aus. Das respektieren wir. Sie können die Seite im Browser speichern und als HTML-Datei prüfen. Weitere Fälle erklärt die <Link href="/hilfe/">Hilfe</Link>.</p> },
+          { q: "Meine Seite wird nicht geprüft. Woran liegt das?", a: <p>Häufig schließt die robots.txt automatische Abrufe aus. Das respektieren wir. Sie können die Seite im Browser speichern und als HTML-Datei prüfen. Weitere Fälle erklärt die <Link href="/faq/">Hilfe</Link>.</p> },
         ]} />
       </div></section>
     </>

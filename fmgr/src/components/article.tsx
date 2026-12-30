@@ -33,7 +33,7 @@ export async function Article({ d }: { d: Doc }) {
         </div>
         <Next d={d} />
         {d.quellen.length > 0 && <section className="quellen stapel" style={{ marginTop: "3rem" }}><h2 style={{ fontSize: "1.3rem" }}>Quellen</h2><ul>{d.quellen.map((s) => <li key={s.url}><a href={s.url} rel="noopener">{s.titel}</a>, abgerufen am {deDate(s.abruf)}</li>)}</ul></section>}
-        <p className="autor" style={{ marginTop: "2.5rem" }}><Link href="/ueber-fmgr/">Redaktion FMGR</Link> · Stand {deDate(d.stand)} · Nächste Prüfung bis {deDate(d.pruefen_bis)}. Fehler entdeckt? <Link href="/kontakt/">Schreiben Sie uns</Link></p>
+        <p className="autor" style={{ marginTop: "2.5rem" }}><Link href="/ueber-uns/">Redaktion FMGR</Link> · Stand {deDate(d.stand)} · Nächste Prüfung bis {deDate(d.pruefen_bis)}. Fehler entdeckt? <Link href="/kontakt/">Schreiben Sie uns</Link></p>
       </div>
     </div>
   );

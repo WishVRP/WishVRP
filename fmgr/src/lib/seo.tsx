@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { core } from "@/config/pages";
+import { einsetzen } from "@/config/katalog";
 import { abs, isIndexable, site } from "@/config/site";
+import { getKatalog, inhalt } from "./inhalte";
 
 type PageSeo = { title: string; description: string; path: string; index?: boolean; type?: "website" | "article"; image?: string };
 
@@ -15,7 +17,12 @@ export function meta({ title, description, path, index = true, type = "website",
   };
 }
 
-export const coreMeta = (path: string) => { const c = core(path); return meta(c); };
+export type SeoPflege = Record<string, { title?: string; description?: string }>;
+/** Titel und Beschreibung aus der Seitenliste, überlagert von gepflegten Werten aus dem internen Bereich. Preise kommen aus dem Katalog. */
+export async function coreMeta(path: string): Promise<Metadata> {
+  const c = core(path), k = await getKatalog(), p = (await inhalt<SeoPflege>("seo"))?.[path];
+  return meta({ ...c, title: einsetzen(k, p?.title || c.title), description: einsetzen(k, p?.description || c.description) });
+}
 
 /** "<" wird maskiert, damit Inhalte das Skript-Element nicht verlassen können. */
 export function JsonLd({ data }: { data: object }) {

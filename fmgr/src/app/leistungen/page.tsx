@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ClosingCheck, PageHead, Price, TaxNote } from "@/components/sections";
 import { offerList } from "@/config/offers";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/leistungen/");
+export const generateMetadata = () => coreMeta("/leistungen/");
 const fall = [
   ["bestand", "Ihre Website gefällt Ihnen, aber sie bringt zu wenig", ["Das Design passt noch", "Leistungen sind schlecht zu finden oder unklar beschrieben", "Sie können oder dürfen im System arbeiten lassen"]],
   ["neubau", "Ihre Website passt nicht mehr oder es gibt keine", ["Auf dem Smartphone ist sie mühsam", "Das System lässt sich kaum noch pflegen", "Ihr Angebot hat sich deutlich verändert"]],

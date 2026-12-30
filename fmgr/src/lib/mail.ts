@@ -14,6 +14,9 @@ export async function sendMail(m: { to: string; subject: string; text: string; h
   }
   // Zugestellte Einladungslinks nicht im Klartext aufbewahren: Wer die Datenbank liest, soll damit kein Konto anlegen können.
   const ohneLinks = (t: string) => (status === "gesendet" ? t.replace(/\/(einladung|einwilligung)\/[\w-]+/g, "/$1/[entfernt]").replace(/\/angebot\/([\w-]+)\/[\w-]+/g, "/angebot/$1/[entfernt]") : t);
+  // Zugestellte Check-Berichte bewahren wir nicht auf: Die geprüfte Website soll nicht im Postausgang nachlesbar sein.
+  const bericht = status === "gesendet" && m.template === "check-bericht";
+  if (bericht) { m = { ...m, subject: "Website-Check", text: "[Bericht zugestellt, Inhalt nicht gespeichert]", html: undefined }; }
   await q("insert into mail_outbox(recipient,subject,body,html,template,status,error) values ($1,$2,$3,$4,$5,$6,$7)", [m.to, m.subject, ohneLinks(m.text), m.html ? ohneLinks(m.html) : null, m.template ?? null, status, error]);
   return status;
 }

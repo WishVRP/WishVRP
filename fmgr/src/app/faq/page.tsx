@@ -2,11 +2,11 @@ import Link from "next/link";
 import { Faq, PageHead } from "@/components/sections";
 import { errorText } from "@/lib/check/messages";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/hilfe/");
+export const generateMetadata = () => coreMeta("/faq/");
 export default function Page() {
   return (
     <>
-      <PageHead crumbs={[{ name: "Hilfe", path: "/hilfe/" }]} title="Wobei hakt es?"><p className="reihe"><a href="#check">SEO-Check</a><a href="#zugaenge">Zugänge geben</a><a href="#auftrag">Anfrage und Auftrag</a><a href="#bereich">Kundenbereich</a></p></PageHead>
+      <PageHead crumbs={[{ name: "FAQ", path: "/faq/" }]} title="Wobei hakt es?"><p className="reihe"><a href="#check">SEO-Check</a><a href="#zugaenge">Zugänge geben</a><a href="#auftrag">Anfrage und Auftrag</a><a href="#bereich">Kundenbereich</a></p></PageHead>
       <section className="sek hell" id="check"><div className="w zweiteilig"><div className="stapel haft"><h2>SEO-Check</h2><p className="leise">Diese Meldungen können erscheinen. <Link href="/seo-check/methodik/">Alle Regeln</Link></p></div>
         <Faq items={[...(["robots", "zeit", "dns", "status", "ziel", "netz"] as const).map((k) => ({ q: errorText[k].titel, a: <p>{errorText[k].text}</p> })), { q: "So speichern Sie eine Seite als HTML-Datei", a: <p>Öffnen Sie die Seite am Computer im Browser. Drücken Sie Strg + S, am Mac Cmd + S. Wählen Sie „Nur HTML“ und laden Sie die Datei im SEO-Check. Die Auswertung geschieht in Ihrem Browser.</p> }]} /></div></section>
       <section className="sek papier" id="zugaenge"><div className="w zweiteilig"><div className="stapel haft"><h2>Zugänge geben, ohne Passwörter zu teilen</h2><p>Fast jeder Dienst kann weitere Personen einladen. Sie behalten die Kontrolle und können uns jederzeit entfernen.</p></div>

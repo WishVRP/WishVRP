@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CaseTeaser, ClosingCheck, PageHead } from "@/components/sections";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/ergebnisse/");
+export const generateMetadata = () => coreMeta("/ergebnisse/");
 const rows = [
   ["Klicks", "Jemand hat Ihr Suchergebnis geöffnet.", "Ob die Person zufrieden war oder angefragt hat."],
   ["Impressionen", "Ihr Ergebnis wurde bei einer Suche ausgeliefert.", "Ob jemand es wirklich angesehen hat."],

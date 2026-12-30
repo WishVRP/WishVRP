@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ToolPage } from "@/components/tools/page-frame";
 import { RedirectTool } from "@/components/tools/redirects";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/tools/weiterleitungsplan/");
+export const generateMetadata = () => coreMeta("/tools/weiterleitungsplan/");
 export default function Page() {
   return (
     <ToolPage path="/tools/weiterleitungsplan/" title="Weiterleitungsplan erstellen" intro="Alte Adressen neuen zuordnen, Schleifen und Ketten finden, Regeln sichern." next={["/wissen/weiterleitungsplan-erstellen/", "/tools/relaunch-checkliste/", "/wissen/website-relaunch-seo-ablauf/"]} tool={<RedirectTool />}>

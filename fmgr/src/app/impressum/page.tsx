@@ -2,7 +2,7 @@ import { Missing } from "@/components/missing";
 import { PageHead } from "@/components/sections";
 import { site } from "@/config/site";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/impressum/");
+export const generateMetadata = () => coreMeta("/impressum/");
 export default function Page() {
   const o = site.operator;
   return <><PageHead crumbs={[{ name: "Impressum", path: "/impressum/" }]} title="Impressum" /><section className="sek hell"><div className="w"><div className="prosa schmal">

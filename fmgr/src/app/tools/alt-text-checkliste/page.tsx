@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ToolPage } from "@/components/tools/page-frame";
 import { AltTool } from "@/components/tools/alttext";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/tools/alt-text-checkliste/");
+export const generateMetadata = () => coreMeta("/tools/alt-text-checkliste/");
 export default function Page() {
   return (
     <ToolPage path="/tools/alt-text-checkliste/" title="Braucht dieses Bild einen Alt-Text?" intro="Drei Fragen, eine Empfehlung und eine Prüfung Ihres Textes." next={["/wissen/alt-texte/", "/seo-check/", "/tools/relaunch-checkliste/"]} tool={<AltTool />}>

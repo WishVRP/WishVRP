@@ -15,5 +15,5 @@ export const errorText: Record<CheckErrorCode, { titel: string; text: string }> 
   aus: { titel: "Der Abruf von Webadressen ist gerade nicht aktiv", text: "Sie können eine gespeicherte HTML-Datei prüfen. Das geschieht in Ihrem Browser, ohne Übertragung an uns." },
   intern: { titel: "Bei uns ist etwas schiefgelaufen", text: "Ihre Seite wurde nicht bewertet. Bitte versuchen Sie es erneut." },
 };
-export const stepText = { adresse: "Adresse geprüft", robots: "Abrufregeln gelesen", abruf: "Seite wird geladen", auswertung: "Kriterien werden ausgewertet" } as const;
+export const stepText = { adresse: "Adresse geprüft", robots: "Abrufregeln gelesen", abruf: "Seite wird geladen", website: "Weitere Seiten, Sitemap und Links geprüft", auswertung: "Kriterien werden ausgewertet" } as const;
 export const statusText = { erfuellt: "Erfüllt", offen: "Verbessern", manuell: "Selbst prüfen", unbekannt: "Nicht erkennbar", entfaellt: "Nicht anwendbar" } as const;

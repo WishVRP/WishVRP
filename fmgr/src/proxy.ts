@@ -10,7 +10,7 @@ export function proxy(req: NextRequest) {
     if (!process.env.STAGING_PASSWORD || got !== want) return new NextResponse("Geschützt", { status: 401, headers: { "www-authenticate": 'Basic realm="Staging"', "x-robots-tag": "noindex, nofollow" } });
   }
   const p = req.nextUrl.pathname;
-  const privat = /^\/(intern|portal|anmelden|sicherheit|einladung|angebot)(\/|$)/.test(p);
+  const privat = /^\/(intern|portal|anmelden|sicherheit|einladung|angebot|einwilligung)(\/|$)/.test(p);
   const nonce = privat ? btoa(crypto.randomUUID()) : "";
   // Statische Seiten brauchen Inline-Skripte des Frameworks; private Seiten entstehen je Aufruf und erhalten eine Einmalkennung.
   const script = `'self' ${privat ? `'nonce-${nonce}' 'strict-dynamic'` : "'unsafe-inline'"}${dev ? " 'unsafe-eval'" : ""}`;
@@ -28,4 +28,4 @@ export function proxy(req: NextRequest) {
   for (const [k, v] of Object.entries(set)) r.headers.set(k, v);
   return r;
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|lupe/|marke/|favicon.ico).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|lupe/|marke/|entwuerfe/|favicon.ico).*)"] };

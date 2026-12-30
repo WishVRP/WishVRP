@@ -14,7 +14,7 @@ export default async function Page({ params }: PageProps<"/wissen/[slug]">) {
   const d = await get(params), [hp, hn] = hub[d.thema], isHub = d.art === "Themenseite";
   return (
     <article className="hell">
-      <JsonLd data={{ "@type": "Article", headline: d.h1, description: d.description, datePublished: d.stand, dateModified: d.stand, inLanguage: "de-DE", mainEntityOfPage: abs(d.path), image: abs(`/vorschau/?p=${encodeURIComponent(d.path)}`), author: { "@type": "Organization", "@id": abs("/#organisation"), name: "Redaktion FMGR", url: abs("/ueber-fmgr/") }, publisher: { "@type": "Organization", "@id": abs("/#organisation"), name: site.name, logo: abs("/marke/icon-512.png") } }} />
+      <JsonLd data={{ "@type": "Article", headline: d.h1, description: d.description, datePublished: d.stand, dateModified: d.stand, inLanguage: "de-DE", mainEntityOfPage: abs(d.path), image: abs(`/vorschau/?p=${encodeURIComponent(d.path)}`), author: { "@type": "Organization", "@id": abs("/#organisation"), name: "Redaktion FMGR", url: abs("/ueber-uns/") }, publisher: { "@type": "Organization", "@id": abs("/#organisation"), name: site.name, logo: abs("/marke/icon-512.png") } }} />
       <PageHead crumbs={[{ name: "Wissen", path: "/wissen/" }, ...(isHub ? [] : [{ name: hn, path: hp }]), { name: d.h1, path: d.path }]} title={d.h1}><p className="reihe leise klein"><span>{d.art}</span>{d.minuten && <span>etwa {d.minuten} Minuten Lesezeit</span>}<span>Stand {deDate(d.stand)}</span>{!isHub && <Link href={hp}>Zum Thema {hn}</Link>}</p></PageHead>
       <Article d={d} />
     </article>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ToolPage } from "@/components/tools/page-frame";
 import { BriefingTool } from "@/components/tools/briefing";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/tools/seo-briefing/");
+export const generateMetadata = () => coreMeta("/tools/seo-briefing/");
 export default function Page() {
   return (
     <ToolPage path="/tools/seo-briefing/" title="Briefing für eine neue Seite" intro="Acht Fragen, ein fertiges Briefing. Für Sie selbst, Ihre Agentur oder Ihre Texterin." next={["/wissen/suchintention-erkennen/", "/wissen/keyword-recherche-kleine-unternehmen/", "/wissen/lokale-leistungsseiten/"]} tool={<BriefingTool />}>

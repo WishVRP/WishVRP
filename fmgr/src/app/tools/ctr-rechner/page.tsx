@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ToolPage } from "@/components/tools/page-frame";
 import { CtrTool } from "@/components/tools/ctr";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/tools/ctr-rechner/");
+export const generateMetadata = () => coreMeta("/tools/ctr-rechner/");
 export default function Page() {
   return (
     <ToolPage path="/tools/ctr-rechner/" title="Klickrate vergleichen" intro="Warum sind die Klicks gestiegen oder gefallen? Der Rechner trennt Sichtbarkeit und Klickrate." next={["/wissen/viele-impressionen-wenige-klicks/", "/wissen/saisonale-schwankungen/", "/tools/snippet-vorschau/", "/ergebnisse/"]} tool={<CtrTool />}>

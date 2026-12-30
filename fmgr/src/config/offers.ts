@@ -62,7 +62,7 @@ export const offers: Record<OfferKey, Offer> = {
   betreuung: {
     key: "betreuung",
     nr: "03",
-    path: "/betreuung/",
+    path: "/support/",
     name: "Laufende Betreuung, optional",
     short: "Fortlaufend betreuen",
     action: "Betreuung anfragen",

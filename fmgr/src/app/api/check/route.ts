@@ -1,7 +1,9 @@
 import { site } from "@/config/site";
 import { clientKey, sameOrigin } from "@/lib/client-key";
 import { count } from "@/lib/limits";
+import { mitLadezeit } from "@/lib/check/engine";
 import { pageSpeed } from "@/lib/pagespeed";
+import { siegeln } from "@/lib/siegel";
 import type { CheckEvent } from "@/lib/check/types";
 
 export const dynamic = "force-dynamic";
@@ -22,9 +24,8 @@ export async function POST(req: Request) {
     res = await fetch(`${process.env.CHECKER_URL ?? "http://127.0.0.1:4100"}/check`, { method: "POST", cache: "no-store", signal: req.signal, headers: { "x-checker-token": process.env.CHECKER_TOKEN ?? "", "x-client": clientKey(req.headers) }, body: JSON.stringify({ url }) });
   } catch { return out(line({ type: "fehler", code: "intern" })); }
   if (!res.ok || !res.body) return out(line({ type: "fehler", code: "intern" }));
-  if (!(speed && site.features.pageSpeed) && !site.features.funnel) return out(res.body);
 
-  // Mit Geschwindigkeitsmessung kommt das Ergebnis erst nach der Antwort von Google. Gezählt wird nur, dass eine Prüfung fertig wurde.
+  // Das Ergebnis erhält eine Signatur für den Mailversand. Mit Geschwindigkeitsmessung kommt es erst nach der Antwort von Google. Gezählt wird nur, dass eine Prüfung fertig wurde.
   const enc = new TextEncoder(), reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   return out(new ReadableStream({
     async start(c) {
@@ -36,8 +37,11 @@ export async function POST(req: Request) {
         for (const p of parts) {
           if (!p) continue;
           const e = JSON.parse(p) as CheckEvent;
-          if (e.type === "ergebnis") await count("check_fertig");
-          if (e.type === "ergebnis" && speed && site.features.pageSpeed) e.report.speed = await pageSpeed(e.report.meta.shownUrl);
+          if (e.type === "ergebnis") {
+            await count("check_fertig");
+            if (speed && site.features.pageSpeed) e.report = mitLadezeit({ ...e.report, speed: await pageSpeed(e.report.meta.shownUrl) });
+            e.report.siegel = siegeln(e.report);
+          }
           c.enqueue(enc.encode(line(e)));
         }
         if (r.done) break;

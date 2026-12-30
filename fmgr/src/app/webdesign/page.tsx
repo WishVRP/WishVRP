@@ -4,7 +4,7 @@ import { OfferHeadActions, Scope, ServiceLd } from "@/components/offer-parts";
 import { ulbrich } from "@/config/case-ulbrich";
 import { offers } from "@/config/offers";
 import { Breadcrumbs, coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/webdesign/");
+export const generateMetadata = () => coreMeta("/webdesign/");
 export default function Page() {
   const o = offers.neubau;
   return (

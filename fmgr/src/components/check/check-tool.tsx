@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { LensStage } from "@/components/lens/stage";
 import { errorText, stepText } from "@/lib/check/messages";
 import type { CheckErrorCode, CheckEvent, Report } from "@/lib/check/types";
-import { ReportDetails, ReportSummary } from "./report-view";
+import { type CheckPreise, ReportDetails, ReportSummary } from "./report-view";
 
 type State =
   | { s: "bereit" } | { s: "laeuft"; steps: (keyof typeof stepText)[]; slow: boolean } | { s: "fehler"; code: CheckErrorCode; http?: number } | { s: "fertig"; report: Report };
 const ALL = Object.keys(stepText) as (keyof typeof stepText)[];
 
-export function CheckTool({ intro, urlCheck, pageSpeed, children }: { intro: ReactNode; urlCheck: boolean; pageSpeed: boolean; children?: ReactNode }) {
+export function CheckTool({ intro, urlCheck, pageSpeed, preise, children }: { preise: CheckPreise; intro: ReactNode; urlCheck: boolean; pageSpeed: boolean; children?: ReactNode }) {
   const [state, setState] = useState<State>({ s: "bereit" });
   const [focus, setFocus] = useState(false);
   const [invalid, setInvalid] = useState("");
@@ -80,9 +80,9 @@ export function CheckTool({ intro, urlCheck, pageSpeed, children }: { intro: Rea
           <div className="hero-text">
             {report ? (
               <>
-                <p className="nurdruck">FMGR, kostenloser SEO-Check einer einzelnen Seite</p>
+                <p className="nurdruck">FMGR, kostenloser Website-Check</p>
                 <ReportSummary report={report} headingId="ergebnis-titel" />
-                <p className="reihe keindruck"><a className="knopf" href="#aufgaben-titel">{report.tasks.length ? "Wichtigste Punkte ansehen" : "Einzelheiten ansehen"}</a><button type="button" className="knopf zweit" onClick={() => { setState({ s: "bereit" }); requestAnimationFrame(() => input.current?.focus()); }}>Andere Seite prüfen</button></p>
+                <p className="reihe keindruck"><a className="knopf" href="#aufgaben-titel">{report.tasks.length ? "Wichtigste Punkte ansehen" : "Einzelheiten ansehen"}</a><button type="button" className="knopf zweit" onClick={() => { setState({ s: "bereit" }); requestAnimationFrame(() => input.current?.focus()); }}>Andere Website prüfen</button></p>
               </>
             ) : (
               <>
@@ -96,7 +96,7 @@ export function CheckTool({ intro, urlCheck, pageSpeed, children }: { intro: Rea
                 {state.s === "laeuft" ? (
                   <div role="status" aria-live="polite" className="stapel">
                     <ol className="schritte">{ALL.map((k, i) => <li key={k} data-s={state.steps.includes(ALL[i + 1]) || (k === "adresse" && state.steps.includes(k)) ? "fertig" : i === state.steps.length - 1 || (i === 0 && !state.steps.length) ? "laeuft" : "offen"}>{stepText[k]}</li>)}</ol>
-                    {state.slow && <p className="leise">Die Website antwortet langsam. Wir warten höchstens zwölf Sekunden.</p>}
+                    {state.slow && <p className="leise">Wir lesen gerade weitere Seiten und prüfen Links. Das dauert höchstens 20 Sekunden.</p>}
                     <button type="button" className="knopf zweit" onClick={() => { abort.current?.abort(); setState({ s: "bereit" }); }}>Abbrechen</button>
                   </div>
                 ) : (
@@ -126,7 +126,7 @@ export function CheckTool({ intro, urlCheck, pageSpeed, children }: { intro: Rea
         </div>
         {!report && children}
       </section>
-      {report && <ReportDetails report={report} />}
+      {report && <ReportDetails report={report} preise={preise} />}
     </>
   );
 }

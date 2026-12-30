@@ -2,7 +2,7 @@ import { InquiryForm } from "@/components/inquiry-form";
 import { PageHead, TaxNote } from "@/components/sections";
 import { offerList, priceLabel } from "@/config/offers";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/projektanfrage/");
+export const generateMetadata = () => coreMeta("/projektanfrage/");
 export default async function Page({ searchParams }: PageProps<"/projektanfrage">) {
   const l = (await searchParams).leistung;
   const preset = offerList.find((o) => o.key === l)?.key;

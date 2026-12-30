@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ClosingCheck, PageHead } from "@/components/sections";
 import { published } from "@/lib/content";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/branchen/");
+export const generateMetadata = () => coreMeta("/branchen/");
 export default function Page() {
   const b = published().filter((d) => d.bereich === "branchen");
   return (

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChangeLog, ClosingCheck, PageHead } from "@/components/sections";
 import { site } from "@/config/site";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/arbeitsweise/");
+export const generateMetadata = () => coreMeta("/arbeitsweise/");
 const steps = [
   ["Zugänge", "Sie laden uns mit eigener Rolle in CMS, Hosting und Google ein.", "Liste der benötigten Rechte", "Einladung bestätigen"],
   ["Ausgangsmessung", "Wir sichern Klicks, Impressionen, Positionen und den technischen Stand.", "Messblatt mit Datum und Zeitraum", "nichts"],

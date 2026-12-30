@@ -5,12 +5,12 @@ import { Icon } from "@/components/ui/icons";
 import { ulbrich } from "@/config/case-ulbrich";
 import { site } from "@/config/site";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/ueber-fmgr/");
+export const generateMetadata = () => coreMeta("/ueber-uns/");
 export default function Page() {
   const o = site.operator;
   return (
     <>
-      <PageHead crumbs={[{ name: "Über FMGR", path: "/ueber-fmgr/" }]} title="Wir machen Websites verständlich" intro="Für Menschen, die etwas suchen, und für Systeme, die beim Suchen helfen."><p className="reihe"><Link className="knopf" href="/kontakt/">Kontakt aufnehmen</Link></p></PageHead>
+      <PageHead crumbs={[{ name: "Über FMGR", path: "/ueber-uns/" }]} title="Wir machen Websites verständlich" intro="Für Menschen, die etwas suchen, und für Systeme, die beim Suchen helfen."><p className="reihe"><Link className="knopf" href="/kontakt/">Kontakt aufnehmen</Link></p></PageHead>
       <section className="sek hell" aria-labelledby="wofuer"><div className="w zweiteilig">
         <h2 id="wofuer">Wofür FMGR da ist</h2>
         <div className="stapel"><p className="vor">FMGR arbeitet für Unternehmen mit konkreten Leistungen: Handwerksbetriebe, Manufakturen, Kursanbieter, Fahrzeugaufbereiter, Hochzeitslocations.</p><p>Viele dieser Betriebe sind gut in dem, was sie tun. Ihre Website erzählt es nur nicht so, dass jemand Fremdes es findet und versteht. Daran arbeiten wir.</p><p>Wer verantwortlich ist: {o.represented || o.legalName || <Missing what="Name der verantwortlichen Person" />}{o.city ? `, ${o.city}` : ""}. Alle Angaben stehen im <Link href="/impressum/">Impressum</Link>.</p></div>

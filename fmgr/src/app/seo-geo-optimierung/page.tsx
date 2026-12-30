@@ -4,7 +4,7 @@ import { OfferHeadActions, Scope, ServiceLd } from "@/components/offer-parts";
 import { ulbrich } from "@/config/case-ulbrich";
 import { offers } from "@/config/offers";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/seo-geo-optimierung/");
+export const generateMetadata = () => coreMeta("/seo-geo-optimierung/");
 export default function Page() {
   const o = offers.bestand;
   return (
@@ -28,9 +28,9 @@ export default function Page() {
       <section className="sek papier" aria-labelledby="fragen"><div className="w zweiteilig">
         <h2 id="fragen">Vor der Anfrage</h2>
         <Faq items={[
-          { q: "Entsteht dadurch ein Abo?", a: <p>Nein. Die Auswertung nach 30 Tagen gehört zum Preis und beendet das Projekt. Eine <Link href="/betreuung/">Betreuung</Link> buchen Sie nur, wenn Sie das möchten.</p> },
+          { q: "Entsteht dadurch ein Abo?", a: <p>Nein. Die Auswertung nach 30 Tagen gehört zum Preis und beendet das Projekt. Eine <Link href="/support/">Betreuung</Link> buchen Sie nur, wenn Sie das möchten.</p> },
           { q: "Mit welchen Systemen arbeiten Sie?", a: <p>Das klären wir vor dem Angebot. Entscheidend ist, ob sich Titel, Texte, Weiterleitungen und Bilder ändern lassen. Geht das in Ihrem System nicht, sagen wir es vorher.</p> },
-          { q: "Was brauchen Sie von mir?", a: <p>Einen eingeladenen Zugang zum CMS, wenn möglich zur Search Console und zum Unternehmensprofil. Dazu Ihre Antworten auf die Fragen, die Kunden am häufigsten stellen. <Link href="/hilfe/#zugaenge">So laden Sie uns ein</Link></p> },
+          { q: "Was brauchen Sie von mir?", a: <p>Einen eingeladenen Zugang zum CMS, wenn möglich zur Search Console und zum Unternehmensprofil. Dazu Ihre Antworten auf die Fragen, die Kunden am häufigsten stellen. <Link href="/faq/#zugaenge">So laden Sie uns ein</Link></p> },
           { q: "Sagen Sie mir Platzierungen zu?", a: <p>Nein. Zugesagt sind Umfang, Preis und Lieferung. Über Positionen und Klicks entscheiden Suchsysteme und Menschen.</p> },
         ]} />
       </div></section>

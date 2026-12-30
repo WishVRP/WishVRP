@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ToolPage } from "@/components/tools/page-frame";
 import { RelaunchTool } from "@/components/tools/relaunch";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/tools/relaunch-checkliste/");
+export const generateMetadata = () => coreMeta("/tools/relaunch-checkliste/");
 export default function Page() {
   return (
     <ToolPage path="/tools/relaunch-checkliste/" title="Relaunch-Checkliste" intro="26 Punkte von der ersten Liste bis zum Vergleich nach 90 Tagen." next={["/wissen/website-relaunch-seo-ablauf/", "/tools/weiterleitungsplan/", "/webdesign/"]} tool={<RelaunchTool />}>

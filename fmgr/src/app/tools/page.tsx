@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ClosingCheck, PageHead } from "@/components/sections";
 import { corePages } from "@/config/pages";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/tools/");
+export const generateMetadata = () => coreMeta("/tools/");
 const wann: Record<string, string> = { "/tools/snippet-vorschau/": "Ich schreibe gerade einen Seitentitel", "/tools/ctr-rechner/": "Meine Klicks haben sich verändert", "/tools/json-ld-pruefer/": "Google meldet einen Fehler in strukturierten Daten", "/tools/weiterleitungsplan/": "Meine Adressen ändern sich", "/tools/seo-briefing/": "Ich brauche eine neue Seite", "/tools/alt-text-checkliste/": "Ich lade Bilder hoch", "/tools/relaunch-checkliste/": "Eine neue Website steht an" };
 export default function Page() {
   return (

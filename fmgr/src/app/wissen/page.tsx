@@ -4,7 +4,7 @@ import { Library } from "@/components/library";
 import { corePages } from "@/config/pages";
 import { published } from "@/lib/content";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/wissen/");
+export const generateMetadata = () => coreMeta("/wissen/");
 const paths = [
   { t: "Ich werde bei Google nicht gefunden", s: ["google-findet-meine-website-nicht", "noindex-robots-canonical", "suchintention-erkennen", "titel-und-beschreibung-schreiben"] },
   { t: "Ich will verstehen, was meine Zahlen bedeuten", s: ["viele-impressionen-wenige-klicks", "saisonale-schwankungen", "google-ki-suche-messen", "anfragen-messen"] },

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ToolPage } from "@/components/tools/page-frame";
 import { SnippetTool } from "@/components/tools/snippet";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/tools/snippet-vorschau/");
+export const generateMetadata = () => coreMeta("/tools/snippet-vorschau/");
 export default function Page() {
   return (
     <ToolPage path="/tools/snippet-vorschau/" title="So könnte Ihr Suchergebnis aussehen" intro="Titel und Beschreibung eintippen, Wirkung sofort sehen. Nichts verlässt Ihren Browser." next={["/wissen/titel-und-beschreibung-schreiben/", "/tools/ctr-rechner/", "/wissen/viele-impressionen-wenige-klicks/", "/seo-check/"]} tool={<SnippetTool />}>

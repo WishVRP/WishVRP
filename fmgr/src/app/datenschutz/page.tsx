@@ -2,7 +2,7 @@ import { Missing } from "@/components/missing";
 import { PageHead } from "@/components/sections";
 import { site } from "@/config/site";
 import { coreMeta } from "@/lib/seo";
-export const metadata = coreMeta("/datenschutz/");
+export const generateMetadata = () => coreMeta("/datenschutz/");
 export default function Page() {
   const o = site.operator, days = process.env.RETENTION_INQUIRY_DAYS || "180";
   return <><PageHead crumbs={[{ name: "Datenschutz", path: "/datenschutz/" }]} title="Datenschutz" intro="Was wir verarbeiten, wofür und wie lange." /><section className="sek hell"><div className="w"><div className="prosa schmal">
