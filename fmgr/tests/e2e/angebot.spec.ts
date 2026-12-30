@@ -9,12 +9,10 @@ async function plane(p: Page, seiten: string[], funktionen: string[], pruefe = f
   const ok = async () => { if (pruefe) { expect(await axe(p)).toEqual([]); expect(await breite(p)).toBeLessThanOrEqual(0); } };
   await ok(); await weiter(p); await expect(p.locator(".feld-fehler")).toBeVisible();
   await p.locator(".schritt input[type=radio]").first().check(); await weiter(p);
-  await p.getByLabel("Branche").selectOption("dachdecker"); await ok(); await weiter(p);
-  await ok(); await p.locator(".schritt input[type=checkbox]").first().check(); await weiter(p);
-  await ok(); await weiter(p);
+  await p.getByLabel("Branche").selectOption("dachdecker"); await p.locator(".schritt input[type=checkbox]").first().check(); await ok(); await weiter(p); // Betrieb und Ziele
+  await ok(); await weiter(p); // Design
   await ok(); for (const x of seiten) if (!(await p.locator(".schritt label").filter({ hasText: x }).first().locator("input").isChecked())) await nimm(p, x); await weiter(p);
   await ok(); for (const x of funktionen) await nimm(p, x); await weiter(p);
-  await ok(); await weiter(p); // Material
   await expect(p.getByRole("radio", { name: /Nein, danke/ })).toBeChecked(); await ok(); await weiter(p);
   await ok(); await weiter(p);
   await expect(p.getByRole("heading", { name: "Ihr Projekt auf einen Blick" })).toBeVisible(); await ok();
@@ -26,7 +24,7 @@ test("Konfigurator: Paket, Preis, Anfrage mit Planung", async ({ page }) => {
   await page.reload(); await expect(page.getByRole("heading", { name: "Ihr Projekt auf einen Blick" })).toBeVisible(); // Auswahl bleibt erhalten
   await page.getByRole("button", { name: "Unverbindliches Angebot anfordern" }).click();
   await expect(page.locator("#pe-privacy")).toBeVisible();
-  await page.getByLabel("Firma").fill("Testdach Planer"); await page.getByLabel("Ihr Name").fill("Alex Beispiel"); await page.getByLabel("Geschäftliche E-Mail-Adresse").fill("planer@test.example"); await page.getByRole("checkbox").check();
+  const f = page.locator(".schritt form"); await f.getByLabel("Firma").fill("Testdach Planer"); await f.getByLabel("Ihr Name").fill("Alex Beispiel"); await f.getByLabel("Geschäftliche E-Mail-Adresse").fill("planer@test.example"); await f.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Unverbindliches Angebot anfordern" }).click();
   await page.waitForURL(/danke\/\?nr=/);
 });
@@ -38,8 +36,8 @@ test("Konfigurator am Smartphone: jeder Schritt passt, Buchungssystem führt zum
 });
 test("Konfigurator: Preis aus manipulierten Daten wird auf dem Server neu berechnet", async ({ page }) => {
   await plane(page, ["Leistungen"], []);
-  await page.locator("input[name=plan]").evaluate((e: HTMLInputElement) => { e.value = JSON.stringify({ ...JSON.parse(e.value), einmalCents: 100, gesamtCents: 100 }); });
-  await page.getByLabel("Firma").fill("Testdach Preis"); await page.getByLabel("Ihr Name").fill("Alex Beispiel"); await page.getByLabel("Geschäftliche E-Mail-Adresse").fill("preis@test.example"); await page.getByRole("checkbox").check();
+  await page.locator(".schritt form input[name=plan]").evaluate((e: HTMLInputElement) => { e.value = JSON.stringify({ ...JSON.parse(e.value), einmalCents: 100, gesamtCents: 100 }); });
+  const f = page.locator(".schritt form"); await f.getByLabel("Firma").fill("Testdach Preis"); await f.getByLabel("Ihr Name").fill("Alex Beispiel"); await f.getByLabel("Geschäftliche E-Mail-Adresse").fill("preis@test.example"); await f.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Unverbindliches Angebot anfordern" }).click();
   await page.waitForURL(/danke/); await expect(page.locator("main")).not.toContainText("1 €");
 });
@@ -65,12 +63,24 @@ test("Galerie: filtern, merken, Vollbild, Übernahme in den Konfigurator", async
   await page.getByRole("button", { name: /Favoriten|Gemerkte/ }).click(); await expect(page.locator(".galerie > li")).toHaveCount(1);
   await page.getByRole("button", { name: /groß ansehen/ }).click();
   const d = page.getByRole("dialog"); await expect(d).toBeVisible();
-  for (const g of ["Desktop", "Smartphone"]) { await d.getByRole("button", { name: g }).click(); await expect.poll(() => d.locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(300); }
+  for (const g of ["Desktop", "Smartphone"]) { await d.getByRole("button", { name: g }).click(); await expect(d.locator(".live-rahmen")).toHaveClass(g === "Desktop" ? /^live-rahmen$/ : /handy/); }
   expect(await axe(page)).toEqual([]);
   await page.keyboard.press("Escape"); await expect(d).toBeHidden();
   await page.locator(".galerie").getByRole("link", { name: /So eine Website/ }).click(); await page.waitForURL(/website-planen/);
   await expect(page.locator(".planer")).toHaveAttribute("aria-busy", "false");
-  await expect(page.locator(".schritt input[type=radio]:checked")).toHaveCount(1);
+  await expect(page.locator(".vorwahl")).toContainText("Design"); await expect(page.getByLabel("Branche")).not.toHaveValue("");
+  await weiter(page); await expect(page.locator(".schritt input[type=radio]:checked")).toHaveCount(1);
+});
+test("Galerie: zwei Konzepte gegenüberstellen und eines übernehmen", async ({ page }) => {
+  await page.goto("/webdesign/beispiele/");
+  const v = page.locator(".galerie .merken").filter({ hasText: "Vergleichen" }); await v.first().click(); await v.nth(3).click();
+  await page.getByRole("button", { name: "Gegenüberstellen" }).click();
+  const d = page.getByRole("dialog", { name: "Zwei Designs im Vergleich" }); await expect(d.locator("section h3")).toHaveCount(2);
+  const [x, y] = await d.locator("section h3").allTextContents(); expect(x).not.toBe(y);
+  await d.getByRole("button", { name: "Seiten tauschen" }).click(); await expect(d.locator("section h3").first()).toHaveText(y);
+  await d.getByRole("button", { name: "Smartphone" }).click(); await expect(d.locator(".live-rahmen.handy")).toHaveCount(2);
+  expect(await axe(page)).toEqual([]); expect(await breite(page)).toBeLessThanOrEqual(0);
+  await d.getByRole("link", { name: /Dieses Design übernehmen/ }).first().click(); await page.waitForURL(/website-planen/); await expect(page.locator(".vorwahl")).toContainText(y);
 });
 test("Fallstudie: Diagramm reagiert auf Kennzahl und Säule", async ({ page }) => {
   await page.goto("/ergebnisse/messermanufaktur-ulbrich/");

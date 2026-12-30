@@ -8,7 +8,7 @@ const gruende: [Icon2Name, string, string][] = [
   ["baustein", "Bewährte Bausteine", "Formulare, Menüs und Galerien entstehen aus technischen Teilen, die wir wiederverwenden."],
   ["ablauf", "Fester Ablauf", "Jedes Projekt durchläuft dieselben Schritte. So geht wenig Zeit verloren."],
   ["umfang", "Klarer Umfang", "Seiten, Korrekturen und Grenzen stehen vorher fest. Das macht die Kalkulation einfach."],
-  ["vertrag", "Kein Pflichtpaket", "Der Preis ist kein Lockangebot für einen Betreuungsvertrag. Support ist freiwillig."],
+  ["vertrag", "Kein Pflichtpaket", "Nach der Übergabe entstehen bei uns keine weiteren Kosten. Support ist freiwillig."],
 ];
 export function Preisgrund({ flaeche = "hell" }: { flaeche?: "hell" | "papier" }) {
   return (

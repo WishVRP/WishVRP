@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { expect, test } from "./hilfe";
+import { axe, expect, test } from "./hilfe";
 import type { Page } from "@playwright/test";
 const pruefe = async (page: Page, url: string) => {
   await page.goto("/seo-check/");
@@ -13,19 +13,31 @@ test("Check: Ergebnis, Aufgaben, Druckansicht und Übergabe an die Anfrage", asy
   await expect(titel).toContainText(/\d+ von \d+/);
   await expect(titel).toBeFocused();
   await expect(page.locator("main")).not.toContainText("geheim");
-  await expect(page.locator(".aufgaben > li")).toHaveCount(3);
-  await page.emulateMedia({ media: "print" });
-  await expect(page.getByRole("link", { name: "Wichtigste Punkte ansehen" })).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Was die Kurzprüfung sieht" })).toBeHidden();
-  const pdf = await page.pdf({ path: info.outputPath("bericht.pdf"), format: "A4" });
-  expect(pdf.length).toBeGreaterThan(20_000);
-  await page.emulateMedia({ media: "screen" });
-  await page.getByRole("button", { name: "Unverbindliches Angebot erhalten" }).click();
+  await expect(page.locator(".wert-karten > li")).toHaveCount(5);
+  expect(await page.locator(".prio .befund").count()).toBeGreaterThanOrEqual(3);
+  await expect(page.locator(".karte-angebot")).toContainText("249 €");
+  expect(await axe(page)).toEqual([]);
+  const id = (await page.locator(".kennzahl").textContent())!.match(/Analyse-ID: (\S+?)(?=\d+ Seite|$|\s)/)![1];
+  // Bericht als Datei
+  const lade = page.waitForEvent("download"); await page.getByRole("button", { name: "Kostenlosen Bericht herunterladen" }).first().click();
+  const f = info.outputPath("bericht.pdf"); await (await lade).saveAs(f); const pdf = fs.readFileSync(f);
+  expect(pdf.subarray(0, 5).toString()).toBe("%PDF-"); expect(pdf.length).toBeGreaterThan(20_000);
+  // Bericht per E-Mail: freiwillig, landet hier im Testpostfach
+  await page.getByText("Bericht per E-Mail erhalten").click(); await page.getByLabel("E-Mail-Adresse").fill("bericht@test.example"); await page.getByRole("button", { name: "Bericht senden" }).click();
+  await expect(page.locator("main")).toContainText(/Testpostfach|bericht@test\.example/i);
+  // Übergabe ohne erneute Eingabe
+  await page.getByRole("button", { name: "Meine Website optimieren lassen" }).click();
   await page.waitForURL("**/projektanfrage/");
-  await page.locator("fieldset").getByText("SEO & GEO Komplettoptimierung", { exact: true }).click();
-  await page.getByRole("button", { name: /Weiter zu/ }).click();
-  await expect(page.getByLabel("Adresse der Website")).toHaveValue(/gut\.fmgr/);
-  await expect(page.getByText("Aus Ihrem Website-Check übernommen")).toBeVisible();
+  await expect(page.locator("main")).toContainText(id);
+  await expect(page.locator("main")).toContainText("gut.fmgr");
+  const weiter = () => page.getByRole("button", { name: /Weiter zu/ }).click();
+  await page.getByLabel("Ihre wichtigste Leistung").fill("Dachreparatur"); await weiter();
+  await page.getByLabel("Firma", { exact: true }).fill("Testdach Check"); await page.getByLabel("Ihr Name").fill("Alex Beispiel"); await page.getByLabel("Geschäftliche E-Mail-Adresse").fill("check@test.example"); await weiter();
+  await page.getByRole("checkbox").check(); expect(await axe(page)).toEqual([]);
+  await page.getByRole("button", { name: "Unverbindliches Angebot anfordern" }).click(); await page.waitForURL(/danke/);
+});
+test("Bericht: gefälschte Daten ergeben kein PDF", async ({ request }) => {
+  const r = await request.post("/api/bericht/", { headers: { origin: "http://localhost:3100" }, data: { siegel: "x", gesamt: 100 } }); expect(r.status()).toBeGreaterThanOrEqual(400); expect(r.headers()["content-type"] ?? "").not.toContain("pdf");
 });
 test("Check: Seite aus JavaScript wird nur teilweise bewertet", async ({ page }) => {
   await pruefe(page, "http://js.fmgr/");

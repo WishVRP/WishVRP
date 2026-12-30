@@ -47,7 +47,7 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
   const konto = async (p: Page, link: string, name: string) => { await p.goto(link); await p.getByLabel("Ihr Name").fill(name); await p.getByLabel("Neues Passwort").fill("Nur-fuer-Tests-2026"); await p.getByRole("button", { name: "Zugang einrichten" }).click(); };
   const post = async (betreff: RegExp, mail: string) => { await admin.goto("/intern/postfach/"); const t = await admin.locator("details, tr, li, article").filter({ hasText: mail }).filter({ hasText: betreff }).first().textContent(); return t!.match(/http:\/\/localhost:3100\/\S+?\/(?=\s|$|[A-ZBb]itte)/)![0]; };
   let geheim = "", projektA = "";
-  const kunde = async (p: Page, firma: string, mail: string) => {
+  const kunde = async (p: Page, firma: string, mail: string, selbst = false) => {
     await anfrage(p, { angebot: "SEO & GEO Komplettoptimierung", firma, mail, domain: "test.example" });
     await p.getByRole("checkbox").check(); await absenden(p).click(); await p.waitForURL(/danke/);
     await admin.goto("/intern/anfragen/"); await admin.getByRole("row").filter({ hasText: firma }).getByRole("link").first().click();
@@ -63,8 +63,13 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
     await p.getByRole("button", { name: "Angebot verbindlich annehmen" }).click();
     await expect(p.getByText("Angebot angenommen")).toBeVisible();
     await admin.reload(); await admin.getByRole("link", { name: "Zum Projekt" }).click(); await admin.waitForURL(/projekte\/[0-9a-f-]{36}/);
-    await admin.getByRole("button", { name: "Einladung senden" }).click();
-    await expect(admin.getByText(/Einladung liegt im Testpostfach/)).toBeVisible();
+    if (selbst) { // Kunde richtet den Zugang ohne Zutun des Administrators ein
+      await p.goto("/anmelden/"); await p.getByRole("link", { name: "Zugang einrichten" }).click(); await p.waitForURL("**/zugang/");
+      await p.getByLabel("E-Mail-Adresse").fill(mail); await p.locator("main form button").last().click(); await expect(p.getByRole("status").first()).toBeVisible();
+    } else {
+      await admin.getByRole("button", { name: "Einladung senden" }).click();
+      await expect(admin.getByText(/Einladung liegt im Testpostfach/)).toBeVisible();
+    }
     const id = admin.url().match(/[0-9a-f-]{36}/)![0];
     await konto(p, await post(/Zugang/, mail), "Alex Beispiel");
     await p.waitForURL(/portal/);
@@ -96,7 +101,7 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
   test("Zwei Kunden nehmen an und sehen nur ihr eigenes Projekt", async () => {
     test.setTimeout(90_000);
     projektA = await kunde(a, "Testdach Zwei", "zwei@test.example");
-    const projektB = await kunde(b, "Testbad Drei", "drei@test.example");
+    const projektB = await kunde(b, "Testbad Drei", "drei@test.example", true);
     await a.goto(`/portal/${projektA}/`); await expect(a.locator("h1")).toBeVisible();
     expect(await axe(a)).toEqual([]);
     expect((await b.goto(`/portal/${projektA}/`))!.status()).toBe(404);
@@ -177,9 +182,22 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
     await expect(admin.locator(".meldung").first()).toBeVisible();
     await page.goto("/faq/"); await page.getByText("Ist das eine Testfrage?").click(); await expect(page.getByText("Die Optimierung kostet 249")).toBeVisible();
   });
+  test("Passwort vergessen: neutrale Antwort, einmaliger Link, altes Passwort gilt nicht mehr", async ({ browser }) => {
+    const p = await neu(browser, "203.0.113.4"), fordere = async (mail: string) => { await p.goto("/passwort/"); await p.getByLabel("E-Mail-Adresse").fill(mail); await p.locator("main form button").last().click(); await expect(p.getByRole("status").first()).toBeVisible(); return (await p.locator("main").innerText()).replace(mail, ""); };
+    const bekannt = await fordere("zwei@test.example"), fremd = await fordere("unbekannt@test.example"); expect(fremd).toBe(bekannt);
+    await expect.poll(async () => { await admin.goto("/intern/postfach/"); return admin.locator("main").innerText(); }).toMatch(/Passwort/); await expect(admin.locator("main")).not.toContainText("unbekannt@test.example");
+    const link = await post(/Passwort/, "zwei@test.example"); await p.goto(link); expect(await axe(p)).toEqual([]);
+    await p.getByLabel("Neues Passwort").fill("Neu-fuer-Tests-2026"); await p.getByLabel("Passwort wiederholen").fill("Anders-Tests-2026"); await p.locator("main form button").last().click(); await expect(p.getByText("stimmen nicht überein")).toBeVisible();
+    await p.getByLabel("Neues Passwort").fill("Neu-fuer-Tests-2026"); await p.getByLabel("Passwort wiederholen").fill("Neu-fuer-Tests-2026"); await p.locator("main form button").last().click(); await p.waitForURL(/anmelden/);
+    await a.goto(`/portal/${projektA}/`); await expect(a).toHaveURL(/anmelden/); // alte Sitzung beendet
+    await a.getByLabel("E-Mail-Adresse").fill("zwei@test.example"); await a.getByLabel("Passwort", { exact: true }).fill("Nur-fuer-Tests-2026"); await a.getByRole("button", { name: "Anmelden" }).click(); await expect(a.locator("[role=alert], .feld-fehler, .hinweis.warnung").first()).toBeVisible();
+    await a.getByLabel("Passwort", { exact: true }).fill("Neu-fuer-Tests-2026"); await a.getByRole("button", { name: "Anmelden" }).click(); await a.waitForURL(/portal/);
+    await p.goto(link); await p.getByLabel("Neues Passwort").fill("Dritt-fuer-Tests-2026"); await p.getByLabel("Passwort wiederholen").fill("Dritt-fuer-Tests-2026"); await p.locator("main form button").last().click(); await expect(p.getByText(/abgelaufen oder wurde schon genutzt/)).toBeVisible();
+    await p.context().close();
+  });
   test("Interne Seiten sind bedienbar und fehlerfrei", async () => {
     test.setTimeout(90_000);
-    for (const x of ["/intern/", "/intern/anfragen/", "/intern/projekte/", `/intern/projekte/${projektA}/`, "/intern/kalkulator/", "/intern/redaktion/", "/intern/postfach/", "/intern/kunden/", "/intern/support/", "/intern/auswertung/", ...["leistungen", "faq", "designs", "referenzen", "artikel", "firma", "seo"].map((b) => `/intern/inhalte/?b=${b}`), "/intern/einstellungen/"]) {
+    for (const x of ["/intern/", "/intern/anfragen/", "/intern/projekte/", `/intern/projekte/${projektA}/`, "/intern/kalkulator/", "/intern/seiten/", "/intern/redaktion/", "/intern/postfach/", "/intern/kunden/", "/intern/support/", "/intern/auswertung/", ...["leistungen", "faq", "designs", "referenzen", "artikel", "firma", "seo"].map((b) => `/intern/inhalte/?b=${b}`), "/intern/einstellungen/"]) {
       expect((await admin.goto(x))!.status(), x).toBe(200);
       expect(await axe(admin), x).toEqual([]);
     }

@@ -24,7 +24,7 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
     setJs(true); setKey(crypto.randomUUID());
     try {
       const h = JSON.parse(sessionStorage.getItem(HANDOVER) ?? "null") as Uebergabe | null;
-      if (h) { sessionStorage.removeItem(HANDOVER); setPoints(h.punkte ?? []); setAnalyse(h); setV((c) => ({ ...c, domain: h.url ?? "", offer: options.some((o) => o.key === h.leistung) ? h.leistung : "seo", goal: c.goal || "Die gefundenen Punkte beheben lassen", ...(h.seiten ? { pages: h.seiten > 50 ? "mehr als 50" : h.seiten > 15 ? "16 bis 50" : h.seiten > 7 ? "8 bis 15" : h.seiten > 1 ? "2 bis 7" : "1" } : {}) })); }
+      if (h) { sessionStorage.removeItem(HANDOVER); setPoints(h.punkte ?? []); setAnalyse(h); if (h.url && h.leistung === "seo") setStep(2); /* Leistung und Adresse stehen fest */ setV((c) => ({ ...c, domain: h.url ?? "", offer: options.some((o) => o.key === h.leistung) ? h.leistung : "seo", goal: c.goal || "Die gefundenen Punkte beheben lassen", ...(h.seiten ? { pages: h.seiten > 50 ? "mehr als 50" : h.seiten > 15 ? "16 bis 50" : h.seiten > 7 ? "8 bis 15" : h.seiten > 1 ? "2 bis 7" : "1" } : {}) })); }
     } catch { /* nichts zu übernehmen */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- nur einmal nach dem ersten Aufbau
   }, []);
