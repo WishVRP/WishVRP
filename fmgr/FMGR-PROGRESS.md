@@ -59,7 +59,12 @@ Stand: 30.12.2026. Mit dieser Datei lässt sich die Arbeit nach einer Unterbrech
 - Zahlungsanbieter: bewusst keiner. Zahlungseingänge werden nach Kontoauszug von Hand erfasst.
 
 ## Testergebnisse
-Siehe [Abnahme](docs/ABNAHME.md).
+Letzter vollständiger Lauf am 30.12.2026, Einzelheiten in der [Abnahme](docs/ABNAHME.md):
+- Unit-Tests 131 von 131, Browsertests (Chromium) 46 von 46
+- Typecheck und Build ohne Fehler, Lint ohne Fehler mit sechs Warnungen
+- Crawl über 113 Seiten ohne Fehler, `npm audit` ohne bekannte Schwachstellen
+- Nicht prüfbar in dieser Umgebung: Firefox, Safari, Docker, echter Mailversand, echte Geräte
+- Die Browsertests nicht neben Build, Lint oder Export laufen lassen. Unter Last überschreiten die Check-Tests ihr Zeitlimit.
 
 ## Weiterarbeiten
 1. `npm ci && npm run setup && npm run dev`, Zugänge stehen in `.lokal-zugang.txt`.

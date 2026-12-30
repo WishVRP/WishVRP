@@ -1,21 +1,28 @@
-# Abnahme: 28.12.2026
+# Abnahme: 30.12.2026
 
 Geprüft wurde der gebaute Stand in einem Linux-Container. Es gab keine Tests an fremden Systemen. Alle Personen und Betriebe in den Tests sind erfunden, ausgenommen die freigegebene Referenz Ulbrich.
 
 ## Ergebnisse
 | Prüfung | Ergebnis |
 |---|---|
-| Typecheck, Lint, Build | ohne Fehler. Vier Lint-Warnungen: ein Bild in der Vorschaugrafik, dreimal bewusstes Neuladen nach der Anmeldung |
-| Unit-Tests | 80 von 80 bestanden |
-| Browsertests (Chromium) | 33 von 33 bestanden |
+| Typecheck, Lint, Build | ohne Fehler. Sechs Lint-Warnungen |
+| Unit-Tests | 131 von 131 bestanden |
+| Browsertests (Chromium) | 46 von 46 bestanden |
 | Einrichtung aus frischem Klon | `npm ci`, Tabellen, Testdaten und Typecheck erfolgreich |
-| Crawl | 63 Seiten, 59 in vier Sitemaps, 67 Bilder, 272 Sprungmarken, keine Fehler |
-| WCAG-Prüfung mit axe 4.14 | alle öffentlichen Seiten und acht interne Seiten ohne Befund. Automatik findet nur einen Teil der Hürden |
+| Crawl | 113 Seiten, 106 in vier Sitemaps, 158 Bilder, 390 Sprungmarken, keine Fehler |
+| WCAG-Prüfung mit axe 4.14 | alle öffentlichen Seiten und alle internen Bereiche ohne Befund. Automatik findet nur einen Teil der Hürden |
 | `npm audit`, Laufzeitpakete | 0 bekannte Schwachstellen |
 | Sicherung und Wiederherstellung | alle Tabellen stimmen überein |
 
 ## Was die Browsertests abdecken
-- 14 Seitentypen bei 360, 390, 430, 768, 1024, 1440 und 1920 Pixeln ohne seitliches Verschieben
+- Kernseiten bei 320, 375, 390, 430, 768, 1024, 1440, 1920 und 2560 Pixeln ohne seitliches Verschieben
+- Altes Modell (Betreuung, Einführungspreise, Pflicht-Abo) kommt auf keiner Seite vor
+- Konfigurator auf Desktop und 375 Pixeln, manipulierter Preis wird vom Server neu berechnet
+- Supportrechner für 1 bis 12 Monate, Galerie mit Filter und Vollbild, Diagramm der Fallstudie
+- Projekt: Datei hochladen, Freigabe, Übergabe, Supportbuchung, Bestätigung, Mangel und Aufgabe, Minutenkonto
+- Support lässt sich keinem fremden Kundenprojekt zuordnen
+- Inhalte im Adminbereich: Preis, Frage und Beitrag ändern sich überall
+- PDF-Angebot, Kundenakte, interne Auswertung
 - Check: erfolgreich, teilweise (JavaScript-Seite), Serverfehler, robots.txt gesperrt, unzulässiger Port, leere Eingabe, HTML-Datei ohne Übertragung, fremde Herkunft abgewiesen
 - Bericht als PDF, geheimer Adressparameter erscheint nicht
 - Anfrage: Neuprojekt ohne Domain, fehlende Einwilligung, Doppelklick, ohne JavaScript, Übernahme aus dem Check
@@ -25,20 +32,19 @@ Geprüft wurde der gebaute Stand in einem Linux-Container. Es gab keine Tests an
 - Fallstudie ohne Anmeldung, Werte, keine Kontaktdaten im Text
 
 ## Was die Unit-Tests abdecken
-Regelberechnung und unbekannte Werte, Ausschluss interner Adressen, erneute Prüfung beim Verbindungsaufbau, Zeit- und Größenlimit, Rabattgrenze bei gleichzeitiger Annahme, Monatstarif, Mailfehler, doppeltes Absenden, eingefrorene Preise, Werkzeuge, Sitemap, Vollständigkeit der Methodik.
+Regelberechnung und unbekannte Werte, Ausschluss interner Adressen, erneute Prüfung beim Verbindungsaufbau, Zeit- und Größenlimit, Supportpreise für 1 bis 12 Monate, Ende und Erinnerung beim Support, Paketberechnung auf dem Server, Mailfehler, doppeltes Absenden, eingefrorene Preise, Werkzeuge, Sitemap, Vollständigkeit der Methodik.
 
 ## Ladezeit im Labor
 `npm run messen`, Chromium, Median aus drei Läufen, Server auf demselben Rechner. Smartphone: 390 × 844, 1,6 Mbit/s, 150 ms, Prozessor vierfach gebremst. Desktop: 1440 × 900, 10 Mbit/s, 40 ms.
 
-| Seite | LCP mobil | CLS mobil | Reaktion mobil | LCP Desktop | Reaktion Desktop |
+| Seite | LCP mobil | CLS mobil | Reaktion mobil | LCP Desktop | CLS Desktop |
 |---|---|---|---|---|---|
-| Startseite | 1,12 s | 0,000 | 64 ms | 0,26 s | 128 ms |
-| SEO-Check | 1,14 s | 0,000 | 40 ms | 0,28 s | 168 ms |
-| Preise | 0,80 s | 0,000 | 32 ms | 0,26 s | 24 ms |
-| Fallstudie | 0,83 s | 0,000 | 40 ms | 0,20 s | 24 ms |
-| Wissen | 0,80 s | 0,000 | 56 ms | 0,25 s | 32 ms |
-| Beitrag | 0,78 s | 0,000 | 32 ms | 0,26 s | nicht gemessen |
-| Projektanfrage | 0,72 s | 0,019 | 24 ms | 0,22 s | nicht gemessen |
+| Startseite | 1,00 s | 0,004 | 72 ms | 0,31 s | 0,013 |
+| Website-Check | 1,18 s | 0,000 | 56 ms | 0,28 s | 0,000 |
+| Preise | 1,00 s | 0,000 | 48 ms | 0,26 s | 0,000 |
+| Konfigurator | 0,92 s | 0,000 | 32 ms | 0,31 s | 0,000 |
+| Designbeispiele | 1,00 s | 0,000 | 56 ms | 0,27 s | 0,000 |
+| Support | 0,99 s | 0,000 | 40 ms | 0,26 s | 0,000 |
 
 „Reaktion“ ist die langsamste von wenigen künstlichen Bedienungen, kein INP aus echter Nutzung. Felddaten gibt es noch nicht. Ein echter Server fügt Antwortzeit hinzu.
 
@@ -48,6 +54,9 @@ Regelberechnung und unbekannte Werte, Ausschluss interner Adressen, erneute Prü
 - Aufgaben standen in falscher Reihenfolge
 - Mobiler Artikel war breiter als der Bildschirm
 - Scrollbare Tabellen waren mit der Tastatur nicht erreichbar
+- `npm run golive` startete nicht
+- Seiten mit Tabellen ließen sich um 81 Pixel seitlich verschieben
+- Lupe auf der Startseite fuhr über eine leere Stelle
 - Druckbericht enthielt Knöpfe und fremde Abschnitte
 
 ## Gestaltung

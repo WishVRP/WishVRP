@@ -13,7 +13,7 @@ export function Schau() {
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let x = 30, y = 34, zx = x, zy = y, frei = 0, id = 0, sichtbar = false;
     const bild = (t: number) => {
-      if (t > frei) { const p = t / 5200; zx = 33 + Math.sin(p) * 21; zy = 42 + Math.sin(p * 1.7 + 1) * 24; }
+      if (t > frei) { const p = t / 5200; zx = 27 + Math.sin(p) * 12; zy = 39 + Math.sin(p * 1.7 + 1) * 8; }
       x += (zx - x) * 0.055; y += (zy - y) * 0.055;
       el.style.setProperty("--lx", x.toFixed(2)); el.style.setProperty("--ly", y.toFixed(2));
       id = sichtbar ? requestAnimationFrame(bild) : 0;
