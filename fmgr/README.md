@@ -45,4 +45,4 @@ Neuer Beitrag mit `status: entwurf`. Nur `freigegeben` erscheint öffentlich.
 `npm run redaktion -- status wissen/name pruefung`, nach sachlicher Prüfung `npm run redaktion -- freigeben wissen/name --von "Name"`. Danach neu bauen.
 
 ## Weiterlesen
-[Arbeitsstand](FMGR-PROGRESS.md) · [Abnahme](docs/ABNAHME.md) · [Betrieb](docs/BETRIEB.md) · [Marke](docs/MARKE.md) · [Recherche](docs/seo/RECHERCHE.md) · Abläufe in `docs/prozesse/`
+[Arbeitsstand](FMGR-PROGRESS.md) · [Funktionen und Status](FMGR-FUNCTION-STATUS.md) · [Bereitstellung](FMGR-DEPLOYMENT.md) · [Launch-Checkliste](FMGR-LAUNCH-CHECKLIST.md) · [SEO-Vorbereitung](FMGR-SEO-PREPARATION.md) · [Abnahme](docs/ABNAHME.md) · [Betrieb](docs/BETRIEB.md) · [Marke](docs/MARKE.md) · [Recherche](docs/seo/RECHERCHE.md) · Abläufe in `docs/prozesse/`
