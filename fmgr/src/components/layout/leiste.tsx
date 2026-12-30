@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon2 } from "@/components/ui/icons2";
 import { ctaFuer, wege, zweiteCta, type Kontaktdaten } from "@/config/kontakt";
-const NICHT = /^\/(website-planen|projektanfrage|kontakt|seo-check|support\/.|intern|portal|anmelden|zugang|passwort|sicherheit|einladung|angebot|einwilligung|datenschutz|impressum|agb|tools\/.|entwurf-ansicht|vergleich)/;
+const NICHT = /^\/(website-planen|projektanfrage|kontakt|seo-check|support\/.|intern|portal|anmelden|zugang|passwort|sicherheit|einladung|angebot|einwilligung|datenschutz|impressum|agb|tools\/.|entwurf-ansicht|vergleich|webdesign\/beispiele)/;
 /** Schmale Leiste auf Smartphones. Erscheint nach dem Einstieg und verschwindet vor Abschluss und Fuß, damit sie nichts verdeckt. */
 export function Leiste({ k }: { k: Kontaktdaten }) {
   const path = usePathname(), [an, setAn] = useState(false);

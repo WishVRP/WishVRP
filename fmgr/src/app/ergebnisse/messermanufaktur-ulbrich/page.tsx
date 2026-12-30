@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import esse from "@/assets/ulbrich-esse.jpg";
+import messer from "@/assets/ulbrich-messer.jpg";
 import logo from "@/assets/ulbrich-logo.svg";
 import { Entwicklung } from "@/components/entwicklung";
 import { Tabs } from "@/components/case-tabs";
 import { MiniCheck } from "@/components/check/mini-check";
-import { Devices } from "@/components/sections";
+import { Ansichten, SeitenVergleich } from "@/components/fall-teile";
 import { change, num, ulbrich as u } from "@/config/case-ulbrich";
 import { site, abs } from "@/config/site";
 import { ulbrichSichtbar } from "@/lib/referenzen";
@@ -30,10 +31,11 @@ export default async function Page() {
         <div className="w fall-gitter">
           <div className="fall-text">
             <Breadcrumbs items={[{ name: "Ergebnisse", path: "/ergebnisse/" }, { name: u.name, path: u.path }]} />
-            <p className="fall-kunde"><Image src={logo} alt="" width={54} height={56} unoptimized /><a href={u.website}>{u.name}</a></p>
+            <p className="fall-kunde"><Image src={logo} alt="" width={54} height={56} unoptimized />{u.name}</p>
             <h1>Von {m.clicks[0]} auf {m.clicks[1]} <span className="kupfer">Google-Klicks</span></h1>
-            <p className="vor">In Stein am Kocher schmiedet Andreas Ulbrich Messer und gibt Schmiedekurse. Wir haben die Website neu gebaut, Suchseiten ergänzt und Inhalte für KI-Suchen aufbereitet.</p>
+            <p className="vor">In Stein am Kocher schmiedet Andreas Ulbrich Messer und gibt Schmiedekurse. FMGR hat die Website neu gebaut, Suchseiten ergänzt und Inhalte für KI-Suchen aufbereitet.</p>
             <p className="leise klein">Verglichen werden {L[0]} und {L[1]}, jeweils 28 Tage.</p>
+            <p className="abzeichen-u">Abgeschlossenes Projekt, dokumentiert am {u.documented}</p>
           </div>
           <figure className="fall-bild"><Image src={esse} alt="Messerschmied Andreas Ulbrich mit Lederschürze und Schiebermütze an der Esse, im Hintergrund die Werkstatthalle" priority sizes="(min-width: 62rem) 42vw, 100vw" /></figure>
         </div>
@@ -49,22 +51,27 @@ export default async function Page() {
         <div className="stapel"><p>Der Betrieb verkauft mehrere Dinge zugleich: Kurse, Messer, Reparaturen und Gutscheine. Jedes davon wird mit eigenen Worten gesucht. Eine Website muss diese Wege trennen und trotzdem nach einem Haus aussehen.</p><p>Im ersten Zeitraum kam sie auf {num(m.clicks[0])} Google-Klicks bei {num(m.impressions[0])} Impressionen. Die Search Console war schon eingerichtet. Deshalb gibt es Vergleichswerte.</p></div>
       </div></section>
 
-      <section className="sek fall-dunkler" aria-labelledby="arbeit"><div className="w projekt">
-        <div className="stapel"><h2 id="arbeit">Am Amboss: der Relaunch</h2><p>Die neue Website führt direkt zu Kursen, Messern und Gutscheinen. Kurse lassen sich vergleichen. Auf dem Smartphone bleibt der Weg zum Termin kurz.</p><p>Aus dem Handwerk stammt auch die Gestaltung: dunkler Stahl, Glut, die Anlassfarben der Klinge.</p><p><a className="pfeil-link" href={u.website}>Website ansehen <span aria-hidden="true">→</span></a></p></div>
-        <Devices />
+      <section className="sek fall-dunkler" aria-labelledby="arbeit"><div className="w">
+        <div className="zweiteilig"><h2 id="arbeit">Am Amboss: der Relaunch</h2><div className="stapel"><p className="vor">Die neue Website führte direkt zu Kursen, Messern und Gutscheinen. Kurse ließen sich vergleichen, und auf dem Smartphone war der Weg zum Termin kurz.</p><p>Aus dem Handwerk stammt auch die Gestaltung: dunkler Stahl, Glut, die Anlassfarben der Klinge.</p></div></div>
+        <Ansichten />
       </div></section>
 
-      <section className="sek" aria-labelledby="seiten"><div className="w zweiteilig">
-        <div className="stapel"><h2 id="seiten">Feilen: eigene Seiten für eigene Fragen</h2><p>Die Website hat heute Seiten für einzelne Kursformate, fürs Schmieden zu zweit, für Reparatur, Schärfen und Gravur. Ein Ratgeber beantwortet Fragen zu Kosten, Dauer und Vorbereitung.</p><h3>Welche Seiten legten zu?</h3><p className="leise">Google-Klicks je Seite. Bei der Reparaturseite lag der Ausgangswert bei null, deshalb steht dort die Differenz.</p></div>
-        <T caption="Google-Klicks einzelner Seiten in beiden Zeiträumen" rows={u.pages.map((p) => [p.name, num(p.before), num(p.after), change(p.before, p.after)])} />
+      <section className="sek" aria-labelledby="massnahmen"><div className="w">
+        <div className="kopf"><h2 id="massnahmen">Was wir gemacht haben</h2></div>
+        <ol className="massnahmen">{([["Neu gebaut", "Neue Struktur mit getrennten Wegen für Kurse, Messer, Reparaturen und Gutscheine.", "Besucher finden schneller, was sie suchen."], ["Suchseiten ergänzt", "Eigene Seiten für Kursformate, Schmieden zu zweit, Reparatur, Schärfen und Gravur.", "Jede Frage bekommt eine passende Antwortseite."], ["Fragen beantwortet", "Ein Ratgeber zu Kosten, Dauer und Vorbereitung.", "Wer sich noch informiert, landet trotzdem beim Betrieb."], ["Angaben geordnet", "Dauer, Preise und Leistungen als Text, dazu strukturierte Daten.", "Google und KI-Suchen können sie leichter auslesen."]] as const).map(([t, x, n]) => <li key={t}><h3>{t}</h3><p>{x}</p><p className="leise">{n}</p></li>)}</ol>
       </div></section>
 
-      <section className="sek fall-dunkler" aria-labelledby="ki"><div className="w zweiteilig">
+      <section className="sek fall-dunkler" aria-labelledby="seiten"><div className="w zweiteilig">
+        <div className="stapel"><h2 id="seiten">Welche Seiten zulegten</h2><p>Die meisten zusätzlichen Klicks bekam die Startseite. Die Seite zur Messerreparatur kam von null auf {u.pages[3].after}.</p><Image className="fall-messer" src={messer} alt="Handgeschmiedetes Damastmesser der Messermanufaktur Ulbrich" sizes="(min-width: 62rem) 34vw, 92vw" /></div>
+        <SeitenVergleich />
+      </div></section>
+
+      <section className="sek" aria-labelledby="ki"><div className="w zweiteilig">
         <h2 id="ki">Schleifen: Angaben, die auch Maschinen verstehen</h2>
-        <div className="stapel"><p className="vor">KI-Suchen fassen zusammen, was sie auf Seiten finden. Unklare Angaben führen leicht zu unklaren Antworten.</p><p>Deshalb stehen Kursdauer, Preise und Leistungen als Text auf den Seiten. Häufige Fragen haben kurze Antworten, und strukturierte Daten nennen Betrieb, Adresse und Angebote. Ob eine KI den Betrieb nennt, entscheidet sie trotzdem selbst.</p></div>
+        <div className="stapel"><p className="vor">KI-Suchen fassen zusammen, was sie auf Seiten finden. Unklare Angaben führen leicht zu unklaren Antworten.</p><p>Deshalb kamen Kursdauer, Preise und Leistungen als Text auf die Seiten. Häufige Fragen bekamen kurze Antworten, und strukturierte Daten nannten Betrieb, Adresse und Angebote. Ob eine KI den Betrieb nennt, entscheidet sie trotzdem selbst.</p></div>
       </div></section>
 
-      <section className="sek" aria-labelledby="zahlen"><div className="w">
+      <section className="sek fall-dunkler" aria-labelledby="zahlen"><div className="w">
         <div className="kopf"><h2 id="zahlen">Die Klinge: was gemessen wurde</h2><p className="leise">Alle Werte aus der Google Search Console, getrennt nach Bereich.</p></div>
         <Tabs label="Messbereich wählen" items={[
           { name: "Google-Suche", content: <div className="zweiteilig"><T caption="Google-Suche gesamt" rows={[r("Klicks", m.clicks), r("Impressionen", m.impressions), ["Klickrate laut Anzeige", m.ctr[0], m.ctr[1], "−0,1 Punkte"], ["Durchschnittliche Position", m.position[0], m.position[1], "um 0,6 besser"]]} /><p className="leise">Klicks und Impressionen wuchsen fast gleich stark. Die Klickrate sank dabei leicht. Der Zuwachs kommt also aus mehr Sichtbarkeit, kaum aus einem höheren Anteil an Klicks.</p></div> },
@@ -74,12 +81,12 @@ export default async function Page() {
         <p className="leise klein" style={{ marginTop: "2rem" }}>Quelle: {u.source}</p>
       </div></section>
 
-      <section className="sek fall-dunkler" aria-labelledby="buchungen"><div className="w zweiteilig">
+      <section className="sek" aria-labelledby="buchungen"><div className="w zweiteilig">
         <div className="stapel"><h2 id="buchungen">Fünf Buchungen, Herkunft offen</h2><p>{u.bookingNote}</p><p className="leise">Der Zeitraum dieser Angabe deckt sich nicht mit dem Google-Vergleich. Eine Buchungsquote lässt sich daraus nicht berechnen.</p></div>
-        <div className="stapel"><h2>Was wir nicht wissen</h2><ul className="liste"><li><strong>Weihnachtszeit.</strong> Kurse und Messer sind Geschenke. Der zweite Zeitraum enthält den Advent.</li><li><strong>Markensuchen.</strong> Ein Teil der Klicks kommt von Menschen, die den Betrieb schon kannten.</li><li><strong>Alles gleichzeitig.</strong> Relaunch, neue Seiten und KI-Aufbereitung überschneiden sich. Der Anteil einzelner Maßnahmen ist nicht bestimmbar.</li></ul><p><Link className="pfeil-link" href="/ergebnisse/#methode">So messen wir <span aria-hidden="true">→</span></Link></p></div>
+        <div className="stapel"><h2>Was wir nicht wissen</h2><p className="leise">Die Fallstudie beschreibt den Stand vom {u.documented}. Wie sich die Website danach entwickelt hat, ist nicht Teil der Messung.</p><ul className="liste"><li><strong>Weihnachtszeit.</strong> Kurse und Messer sind Geschenke. Der zweite Zeitraum enthält den Advent.</li><li><strong>Markensuchen.</strong> Ein Teil der Klicks kommt von Menschen, die den Betrieb schon kannten.</li><li><strong>Alles gleichzeitig.</strong> Relaunch, neue Seiten und KI-Aufbereitung überschneiden sich. Der Anteil einzelner Maßnahmen ist nicht bestimmbar.</li></ul><p><Link className="pfeil-link" href="/ergebnisse/#methode">So messen wir <span aria-hidden="true">→</span></Link></p></div>
       </div></section>
 
-      <section className="sek lime abschluss" aria-labelledby="ende"><div className="w raster"><div className="stapel"><h2 id="ende">Eigene Website kostenlos prüfen</h2><p className="vor">Ihr Betrieb ist anders. Beginnen Sie mit Ihren eigenen Befunden.</p></div><div className="stapel"><MiniCheck id="fall-url" /><p>Oder direkt: <Link href="/projektanfrage/"><strong>Projekt anfragen</strong></Link></p></div></div></section>
+      <section className="sek lime abschluss" aria-labelledby="ende"><div className="w raster"><div className="stapel"><h2 id="ende">So ein Projekt für Ihren Betrieb?</h2><p className="vor">Schreiben Sie uns, was Sie anbieten. Oder prüfen Sie zuerst Ihre jetzige Website.</p><p><Link className="knopf" href="/projektanfrage/?art=direkt">Ähnliches Projekt anfragen</Link></p></div><div className="stapel"><MiniCheck id="fall-url" /></div></div></section>
     </article>
   );
 }

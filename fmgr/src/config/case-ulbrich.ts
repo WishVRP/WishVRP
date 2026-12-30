@@ -5,6 +5,8 @@ export const ulbrich = {
   website: "https://messermanufaktur-ulbrich.de/",
   path: "/ergebnisse/messermanufaktur-ulbrich/",
   source: "Google Search Console, Property https://messermanufaktur-ulbrich.de/",
+  /** Stand der Fallstudie. Danach wird nichts mehr behauptet. */
+  documented: "28. Dezember 2026",
   before: { label: "1.–28. November 2026", short: "1.–28. Nov." },
   after: { label: "29. November–26. Dezember 2026", short: "29. Nov.–26. Dez." },
   metrics: {

@@ -42,7 +42,7 @@ export async function CaseTeaser() {
     <section className="sek stahl" aria-labelledby="fall-titel"><div className="w projekt">
       <div className="stapel">
         <h2 id="fall-titel">Von {m.clicks[0]} auf {m.clicks[1]} Google-Klicks in 28 Tagen</h2>
-        <p className="vor">Bei der {ulbrich.name} haben wir die Website neu gebaut, Suchseiten ergänzt und Inhalte für KI-Suchen aufbereitet.</p>
+        <p className="abzeichen-u">Abgeschlossenes Projekt, Stand {ulbrich.documented}</p><p className="vor">Für die {ulbrich.name} haben wir die Website neu gebaut, Suchseiten ergänzt und Inhalte für KI-Suchen aufbereitet.</p>
         <Bars title="Google-Klicks in 28 Tagen" before={m.clicks[0]} after={m.clicks[1]} labels={[ulbrich.before.label, ulbrich.after.label]} />
         <p className="leise klein">Quelle: {ulbrich.source}. Weihnachtszeit und Markensuchen können mitgewirkt haben. Der Anteil einzelner Maßnahmen lässt sich nicht beziffern.</p>
         <p><Link className="pfeil-link" href={ulbrich.path}>Fallstudie ansehen <span aria-hidden="true">→</span></Link></p>

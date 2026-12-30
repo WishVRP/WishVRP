@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import sharp from "sharp";
 const base = process.argv[2] ?? "http://localhost:3000", nur = process.argv[3]?.split(",");
 const slugs = [...fs.readFileSync("src/config/designs.ts", "utf8").matchAll(/\{ slug: "([\w-]+)"/g)].map((m) => m[1]).filter((s) => !nur || nur.includes(s));
-for (const d of ["src/assets/entwuerfe", "public/entwuerfe/voll"]) fs.mkdirSync(d, { recursive: true });
+fs.mkdirSync("src/assets/entwuerfe", { recursive: true });
 const HELD = "ziegelrot"; // Motiv der Startseite: zusätzlich als „Lesart der Suchmaschine“
 const b = await chromium.launch(), rest = slugs.flatMap((s) => [[s, false], [s, true], ...(s === HELD ? [[s, false, true]] : [])]);
 await Promise.all(Array.from({ length: 4 }, async () => {
@@ -14,11 +14,6 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     await p.evaluate(() => document.fonts.ready);
     const shot = await p.screenshot({ clip: m ? { x: 0, y: 0, width: 390, height: 780 } : { x: 0, y: 0, width: 1280, height: 960 } });
     await sharp(shot).webp({ quality: 78 }).toFile(`src/assets/entwuerfe/${s}-${m ? "mobil" : x2 ? "lesart" : "desktop"}.webp`);
-    if (!x2) { // Ganze Seite für die Vollbildansicht der Galerie, wird erst beim Öffnen geladen
-      const hoch = await p.evaluate(() => Math.ceil(document.querySelector(".ew").getBoundingClientRect().height));
-      await p.setViewportSize({ width: m ? 390 : 1280, height: hoch });
-      await sharp(await p.screenshot({ clip: { x: 0, y: 0, width: m ? 390 : 1280, height: hoch } })).webp({ quality: 74 }).toFile(`public/entwuerfe/voll/${s}-${m ? "mobil" : "desktop"}.webp`);
-    }
     await p.close();
   }
 }));

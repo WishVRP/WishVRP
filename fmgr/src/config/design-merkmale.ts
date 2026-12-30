@@ -1,0 +1,26 @@
+/** Worin sich die Konzepte unterscheiden: für Großansicht und Gegenüberstellung. Beschreibt nur, was der Entwurf wirklich zeigt. */
+export type Merkmale = { aufbau: string; navi: string; bilder: string; leistung: string; kontakt: string; funktion: string; bewegung: string };
+export const merkmalNamen: Record<keyof Merkmale, string> = { aufbau: "Aufbau", navi: "Navigation", bilder: "Bilder", leistung: "Leistungen", kontakt: "Kontakt", funktion: "Branchenfunktion", bewegung: "Bewegung" };
+const m = (aufbau: string, navi: string, bilder: string, leistung: string, kontakt: string, funktion: string, bewegung: string): Merkmale => ({ aufbau, navi, bilder, leistung, kontakt, funktion, bewegung });
+export const merkmale: Record<string, Merkmale> = {
+  tiefenglanz: m("Bildschirmfüllendes Bild, Text am unteren Rand", "Durchsichtig über dem Bild", "Dunkle Nahaufnahmen, wenig Umgebung", "Drei Pakete mit Dauer", "Paket wählen", "Vorher und nachher im selben Bild", "Titelbild zoomt langsam aus"),
+  werkbank: m("Text links, Werkstatt rechts", "Leiste mit Telefon und Öffnungszeiten", "Hände und Technik bei der Arbeit", "Vier nummerierte Leistungen", "Anrufen oder Termin anfragen", "Erinnerung an die nächste HU", "Text und Bild schieben sich zusammen"),
+  schaufenster: m("Suche oben, Fahrzeuge sofort darunter", "Klassische Zeile", "Freigestellt wirkende Fahrzeuge", "Vergleichbare Karten", "Fahrzeug anfragen oder Ankauf", "Fahrzeugsuche mit Filtern", "Karten erscheinen nacheinander"),
+  frischwind: m("Runde Karten auf heller Fläche", "Rundes Menü, vom Rand gelöst", "Helle Räume ohne Personen", "Vier Karten mit Symbolfläche", "Fläche angeben", "Rechner für Quadratmeter und Rhythmus", "Karten hüpfen sanft hoch"),
+  ziegelrot: m("Anfrageformular direkt im Titelbild", "Klassische Zeile", "Dächer und Handwerk", "Drei Leistungen mit Farbkante", "Drei Fragen im Formular", "Schaden melden oder Sanierung planen", "Formular gleitet ein"),
+  spannung: m("Zwei große Flächen als Einstieg", "Leiste mit Telefon", "Ein Arbeitsbild, danach Räume im Licht", "Aufgaben als Schalterliste", "Störung und Projekt getrennt", "Wallbox-Check mit vier Fragen", "Flächen öffnen sich zur Seite"),
+  gartenweg: m("Bogenformen und Grünflächen", "Klassische Zeile", "Gärten in weichem Licht", "Weg aus drei Schritten", "Gespräch im Garten", "Gartenkalender nach Jahreszeit", "Bogen wächst nach oben"),
+  adresse: m("Zentrierte Anzeige wie ein Exposé", "Logo in der Mitte, Menü an beiden Seiten", "Große Objektbilder im Breitformat", "Objekte mit Grundriss und Eckdaten", "Verkaufen oder Suchen", "Grundriss und Wertermittlung", "Bild blendet langsam auf"),
+  tinte: m("Wand aus Arbeiten, Text in einem roten Feld", "Senkrechte Leiste am Rand", "Schwarz-weiße Arbeiten in verschiedenen Größen", "Stile und Ablauf", "Idee mit Motiv, Größe und Stelle", "Anfrage mit Bildern", "Bilder schieben versetzt hoch"),
+  hautnah: m("Kalenderkarte liegt auf dem Bild", "Klassische Zeile, sehr zurückhaltend", "Weiche Ausschnitte, viel Luft", "Behandlungsliste mit Dauer", "Wunschtermin wählen", "Kalender mit freien Zeiten", "Karte schwebt langsam ein"),
+  schnittkante: m("Magazinseite mit riesiger Überschrift", "Nur Wortmarke und Menü", "Schwarz-weiße Porträts", "Preisliste mit Dauer", "Termin vereinbaren", "Wunschzeit im Salon", "Schrift läuft von links ein"),
+  abendkarte: m("Speisekarte als Mittelpunkt", "Logo in der Mitte", "Kerzenlicht und dunkle Töne", "Gerichte wie auf Papier", "Tisch reservieren", "Reservierung mit Personen und Uhrzeit", "Lichtstimmung blendet auf"),
+  fensterplatz: m("Fotosammlung und Kreidetafel", "Rundes Menü, vom Rand gelöst", "Sofortbilder, leicht gedreht", "Tageskarte auf der Tafel", "Anfahrt und Öffnungszeiten", "Tageskarte zum Selbstpflegen", "Fotos fallen auf den Tisch"),
+  wiederholung: m("Plakatschrift und schräge Kanten", "Nur Wortmarke und Menü", "Kontrastreich, mitten im Training", "Drei nummerierte Einstiege", "Probetraining", "Kursplan für die Woche", "Überschrift stößt von unten hoch"),
+  "blaue-stunde": m("Drei Bilder über die ganze Breite", "Leiste am unteren Rand", "Bilder ohne Rahmen und Text", "Buchungen in einer Zeile", "Ein Satz zum Ausfüllen", "Anfrage mit Datum und Ort", "Bildstreifen wandert seitlich"),
+  klartext: m("Strenges Raster mit großen Zahlen", "Zeile mit feiner Linie", "Ein sachliches Bild", "Drei Themen als Tabelle", "Erstgespräch", "Vorgehen in vier Schritten", "Linien zeichnen sich ein"),
+  nachtwache: m("Leitstand mit Zeitachse", "Statuszeile und Menü", "Nachtaufnahmen, abgedunkelt", "Objekt und Veranstaltung getrennt", "Bedarf in drei Angaben", "Beispielhafter Schichtablauf", "Zeitachse füllt sich"),
+  kistenweise: m("Route vom alten zum neuen Zuhause", "Leiste mit Telefon", "Kartons, Transport und Ankunft", "Drei Umfänge im Vergleich", "Vier Umzugsdaten", "Volumenrechner nach Möbeln", "Wagen fährt die Strecke"),
+  vorfahrt: m("Straße mit Mittelstreifen führt durch die Seite", "Klassische Zeile", "Fahrschulautos und Lenkrad", "Stationen links und rechts der Straße", "Platz im Kurs", "Tafel mit den nächsten Theorieabenden", "Mittelstreifen läuft mit"),
+  pfotenbad: m("Hund in der Mitte, Größen als Kreise", "Rundes Menü, vom Rand gelöst", "Freundliche Hundeporträts", "Vier Größen zum Anklicken", "Termin für den Hund", "Hundegröße wählen", "Kreise ploppen auf"),
+};

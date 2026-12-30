@@ -75,7 +75,6 @@ const liste = JSON.stringify([...seiten.keys()].map((n) => n.slice(0, -5)));
 await Promise.all([...seiten].map(([n, h]) => writeFile(path.join(ziel, n), h.replace(/<head[^>]*>/, (m) => `${m}<script>${klient}(${liste},${klein})</script>`))));
 await cp(".next/static", path.join(ziel, "next/static"), { recursive: true });
 await cp("public/marke", path.join(ziel, "marke"), { recursive: true, filter: (f) => !/icon-|logo-/.test(f) });
-await cp("public/entwuerfe/voll", path.join(ziel, "entwuerfe/voll"), { recursive: true });
 await cp("public/lupe", path.join(ziel, "lupe"), { recursive: true, filter: (f) => !f.endsWith(".avif") });
 for (const f of await readdir(path.join(ziel, "next/static"), { recursive: true })) {
   const p = path.join(ziel, "next/static", f);
