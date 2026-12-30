@@ -42,7 +42,7 @@ export default async function Page({ params }: PageProps<"/[seite]">) {
           <h1>{l.h1}</h1><p className="vor">{rich(k, l.intro)}</p>
           {paket && <div style={{ marginTop: "1.6rem" }}><Preis l={paket} /></div>}
           <p className="reihe">{l.angebot === "check" ? <><Link className="knopf" href="/seo-check/">Meine Website kostenlos analysieren</Link><Link className="knopf zweit" href="/seo-geo-optimierung/">Optimierung ansehen</Link></> : l.angebot === "seo" ? <><Link className="knopf" href={anfragePfad("seo")}>{k.leistungen.seo.aktion}</Link><Link className="knopf zweit" href="/seo-check/">Erst kostenlos prüfen</Link></> : <><Link className="knopf" href={paket ? anfragePfad(paket.key) : "/website-planen/"}>Jetzt meinen Preis berechnen</Link><Link className="knopf zweit" href="/webdesign/beispiele/">Passendes Design finden</Link></>}</p></div>
-        {bilder[0] && <Mockup d={bilder[0]} gross />}
+        {bilder[0] && <Mockup d={bilder[0]} gross zuerst />}
       </div></section>
       {l.sektionen.map((s, i) => { const id = headingId(s.h), kl = s.ton === "dunkel" ? "dunkel" : i % 2 ? "papier" : "hell"; return (
         <section key={s.h} className={`sek ${kl}`} aria-labelledby={id}><div className={`w${breit(s) ? "" : " zweiteilig"}`}>

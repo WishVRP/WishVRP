@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CaseTeaser, ClosingCheck, PageHead } from "@/components/sections";
+import { referenzen } from "@/lib/referenzen";
 import { coreMeta } from "@/lib/seo";
 export const generateMetadata = () => coreMeta("/ergebnisse/");
 const rows = [
@@ -9,11 +10,13 @@ const rows = [
   ["Durchschnittliche Position", "Mittelwert über alle Suchen, bei denen Sie erschienen.", "Wo Sie bei einer bestimmten Suche stehen."],
   ["Anfragen", "Menschen haben Kontakt aufgenommen.", "Über welchen Weg, solange Sie es nicht erfassen."],
 ];
-export default function Page() {
+export default async function Page() {
+  const weitere = await referenzen();
   return (
     <>
       <PageHead crumbs={[{ name: "Ergebnisse", path: "/ergebnisse/" }]} title="Zahlen mit Zusammenhang" intro="Mehr Klicks klingen gut. Entscheidend ist, was verglichen wurde und was sonst noch passiert ist."><p className="reihe"><Link className="knopf" href="#methode">Messmethode ansehen</Link></p></PageHead>
       <CaseTeaser />
+      {weitere.length > 0 && <section className="sek papier" aria-labelledby="w"><div className="w"><div className="kopf"><h2 id="w">Weitere Projekte</h2></div><ul className="karten">{weitere.map((r) => <li key={r.slug} className="karte"><h3>{r.name}</h3><p>{r.titel}</p><p><Link className="pfeil-link" href={`/ergebnisse/${r.slug}/`}>Projekt ansehen <span aria-hidden="true">→</span></Link></p></li>)}</ul></div></section>}
       <section className="sek hell" id="methode" aria-labelledby="m"><div className="w zweiteilig">
         <div className="stapel haft"><h2 id="m">So messen wir</h2><p className="leise">Dieselben fünf Regeln gelten für jeden Bericht.</p></div>
         <ol className="ablauf">

@@ -2,16 +2,17 @@ import "server-only";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import { euro } from "@/config/katalog";
-import { site } from "@/config/site";
+import { getBetreiber } from "./inhalte";
 import { offerTotal, type OfferRow } from "./business";
 const F = (n: string) => path.join(process.cwd(), "src/fonts", n);
 const T = "#090e18", G = "#55606e", L = "#d9dcd3", A = "#d6fa53";
 const datum = (d: string | Date) => new Date(d).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" });
 
 /** Angebot als PDF im FMGR-Design. Fehlende Betreiberangaben werden als offen gekennzeichnet, nie ersetzt. */
-export function angebotPdf(o: OfferRow): Promise<Buffer> {
+export async function angebotPdf(o: OfferRow): Promise<Buffer> {
+  const betreiber = await getBetreiber();
   const d = new PDFDocument({ size: "A4", margins: { top: 120, bottom: 90, left: 56, right: 56 }, bufferPages: true, info: { Title: `Angebot ${o.number}`, Author: "FMGR" }, lang: "de-DE" });
-  d.registerFont("n", F("manrope-latin-400-normal.woff2")); d.registerFont("b", F("manrope-latin-700-normal.woff2")); d.registerFont("h", F("space-grotesk-latin-600-normal.woff"));
+  d.registerFont("n", F("manrope-latin-400-normal.woff")); d.registerFont("b", F("manrope-latin-700-normal.woff")); d.registerFont("h", F("space-grotesk-latin-600-normal.woff"));
   const teile: Buffer[] = [], fertig = new Promise<Buffer>((ok, no) => { d.on("data", (x: Buffer) => teile.push(x)); d.on("end", () => ok(Buffer.concat(teile))); d.on("error", no); });
   const links = 56, breite = d.page.width - 112;
   const platz = (h: number) => { if (d.y + h > d.page.height - 95) d.addPage(); };
@@ -47,7 +48,7 @@ export function angebotPdf(o: OfferRow): Promise<Buffer> {
   if (o.support_months) { h2("Zum Support"); punkte(["Der Support endet nach der gewählten Laufzeit von selbst. Er verlängert sich nicht automatisch.", "Nicht genutzte Minuten verfallen am Ende des Leistungsmonats.", "Mängel an unserer Arbeit beheben wir unabhängig vom Support."]); }
   h2("Annahme"); d.font("n").fontSize(10).fillColor(T).text("Sie nehmen das Angebot über den persönlichen Link in unserer E-Mail an. Für Rankings, Klicks, KI-Erwähnungen oder Anfragen geben wir keine Zusage.", links, d.y, { width: breite });
 
-  const b = site.operator, fuss = [b.legalName || "Betreiberangaben: vor Veröffentlichung zu klären", b.street, b.city, b.email, b.vatId].filter(Boolean).join(" · ");
+  const b = betreiber, fuss = [b.legalName || "Betreiberangaben: vor Veröffentlichung zu klären", b.street, b.city, b.email, b.vatId].filter(Boolean).join(" · ");
   const n = d.bufferedPageRange().count;
   for (let i = 0; i < n; i++) {
     d.switchToPage(i); d.page.margins.bottom = 0;

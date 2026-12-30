@@ -7,6 +7,7 @@ import { q } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { site } from "@/config/site";
 
+const K = ({ n, t, h }: { n: number | string; t: string; h: string }) => <Link href={h}><b>{n}</b>{t}</Link>;
 export default async function Page() {
   await requireAdmin();
   const [k, inq, follow, freigaben, funnel] = await Promise.all([
@@ -18,7 +19,6 @@ export default async function Page() {
   ]);
   const f = Object.fromEntries(funnel.map((x) => [x.step, x.hits]));
   const rate = (a?: number, b?: number) => (b ? `${(((a ?? 0) / b) * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %` : "keine Daten");
-  const K = ({ n, t, h }: { n: number | string; t: string; h: string }) => <Link href={h}><b>{n}</b>{t}</Link>;
   return (
     <>
       <h1>Übersicht</h1>

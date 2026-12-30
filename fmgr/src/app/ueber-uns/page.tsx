@@ -5,9 +5,10 @@ import { Icon } from "@/components/ui/icons";
 import { ulbrich } from "@/config/case-ulbrich";
 import { site } from "@/config/site";
 import { coreMeta } from "@/lib/seo";
+import { getBetreiber } from "@/lib/inhalte";
 export const generateMetadata = () => coreMeta("/ueber-uns/");
-export default function Page() {
-  const o = site.operator;
+export default async function Page() {
+  const o = await getBetreiber();
   return (
     <>
       <PageHead crumbs={[{ name: "Über FMGR", path: "/ueber-uns/" }]} title="Gute Websites, die sich kleine Betriebe leisten können" intro="FMGR baut und verbessert Websites zum Festpreis. Mit einer Ansprechperson und ohne Pflichtvertrag danach."><p className="reihe"><Link className="knopf" href="/kontakt/">Kontakt aufnehmen</Link></p></PageHead>

@@ -1,6 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { mitLadezeit, bewerte, evaluate } from "@/lib/check/engine";
 import type { CheckEvent } from "@/lib/check/types";
 
 let server: http.Server;
@@ -72,7 +73,7 @@ describe("Ausgeschlossene Ziele", () => {
 describe("Abruf am lokalen Testserver", () => {
   it("liefert echte Schritte und ein Ergebnis", async () => {
     const e = await run("http://gut.fmgr/?token=geheim");
-    expect(e.map((x) => (x.type === "schritt" ? x.step : x.type))).toEqual(["adresse", "robots", "abruf", "auswertung", "ergebnis"]);
+    expect(e.map((x) => (x.type === "schritt" ? x.step : x.type))).toEqual(["adresse", "robots", "abruf", "website", "auswertung", "ergebnis"]);
     expect(JSON.stringify(e)).not.toContain("geheim");
   });
   it("sendet keine Cookies, keinen Referer und keine Nutzerdaten", () => {
@@ -92,5 +93,45 @@ describe("Abruf am lokalen Testserver", () => {
   it("respektiert robots.txt, auch wenn sie nicht lesbar ist", async () => {
     expect(await last("http://zu.fmgr/")).toMatchObject({ code: "robots" });
     expect(await last("http://rkaputt.fmgr/")).toMatchObject({ code: "robots" });
+  });
+});
+
+describe("Weitere Seiten derselben Website", () => {
+  const seite = (t: string, links: string[] = [], mehr = "") => `<html lang="de"><head><title>${t}</title><meta name="description" content="Text">${mehr}</head><body><h1>${t}</h1>${links.map((l) => `<a href="${l}">Seite ${l}</a>`).join("")}</body></html>`;
+  type W = typeof import("../../services/checker/website");
+  const lauf = async (netz: Record<string, [number, string] | null>, start: string, robots = "", max?: Partial<W["WEBSITE"]>) => {
+    const w: W = await import("../../services/checker/website"), rufe: string[] = [];
+    const f = await w.pruefeWebsite(new URL("https://betrieb.example/"), start, robots, async (u) => { rufe.push(u.href); const r = netz[u.pathname]; return r === null ? null : { status: r?.[0] ?? 404, type: "text/html", text: r?.[1] ?? "", url: u }; }, { ...w.WEBSITE, ...max });
+    return { f, rufe };
+  };
+  const karte = (p: string[]) => `<urlset>${p.map((x) => `<url><loc>https://betrieb.example${x}</loc></url>`).join("")}</urlset>`;
+  it("findet defekte Links, doppelte Titel und fehlende Angaben", async () => {
+    const { f } = await lauf({ "/a/": [200, seite("Start")], "/b/": [200, "<title>B</title><h1></h1>"], "/weg/": [404, ""], "/sitemap.xml": [200, karte(["/", "/a/", "/b/"])] }, seite("Start", ["/a/", "/b/", "/weg/"]));
+    expect(f.links).toEqual({ geprueft: 3, defekt: [{ pfad: "/weg/", status: 404 }] }); expect(f.sitemap).toBe("gefunden");
+    const st = Object.fromEntries(evaluate(seite("Start"), { mode: "url", shownUrl: "https://betrieb.example/" }, new Date(), f).findings.map((x) => [x.id, x.status]));
+    expect(st).toMatchObject({ "defekte-links": "offen", "titel-eindeutig": "offen", "seiten-angaben": "offen", sitemap: "erfuellt" });
+  });
+  it("zählt Inhaltsseiten ohne Rechtstexte, Dateien, Parameter, Archive und Dubletten", async () => {
+    const { f } = await lauf({ "/sitemap.xml": [200, karte(["/", "/a", "/a/", "/impressum/", "/datei.pdf", "/tag/x/", "/a/?b=1", "/leistung/"])] }, seite("Start"));
+    expect(f.groesse).toMatchObject({ zahl: 3, basis: "sitemap", sicher: true });
+  });
+  it("kennzeichnet eine Schätzung ohne Sitemap als unsicher", async () => { const { f } = await lauf({ "/a/": [200, seite("A")] }, seite("Start", ["/a/"])); expect(f.sitemap).toBe("fehlt"); expect(f.groesse).toMatchObject({ zahl: 2, basis: "links", sicher: false }); });
+  it("verlässt die Website nicht und hält die Grenzen ein", async () => {
+    const viele = Array.from({ length: 60 }, (_, i) => `/s${i}/`), netz = Object.fromEntries(viele.map((p) => [p, [200, seite(p)] as [number, string]]));
+    const { f, rufe } = await lauf(netz, seite("Start", ["https://fremd.example/x/", "http://127.0.0.1/", "/abmelden/", ...viele]), "Sitemap: https://fremd.example/sitemap.xml");
+    expect(rufe.every((u) => u.startsWith("https://betrieb.example/"))).toBe(true); expect(rufe.some((u) => u.includes("abmelden"))).toBe(false);
+    expect(f.seiten.length).toBeLessThanOrEqual(8); expect(f.links.geprueft).toBeLessThanOrEqual(27);
+  });
+});
+describe("Werte von 0 bis 100", () => {
+  const r = evaluate(page, { mode: "url", shownUrl: "https://betrieb.example/", https: true, antwortMs: 200 });
+  it("entstehen nur aus geprüften Kriterien", () => {
+    for (const t of r.teilwerte) { const f = r.findings.filter((x) => x.kategorie === t.key && ["erfuellt", "offen"].includes(x.status)); expect(t.pruefbar).toBe(f.length); if (f.length < 2) expect(t.wert).toBeNull(); else expect(t.wert).toBe(Math.round((f.filter((x) => x.status === "erfuellt").reduce((a, x) => a + x.gewicht, 0) / f.reduce((a, x) => a + x.gewicht, 0)) * 100)); }
+  });
+  it("bleiben ohne prüfbare Kriterien leer", () => { const l = bewerte({ ...r, findings: r.findings.map((f) => ({ ...f, status: "unbekannt" as const })) }); expect(l.gesamt).toBeNull(); expect(l.teilwerte.every((t) => t.wert === null)).toBe(true); expect(l.tasks).toEqual([]); });
+  it("nehmen eine gemessene Ladezeit auf, sonst nicht", () => {
+    expect(r.findings.some((f) => f.id === "ladezeit")).toBe(false);
+    const mit = (lcpMs: number) => mitLadezeit({ ...r, speed: { lab: { lcpMs }, field: null, fetchedAt: "" } }).findings.filter((f) => f.id === "ladezeit").map((f) => f.status);
+    expect(mit(1500)).toEqual(["erfuellt"]); expect(mit(6000)).toEqual(["offen"]);
   });
 });

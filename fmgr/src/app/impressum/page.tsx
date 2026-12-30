@@ -2,9 +2,10 @@ import { Missing } from "@/components/missing";
 import { PageHead } from "@/components/sections";
 import { site } from "@/config/site";
 import { coreMeta } from "@/lib/seo";
+import { getBetreiber } from "@/lib/inhalte";
 export const generateMetadata = () => coreMeta("/impressum/");
-export default function Page() {
-  const o = site.operator;
+export default async function Page() {
+  const o = await getBetreiber();
   return <><PageHead crumbs={[{ name: "Impressum", path: "/impressum/" }]} title="Impressum" /><section className="sek hell"><div className="w"><div className="prosa schmal">
     {!site.approvals.imprint && <p className="hinweis warnung">Entwurf. Diese Angaben müssen vor dem Livebetrieb ergänzt und fachlich geprüft werden.</p>}
     <h2>Angaben zum Anbieter</h2><p>{o.legalName || <Missing what="Name und Rechtsform" />}<br />{o.street || <Missing what="Straße und Hausnummer" />}<br />{o.city || <Missing what="Postleitzahl und Ort" />}</p>

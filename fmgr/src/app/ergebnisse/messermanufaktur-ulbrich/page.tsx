@@ -3,14 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import esse from "@/assets/ulbrich-esse.jpg";
 import logo from "@/assets/ulbrich-logo.svg";
-import { Bars } from "@/components/case-bars";
+import { Entwicklung } from "@/components/entwicklung";
 import { Tabs } from "@/components/case-tabs";
 import { MiniCheck } from "@/components/check/mini-check";
 import { Devices } from "@/components/sections";
 import { change, num, ulbrich as u } from "@/config/case-ulbrich";
 import { site, abs } from "@/config/site";
+import { ulbrichSichtbar } from "@/lib/referenzen";
 import { Breadcrumbs, coreMeta, JsonLd } from "@/lib/seo";
-export const metadata = coreMeta(u.path);
+export const generateMetadata = () => coreMeta(u.path);
 
 const L = [u.before.label, u.after.label] as const, m = u.metrics;
 const T = ({ caption, rows }: { caption: string; rows: [string, string, string, string][] }) => (
@@ -20,8 +21,8 @@ const T = ({ caption, rows }: { caption: string; rows: [string, string, string, 
 const r = (n: string, v: readonly [number, number]): [string, string, string, string] => [n, num(v[0]), num(v[1]), change(v[0], v[1])];
 const plus = m.clicks[1] - m.clicks[0], plusMobil = m.mobileClicks[1] - m.mobileClicks[0];
 
-export default function Page() {
-  if (!u.released) notFound();
+export default async function Page() {
+  if (!(await ulbrichSichtbar())) notFound();
   return (
     <article className="stahl fall">
       <JsonLd data={{ "@type": "Article", headline: `Von ${m.clicks[0]} auf ${m.clicks[1]} Google-Klicks`, about: { "@type": "Organization", name: u.name, url: u.website }, author: { "@type": "Organization", "@id": abs("/#organisation"), name: site.name }, publisher: { "@type": "Organization", "@id": abs("/#organisation"), name: site.name }, datePublished: "2026-12-28", dateModified: "2026-12-28", mainEntityOfPage: abs(u.path), inLanguage: "de-DE" }} />
@@ -37,6 +38,11 @@ export default function Page() {
           <figure className="fall-bild"><Image src={esse} alt="Messerschmied Andreas Ulbrich mit Lederschürze und Schiebermütze an der Esse, im Hintergrund die Werkstatthalle" priority sizes="(min-width: 62rem) 42vw, 100vw" /></figure>
         </div>
       </header>
+
+      <section className="sek fall-dunkler" aria-labelledby="diagramm"><div className="w zweiteilig">
+        <div className="stapel"><h2 id="diagramm">{plus} Klicks mehr in 28 Tagen</h2><p className="vor">Aus {num(m.clicks[0])} Google-Klicks wurden {num(m.clicks[1])}. Das ist ein Plus von rund {change(...m.clicks).replace("+", "")}.</p><p>Wählen Sie eine Kennzahl und tippen Sie auf eine Säule.</p><p className="leise klein">Quelle: {u.source}. Der zweite Zeitraum liegt im Advent. Nicht jeder zusätzliche Klick geht auf unsere Arbeit zurück.</p></div>
+        <Entwicklung />
+      </div></section>
 
       <section className="sek" aria-labelledby="ausgang"><div className="w zweiteilig">
         <div className="stapel"><h2 id="ausgang">Vor der Esse: die Ausgangslage</h2><p className="vor">Wer einen Schmiedekurs sucht, fragt nach Dauer, Preis und Vorkenntnissen. Wer ein Messer reparieren lassen will, sucht etwas völlig anderes.</p></div>
@@ -59,11 +65,11 @@ export default function Page() {
       </div></section>
 
       <section className="sek" aria-labelledby="zahlen"><div className="w">
-        <div className="kopf"><h2 id="zahlen">Die Klinge: was gemessen wurde</h2><p className="leise">Im zweiten Zeitraum verzeichnete die Website {m.clicks[1]} statt {m.clicks[0]} Google-Klicks.</p></div>
+        <div className="kopf"><h2 id="zahlen">Die Klinge: was gemessen wurde</h2><p className="leise">Alle Werte aus der Google Search Console, getrennt nach Bereich.</p></div>
         <Tabs label="Messbereich wählen" items={[
-          { name: "Google-Suche", content: <div className="zweiteilig"><Bars title="Google-Klicks" before={m.clicks[0]} after={m.clicks[1]} labels={L} /><div className="stapel"><T caption="Google-Suche gesamt" rows={[r("Klicks", m.clicks), r("Impressionen", m.impressions), ["Klickrate laut Anzeige", m.ctr[0], m.ctr[1], "−0,1 Punkte"], ["Durchschnittliche Position", m.position[0], m.position[1], "um 0,6 besser"]]} /><p className="leise">Klicks und Impressionen wuchsen fast gleich stark. Die Klickrate sank dabei leicht. Der Zuwachs kommt also aus mehr Sichtbarkeit, kaum aus einem höheren Anteil an Klicks.</p></div></div> },
-          { name: "Generative KI bei Google", content: <div className="zweiteilig"><Bars title="Klicks aus generativen Google-Suchfunktionen" before={m.aiClicks[0]} after={m.aiClicks[1]} labels={L} /><div className="stapel"><T caption="Generative Suchfunktionen von Google" rows={[r("Klicks", m.aiClicks), r("Impressionen", m.aiImpressions), ["Klickrate laut Anzeige", m.aiCtr[0], m.aiCtr[1], "−1,2 Punkte"]]} /><p className="leise">Diese Zahlen betreffen nur Google. Über ChatGPT oder andere KI-Dienste sagen sie nichts. Die Klicks sind bereits in der Gesamtzahl enthalten und dürfen nicht addiert werden.</p></div></div> },
-          { name: "Mobil", content: <div className="zweiteilig"><Bars title="Google-Klicks auf Mobilgeräten" before={m.mobileClicks[0]} after={m.mobileClicks[1]} labels={L} /><div className="stapel"><T caption="Google-Klicks auf Mobilgeräten" rows={[r("Mobile Klicks", m.mobileClicks)]} /><p className="leise">Von {plus} zusätzlichen Klicks entfielen {plusMobil} auf Mobilgeräte. Das sind rund {Math.round((plusMobil / plus) * 100)} % des Zuwachses. Mobile Klicks sind Teil der Gesamtzahl.</p></div></div> },
+          { name: "Google-Suche", content: <div className="zweiteilig"><T caption="Google-Suche gesamt" rows={[r("Klicks", m.clicks), r("Impressionen", m.impressions), ["Klickrate laut Anzeige", m.ctr[0], m.ctr[1], "−0,1 Punkte"], ["Durchschnittliche Position", m.position[0], m.position[1], "um 0,6 besser"]]} /><p className="leise">Klicks und Impressionen wuchsen fast gleich stark. Die Klickrate sank dabei leicht. Der Zuwachs kommt also aus mehr Sichtbarkeit, kaum aus einem höheren Anteil an Klicks.</p></div> },
+          { name: "Generative KI bei Google", content: <div className="zweiteilig"><T caption="Generative Suchfunktionen von Google" rows={[r("Klicks", m.aiClicks), r("Impressionen", m.aiImpressions), ["Klickrate laut Anzeige", m.aiCtr[0], m.aiCtr[1], "−1,2 Punkte"]]} /><p className="leise">Diese Zahlen betreffen nur Google. Über ChatGPT oder andere KI-Dienste sagen sie nichts. Die Klicks sind bereits in der Gesamtzahl enthalten und dürfen nicht addiert werden.</p></div> },
+          { name: "Mobil", content: <div className="zweiteilig"><T caption="Google-Klicks auf Mobilgeräten" rows={[r("Mobile Klicks", m.mobileClicks)]} /><p className="leise">Von {plus} zusätzlichen Klicks entfielen {plusMobil} auf Mobilgeräte. Das sind rund {Math.round((plusMobil / plus) * 100)} % des Zuwachses. Mobile Klicks sind Teil der Gesamtzahl.</p></div> },
         ]} />
         <p className="leise klein" style={{ marginTop: "2rem" }}>Quelle: {u.source}</p>
       </div></section>

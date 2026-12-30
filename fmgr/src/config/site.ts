@@ -8,7 +8,7 @@ export const site = {
   claim: "Webdesign · SEO · GEO",
   mode: (env("SITE_MODE") || "lokal") as SiteMode,
   url: (env("SITE_URL") || "http://localhost:3000").replace(/\/+$/, ""),
-  trustLine: "Wir zeigen Ihnen, was wir ändern und wie sich Ihre Zahlen entwickeln.",
+  trustLine: "Websites, SEO und GEO zum einmaligen Festpreis. Sie wissen vorher, was Sie bekommen.",
   operator: {
     legalName: env("OPERATOR_NAME"),
     street: env("OPERATOR_STREET"),
@@ -44,12 +44,11 @@ export const taxNote = {
 }[site.taxMode];
 
 /** Was vor einem Livebetrieb fehlt. Genutzt von scripts/golive.ts und vom internen Bereich. */
-export function goLiveGaps(): string[] {
-  const o = site.operator;
+export function goLiveGaps(o: { legalName: string; street: string; city: string; email: string } = site.operator): string[] {
   const gaps: string[] = [];
   if (!/^https:\/\//.test(site.url)) gaps.push("SITE_URL: verifizierte Domain mit https fehlt");
   if (!o.legalName || !o.street || !o.city) gaps.push("Betreiberangaben (OPERATOR_NAME, _STREET, _CITY) fehlen");
-  if (!o.email) gaps.push("OPERATOR_EMAIL fehlt");
+  if (!o.email) gaps.push("E-Mail-Adresse des Betreibers (OPERATOR_EMAIL) fehlt");
   if (!site.taxMode) gaps.push("TAX_MODE ist nicht geklärt");
   if (!site.approvals.prices) gaps.push("Preisfreigabe (APPROVED_PRICES) fehlt");
   if (!site.approvals.privacy) gaps.push("Datenschutzprüfung (APPROVED_PRIVACY) fehlt");

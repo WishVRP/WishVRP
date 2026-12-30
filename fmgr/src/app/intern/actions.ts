@@ -6,6 +6,7 @@ import { leistungKeys, type LeistungKey } from "@/config/katalog";
 import { pruefeDatei } from "@/lib/dateien";
 import { supportBestaetigen, zeitBuchen } from "@/lib/support";
 import { isUuid, one, q } from "@/lib/db";
+import type { Zusatz } from "@/lib/inhalte";
 import { invite } from "@/lib/invite";
 import { requireAdmin } from "@/lib/session";
 
@@ -41,7 +42,8 @@ export async function newOffer(f: FormData) {
   await requireAdmin();
   const i = id(f), path = `/intern/anfragen/${i}/`;
   try {
-    const key = s(f, "leistung"), extra = [1, 2, 3].map((n) => ({ titel: s(f, `titel${n}`, 200), cents: cent(f, `preis${n}`) })).filter((x) => x.titel || x.cents !== undefined);
+    const zusatz = (await one<{ value: Zusatz[] }>("select value from inhalte where key='zusatz'"))?.value ?? [];
+    const key = s(f, "leistung"), extra = [1, 2, 3].map((n) => { const titel = s(f, `titel${n}`, 200); return { titel, cents: cent(f, `preis${n}`) ?? zusatz.find((z) => z.titel === titel)?.cents }; }).filter((x) => x.titel || x.cents !== undefined);
     if (extra.some((x) => !x.titel || x.cents === undefined)) throw new BusinessError("Zusätzliche Positionen brauchen Bezeichnung und Preis.");
     const tage = s(f, "tage") ? int(f, "tage") : 21, monate = Number(s(f, "support") || 0);
     if (!(tage >= 1 && tage <= 90)) throw new BusinessError("Die Gültigkeit muss zwischen 1 und 90 Tagen liegen.");

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { angebotName, euro, NACHTRAG, supportEnde, supportPreis, type AltKey, type Katalog, type LeistungKey } from "@/config/katalog";
 import { abs, site, taxNote } from "@/config/site";
 import { isUuid, one, q, tx } from "./db";
-import { katalogFrisch } from "./inhalte";
+import { katalogFrisch, getBetreiber } from "./inhalte";
 import { count } from "./limits";
 import { anUns, sendMail } from "./mail";
 import { berechne, beschreibe, planSchema, type Plan } from "./planung";
@@ -240,8 +240,8 @@ export async function kundenaufgabeErledigt(projectId: string, taskId: string, c
 }
 
 /* ---------- Rechnungen ohne Sofortzahlung ---------- */
-export function invoiceGaps(): string[] {
-  const o = site.operator, g: string[] = [];
+export async function invoiceGaps(): Promise<string[]> {
+  const o = await getBetreiber(), g: string[] = [];
   if (!o.legalName || !o.street || !o.city) g.push("Name und Anschrift des Betreibers");
   if (!site.taxMode) g.push("Steuerstatus");
   if (!o.vatId) g.push("Steuernummer oder USt-IdNr.");
@@ -249,7 +249,7 @@ export function invoiceGaps(): string[] {
   return g;
 }
 export async function createInvoice(offerId: string, period: string, serviceDate: string, address: string) {
-  const gaps = invoiceGaps();
+  const gaps = await invoiceGaps();
   if (gaps.length) throw new BusinessError(`Rechnung nicht möglich. Es fehlt: ${gaps.join(", ")}.`);
   const o = await getOffer(offerId);
   if (!o || o.status !== "angenommen") throw new BusinessError("Rechnungen gibt es nur zu angenommenen Angeboten.");
@@ -257,6 +257,6 @@ export async function createInvoice(offerId: string, period: string, serviceDate
   const n = await one<{ n: string }>("select nextval('invoice_seq')::text as n");
   try {
     return (await one<{ id: string }>("insert into invoices(number,offer_id,period,amount_cents,issuer,recipient,title,tax_note,service_date,due_on) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,current_date+14) returning id",
-      [`${new Date().getFullYear()}-${n!.n.padStart(4, "0")}`, offerId, period || "einmalig", o.price_cents, site.operator, { address }, o.title, o.tax_note, serviceDate]))!.id;
+      [`${new Date().getFullYear()}-${n!.n.padStart(4, "0")}`, offerId, period || "einmalig", o.price_cents, await getBetreiber(), { address }, o.title, o.tax_note, serviceDate]))!.id;
   } catch (e) { if ((e as { code?: string }).code === "23505") throw new BusinessError("Für diesen Zeitraum gibt es bereits eine Rechnung."); throw e; }
 }

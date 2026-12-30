@@ -22,7 +22,7 @@ export default async function Page({ params, searchParams }: PageProps<"/intern/
     q<{ email: string }>('select u.email from project_members m join "user" u on u.id=m.user_id where m.project_id=$1', [id]),
     q<{ am: string; art: string; text: string; cents: number }>("select received_on::text am,'Zahlung' art,note text,cents from payments where project_id=$1 union all select spent_on::text,'Kosten',note,-cents from costs where project_id=$1 order by 1 desc", [id]),
   ]);
-  const e = ergebnis(z), gaps = invoiceGaps();
+  const e = ergebnis(z), gaps = await invoiceGaps();
   return (
     <>
       <p><Link href="/intern/projekte/">Alle Projekte</Link></p><h1>{d.p.title}</h1>

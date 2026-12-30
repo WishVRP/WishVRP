@@ -11,3 +11,9 @@
 .konto { max-width: 30rem; margin-inline: auto; }
 .qr { background: #fff; padding: 1rem; width: fit-content; }
 @media print { .intern-kopf { display: none; } }
+.unterreiter { gap: .25rem 1.25rem; margin-block: 1rem 2rem; border-bottom: 1px solid var(--linie); }
+.unterreiter a { padding: .6rem 0; text-decoration: none; border-bottom: 3px solid transparent; } .unterreiter a[aria-current] { border-color: var(--blau); font-weight: 600; }
+.klapp { border-top: 1px solid var(--linie); padding-block: .75rem; } .klapp > summary { cursor: pointer; font-weight: 600; min-height: 1.75rem; } .klapp > form { margin-top: 1rem; }
+.auswahl-gitter { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.seitenliste { max-height: 36rem; overflow: auto; } .seitenliste a[aria-current] { font-weight: 700; }
+.snippet { background: var(--papier, #f5f6f1); padding: 1.25rem; border-radius: var(--r); margin-bottom: 1.5rem; gap: .35rem; }

@@ -2,9 +2,10 @@ import { Missing } from "@/components/missing";
 import { PageHead } from "@/components/sections";
 import { site } from "@/config/site";
 import { coreMeta } from "@/lib/seo";
+import { getBetreiber } from "@/lib/inhalte";
 export const generateMetadata = () => coreMeta("/datenschutz/");
-export default function Page() {
-  const o = site.operator, days = process.env.RETENTION_INQUIRY_DAYS || "180";
+export default async function Page() {
+  const o = await getBetreiber(), days = process.env.RETENTION_INQUIRY_DAYS || "180";
   return <><PageHead crumbs={[{ name: "Datenschutz", path: "/datenschutz/" }]} title="Datenschutz" intro="Was wir verarbeiten, wofür und wie lange." /><section className="sek hell"><div className="w"><div className="prosa schmal">
     {!site.approvals.privacy && <p className="hinweis warnung">Entwurf. Er beschreibt, was die Software tut. Rechtsgrundlagen, Hosting und Fristen müssen vor dem Livebetrieb fachlich geprüft werden.</p>}
     <h2>Verantwortlich</h2><p>{o.legalName ? <>{o.legalName}, {o.street}, {o.city}</> : <Missing what="Betreiberangaben" />}<br />{o.email && <a href={`mailto:${o.email}`}>{o.email}</a>}</p>

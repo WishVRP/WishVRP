@@ -8,6 +8,7 @@ import { taxNote } from "@/config/site";
 import { Breadcrumbs, type Crumb } from "@/lib/seo";
 import { Bars } from "./case-bars";
 import { MiniCheck } from "./check/mini-check";
+import { ulbrichSichtbar } from "@/lib/referenzen";
 
 export function PageHead({ crumbs, title, intro, children }: { crumbs: Crumb[]; title: ReactNode; intro?: ReactNode; children?: ReactNode }) {
   return (
@@ -34,8 +35,8 @@ export function Devices() {
   );
 }
 
-export function CaseTeaser() {
-  if (!ulbrich.released) return null;
+export async function CaseTeaser() {
+  if (!(await ulbrichSichtbar())) return null;
   const m = ulbrich.metrics;
   return (
     <section className="sek stahl" aria-labelledby="fall-titel"><div className="w projekt">

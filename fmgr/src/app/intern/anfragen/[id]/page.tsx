@@ -6,7 +6,7 @@ import { Block, day, F, H, label, Notice } from "@/components/intern/ui";
 import { angebotName, euro, leistungKeys, supportPreis, type LeistungKey } from "@/config/katalog";
 import { offerLink, offerPriceText, type OfferRow } from "@/lib/business";
 import { isUuid, one, q } from "@/lib/db";
-import { katalogFrisch } from "@/lib/inhalte";
+import { inhalt, katalogFrisch, type Zusatz } from "@/lib/inhalte";
 import { beschreibe, planSchema, type Rechnung } from "@/lib/planung";
 import { requireAdmin } from "@/lib/session";
 
@@ -23,6 +23,7 @@ export default async function Page({ params, searchParams }: PageProps<"/intern/
     q<{ id: string; title: string; due: string | null; done_at: Date | null }>("select id::text,title,due::text,done_at from tasks where inquiry_id=$1 order by done_at nulls first, due", [id]),
     one<{ value: { zielstundensatz: number } }>("select value from settings where key='kapazitaet'"),
   ]);
+  const zusatz = (await inhalt<Zusatz[]>("zusatz")) ?? [];
   const def = k.leistungen[i.offer_key as LeistungKey] as (typeof k.leistungen)[LeistungKey] | undefined, plan = i.plan ? planSchema.safeParse(i.plan) : null, r = i.plan?.rechnung;
   const names: Record<string, string> = { domain: "Website", system: "System", pages: "Seiten", languages: "Sprachen", locations: "Standorte", service: "Hauptleistung", goal: "Ziel" };
   return (
@@ -49,7 +50,7 @@ export default async function Page({ params, searchParams }: PageProps<"/intern/
               <form action={newOffer} style={{ marginTop: "1rem" }}><H v={id} />
                 <F l="Leistung" n="leistung" v={def?.key ?? "individuell"} list={[...leistungKeys.map((x): [string, string] => [x, `${k.leistungen[x].name} (${euro(k.leistungen[x].cents)})`]), ["individuell", k.individuell.name]]} />
                 <F l="Abweichender Preis in Euro (leer = Festpreis)" n="price" />
-                {[1, 2, 3].map((n) => <div key={n} className="paar"><F l={`Zusatzposition ${n}`} n={`titel${n}`} /><F l="Preis in Euro" n={`preis${n}`} /></div>)}
+                <datalist id="zusatz">{zusatz.map((z) => <option key={z.titel} value={z.titel}>{euro(z.cents, true)}</option>)}</datalist>{[1, 2, 3].map((n) => <div key={n} className="paar"><label className="feld"><span className="label">Zusatzposition {n}</span><input className="eingabe" name={`titel${n}`} list="zusatz" /></label><F l="Preis in Euro" n={`preis${n}`} /></div>)}
                 <div className="paar"><F l="Grund für einen Rabatt" n="grund" /><F l="Rabatt in Euro" n="rabatt" /></div>
                 <F l="Optionaler Support nach Übergabe" n="support" v={r?.support?.monate ?? 0} list={[["0", "kein Support"], ...Array.from({ length: k.support.maxMonate }, (_, m): [string, string] => { const p = supportPreis(k.support, m + 1); return [String(m + 1), `${m + 1} ${m ? "Monate" : "Monat"}, zusammen ${euro(p.gesamtCents, true)}`]; })]} />
                 <F l="Gültig für Tage" n="tage" type="number" v={21} />

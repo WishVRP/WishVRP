@@ -7,24 +7,23 @@ import { DesignSchau } from "@/components/start/design-schau";
 import { Schau } from "@/components/start/schau";
 import { SupportRechner } from "@/components/support-rechner";
 import { Icon2 } from "@/components/ui/icons2";
-import { ulbrich } from "@/config/case-ulbrich";
 import { branchen } from "@/config/branchen";
 import { designs, stilNamen } from "@/config/designs";
 import { abPreis, euro } from "@/config/katalog";
 import { abs, site } from "@/config/site";
 import { fragen } from "@/lib/faq";
-import { getKatalog } from "@/lib/inhalte";
+import { getBetreiber, getKatalog } from "@/lib/inhalte";
 import { coreMeta, JsonLd } from "@/lib/seo";
 
 export const generateMetadata = () => coreMeta("/");
 const auswahl = ["ziegelrot", "abendkarte", "schnittkante", "spannung", "gartenweg", "klartext"];
 
 export default async function Home() {
-  const k = await getKatalog(), ab = euro(abPreis(k)), faq = await fragen("start");
+  const k = await getKatalog(), mail = (await getBetreiber()).email, ab = euro(abPreis(k)), faq = await fragen("start");
   return (
     <>
       <JsonLd data={{ "@graph": [
-        { "@type": "Organization", "@id": abs("/#organisation"), name: site.name, url: abs("/"), logo: abs("/marke/icon-512.png"), description: "Websites, Webdesign, SEO und GEO zum Festpreis", ...(site.operator.email && { email: site.operator.email }) },
+        { "@type": "Organization", "@id": abs("/#organisation"), name: site.name, url: abs("/"), logo: abs("/marke/icon-512.png"), description: "Websites, Webdesign, SEO und GEO zum Festpreis", ...(mail && { email: mail }) },
         { "@type": "WebSite", "@id": abs("/#website"), name: site.name, url: abs("/"), inLanguage: "de-DE", publisher: { "@id": abs("/#organisation") } },
       ] }} />
       <section className="start dunkel hero"><div className="w start-gitter">
@@ -76,7 +75,7 @@ export default async function Home() {
         <p className="reihe" style={{ marginTop: "1.5rem" }}><Link className="knopf" href="/website-planen/">Jetzt meinen Preis berechnen</Link><Link className="pfeil-link" href="/preise/">Pakete im Vergleich <span aria-hidden="true">→</span></Link></p>
       </div></section>
 
-      {ulbrich.released && <CaseTeaser />}
+      <CaseTeaser />
 
       <section className="sek dunkel" aria-labelledby="ablauf"><div className="w zweiteilig">
         <div className="stapel haft"><h2 id="ablauf">So läuft es ab</h2><p className="vor leise">Sie kennen den Preis vor dem Start und sehen die Website, bevor sie online geht.</p><p><Link className="pfeil-link" href="/arbeitsweise/">Ablauf im Detail <span aria-hidden="true">→</span></Link></p></div>

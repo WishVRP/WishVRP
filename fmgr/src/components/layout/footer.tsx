@@ -2,9 +2,10 @@ import Link from "next/link";
 import { footerNav } from "@/config/nav";
 import { site } from "@/config/site";
 import { Logo } from "@/components/ui/logo";
+import { getBetreiber } from "@/lib/inhalte";
 
-export function Footer() {
-  const o = site.operator;
+export async function Footer() {
+  const o = await getBetreiber();
   return (
     <footer className="fuss dunkel">
       <div className="w">

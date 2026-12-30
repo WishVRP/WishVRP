@@ -68,7 +68,8 @@ export function Planer({ k, aus }: { k: Katalog; aus: string[] }) {
   return (
     <div className="hell"><div className="w planer" aria-busy={!bereit}>
       <div className="planer-kopf"><p className="reihe" style={{ justifyContent: "space-between" }}><strong aria-live="polite">Schritt {nr + 1} von {schritte.length}: {schritte[nr][1]}</strong>{(alt || nr > 0) && <button type="button" className="link-knopf" onClick={() => { setS(ANFANG); setI(0); setAlt(false); }}>Von vorn beginnen</button>}</p><div className="fort" role="progressbar" aria-label="Fortschritt" aria-valuemin={1} aria-valuemax={schritte.length} aria-valuenow={nr + 1}><i style={{ width: `${((nr + 1) / schritte.length) * 100}%` }} /></div>{alt && nr > 0 && <p className="klein leise">Ihre Auswahl vom letzten Besuch ist noch da. Sie liegt nur in Ihrem Browser.</p>}</div>
-      <noscript><p className="hinweis">Der Konfigurator braucht JavaScript. Ohne geht es über die <a href="/projektanfrage/">Projektanfrage</a>.</p></noscript>
+      
+      <noscript><p className="hinweis">Der Konfigurator braucht JavaScript. Ohne geht es über die <Link href="/projektanfrage/">Projektanfrage</Link>.</p></noscript>
       <div className="stapel" style={{ gap: "2rem" }}>
         <div className="schritt" key={wo}>
           {wo === "hilfe" && <>{titel("Wobei können wir Ihnen helfen?")}{eins("Vorhaben", s.hilfe, hilfen.map(([w, t, x]) => [w, t, x, w] as const), (w) => set({ hilfe: w as Hilfe }))}

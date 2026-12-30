@@ -6,7 +6,7 @@ import type { FetchMeta } from "@/lib/check/types";
 
 const meta: FetchMeta = { mode: "url", shownUrl: "https://betrieb.example/", status: 200, https: true, redirects: 0, xRobots: "", robots: { found: false, googlebot: true, oaiSearch: true, perplexity: true } };
 const words = "Wort ".repeat(130);
-const good = `<html lang="de"><head><title>Dachreparatur in 48 Stunden | Muster</title><meta name="description" content="Text"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://betrieb.example/"></head><body><h1>Dach</h1><h2>Ablauf</h2><p>${words}</p><img src="a.jpg" alt="Dach" width="3" height="2"><a href="/preise/">Preise</a><a href="/impressum/">Impressum</a><a href="tel:1">Anrufen</a></body></html>`;
+const good = `<html lang="de"><head><title>Dachreparatur in 48 Stunden | Muster</title><meta name="description" content="Text"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://betrieb.example/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Muster","telephone":"+49 000","address":{"@type":"PostalAddress","addressLocality":"Musterstadt"}}</script></head><body><h1>Dach</h1><h2>Ablauf</h2><p>${words}</p><img src="a.jpg" alt="Dach" width="3" height="2"><a href="/preise/">Preise</a><a href="/impressum/">Impressum</a><a href="tel:1">Anrufen</a></body></html>`;
 const st = (html: string, m: FetchMeta = meta) => Object.fromEntries(evaluate(html, m).findings.map((f) => [f.id, f.status]));
 
 describe("Regeln", () => {
@@ -37,13 +37,13 @@ describe("Regeln", () => {
     expect(st(good, { ...meta, xRobots: "googlebot: noindex" })["noindex-header"]).toBe("offen");
   });
   it("behandelt fehlende freiwillige Angaben neutral", () => {
-    const s = st(good.replace(/<link[^>]+>/, ""));
+    const s = st(good.replace(/<link[^>]+>/, "").replace(/<script.*?<\/script>/, ""));
     expect(s.canonical).toBe("entfaellt");
     expect(s.jsonld).toBe("entfaellt");
   });
   it("meldet kaputtes JSON-LD, abweichenden und doppelten Canonical", () => {
     expect(st(good.replace("</head>", '<script type="application/ld+json">{"a":</script></head>')).jsonld).toBe("offen");
-    expect(st(good.replace("betrieb.example/\"></head>", "betrieb.example/x/\"></head>")).canonical).toBe("manuell");
+    expect(st(good.replace("betrieb.example/\"><script", "betrieb.example/x/\"></head>")).canonical).toBe("manuell");
     expect(st(good.replace("</head>", '<link rel="canonical" href="https://betrieb.example/b/"></head>')).canonical).toBe("offen");
   });
   it("ignoriert Titel in SVG und Text in Skripten", () => {

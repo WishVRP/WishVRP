@@ -2,7 +2,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { clientKey } from "@/lib/client-key";
-import { tooMany } from "@/lib/limits";
+import { count, tooMany } from "@/lib/limits";
 import { sendMail } from "@/lib/mail";
 export type ContactState = { ok?: string; error?: string; errors: Record<string, string>; values: Record<string, string> };
 const schema = z.object({
@@ -19,6 +19,7 @@ export async function sendContact(_: ContactState, f: FormData): Promise<Contact
   try {
     if (await tooMany(`kontakt:${clientKey(await headers())}`, 5, 60)) return { errors: {}, values, error: "Von diesem Anschluss kamen gerade mehrere Nachrichten. Bitte versuchen Sie es in einer Stunde erneut." };
     const s = await sendMail({ to: process.env.MAIL_TO || "testpostfach@localhost", replyTo: p.data.email, subject: "Nachricht über die Website", text: `${p.data.name}\n${p.data.email}\n\n${p.data.text}` });
+    await count("kontakt");
     return { errors: {}, values: {}, ok: s === "gesendet" ? "Ihre Nachricht ist angekommen. Wir antworten an die angegebene Adresse." : s === "testpostfach" ? "Testbetrieb: Ihre Nachricht liegt im internen Testpostfach. Es wurde keine E-Mail verschickt." : "Ihre Nachricht ist gespeichert. Die Weiterleitung per E-Mail hat nicht geklappt, wir sehen sie im internen Postausgang." };
   } catch { console.error("Kontaktnachricht konnte nicht gespeichert werden"); return { errors: {}, values, error: "Ihre Nachricht wurde nicht gespeichert. Der Fehler liegt bei uns. Bitte versuchen Sie es in einigen Minuten erneut." }; }
 }

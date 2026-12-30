@@ -26,7 +26,7 @@ export function SupportRechner({ s, wert, aendern, ziel = "/support/anfragen/" }
         <div className="r-balken" role="group" aria-label="Laufzeit direkt wählen">
           {alle.map((x) => <button key={x.monate} type="button" aria-pressed={m === x.monate} data-stufe={x.prozent || undefined} onClick={() => set(m === x.monate ? 0 : x.monate)} aria-label={`${monate(x.monate)}, zusammen ${euro(x.gesamtCents, true)}`}><i aria-hidden="true"><b style={{ height: `${(x.gesamtCents / hoch) * 100}%` }} /></i><span aria-hidden="true">{x.monate}</span></button>)}
         </div>
-        <p className="klein leise">Balkenhöhe: Gesamtpreis. Ab {s.stufen[0].ab} Monaten {s.stufen[0].prozent} % Rabatt, bei {s.stufen.at(-1)!.ab} Monaten {s.stufen.at(-1)!.prozent} %.</p>
+        <p className="klein leise">Balkenhöhe: Gesamtpreis. Ab {s.stufen[0].ab} Monaten {s.stufen[0].prozent}&nbsp;% Rabatt, bei {s.stufen.at(-1)!.ab} Monaten {s.stufen.at(-1)!.prozent}&nbsp;%.</p>
       </div>
       <div className="r-preis" aria-live="polite">
         {p ? <>
@@ -48,5 +48,5 @@ export function SupportRechner({ s, wert, aendern, ziel = "/support/anfragen/" }
   );
 }
 export function SupportTabelle({ s }: { s: Support }) {
-  return <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Alle Laufzeiten"><table className="tab breit3"><thead><tr><th scope="col">Laufzeit</th><th scope="col" className="z">Pro Monat</th><th scope="col" className="z">Rabatt</th><th scope="col" className="z">Zusammen</th></tr></thead><tbody>{Array.from({ length: s.maxMonate }, (_, i) => supportPreis(s, i + 1)).map((p) => <tr key={p.monate}><th scope="row">{monate(p.monate)}</th><td className="z">{euro(p.monatCents, true)}</td><td className="z">{p.prozent ? `${p.prozent} %` : "–"}</td><td className="z"><strong>{euro(p.gesamtCents, true)}</strong></td></tr>)}</tbody></table></div>;
+  return <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Alle Laufzeiten"><table className="tab eng"><thead><tr><th scope="col">Laufzeit</th><th scope="col" className="z">Pro Monat</th><th scope="col" className="z">Rabatt</th><th scope="col" className="z">Zusammen</th></tr></thead><tbody>{Array.from({ length: s.maxMonate }, (_, i) => supportPreis(s, i + 1)).map((p) => <tr key={p.monate}><th scope="row">{monate(p.monate)}</th><td className="z">{euro(p.monatCents, true)}</td><td className="z">{p.prozent ? `${p.prozent} %` : "–"}</td><td className="z"><strong>{euro(p.gesamtCents, true)}</strong></td></tr>)}</tbody></table></div>;
 }

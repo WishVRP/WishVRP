@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
+import { branchenSeiten } from "../config/branchen-seiten";
 
 /** Inhalte liegen als geprüfte MDX-Dateien im Repository. Kein Editor führt fremden Code aus. */
 const schema = z.object({
@@ -48,7 +49,7 @@ export type Warning = { path: string; text: string };
 /** Hinweise für die Redaktion. Veröffentlicht nichts, ändert nichts. */
 export function editorialWarnings(docs = allDocs(), today = new Date().toISOString().slice(0, 10), known: string[] = []): Warning[] {
   const w: Warning[] = [];
-  const live = docs.filter((d) => d.status === "freigegeben"), paths = new Set([...known, ...live.map((d) => d.path)]);
+  const live = docs.filter((d) => d.status === "freigegeben"), paths = new Set([...known, ...branchenSeiten.filter((b) => b.status === "freigegeben").map((b) => `/branchen/${b.slug}/`), ...live.map((d) => d.path)]);
   const inbound = new Map<string, number>();
   for (const d of live) {
     const links = [...d.body.matchAll(/\]\((\/[^)#?\s]*)/g)].map((m) => m[1]).concat(d.naechste);

@@ -6,7 +6,8 @@
 .start-gitter { display: grid; gap: 2.2rem; padding-block: 6.2rem 3rem; }
 .start h1 { font-size: clamp(2.2rem, 1.1rem + 4vw, 4.6rem); max-width: 13ch; } .start h1 span { display: block; }
 .start-text > * + * { margin-top: 1.4rem; } .start .vor { color: var(--d-text-2); max-width: 34rem; }
-.start .reihe .knopf { flex: 1 1 15rem; max-width: 21rem; }
+.start .reihe .knopf { flex: 0 1 auto; padding-inline: 1.3rem; }
+@media (max-width: 40rem) { .start .reihe .knopf { width: 100%; } }
 .vorteile { list-style: none; display: grid; gap: .5rem 1.6rem; font-size: 1rem; } .vorteile li { display: flex; gap: .6rem; align-items: center; } .vorteile svg { width: 1.25rem; height: 1.25rem; color: var(--limette); flex: none; }
 .schau { position: relative; } .schau-innen { position: relative; padding: 0 5% 9% 0; }
 .schau-desk { position: relative; --lx: 30; --ly: 34; --gr: 17cqw; container-type: inline-size; border-radius: 12px; box-shadow: 0 0 0 1px #2b3548, 0 40px 90px -20px #000; aspect-ratio: 4 / 3; }
@@ -89,7 +90,7 @@
 /* Inhaltskarten und Paare */
 .karten-text { display: grid; gap: 1rem; list-style: none; } .karten-text > * { background: var(--papier); border: 1px solid var(--linie); border-radius: var(--rk); padding: 1.5rem; } .karten-text h3 { font-size: 1.25rem; margin-bottom: .4rem; } .papier .karten-text > * { background: var(--porzellan); } .dunkel .karten-text > * { background: var(--tinte-2); border-color: var(--d-linie); } @media (min-width: 40rem) { .karten-text { grid-template-columns: 1fr 1fr; } } @media (min-width: 70rem) { .karten-text.drei { grid-template-columns: repeat(3, 1fr); } }
 .paare { display: grid; } .paare > div { display: grid; gap: .4rem 2.5rem; padding-block: 1.5rem; border-top: 1px solid var(--linie); } .paare h3 { font-size: 1.2rem; } .paare .loes { display: flex; gap: .7rem; } .paare .loes svg { width: 1.4rem; height: 1.4rem; flex: none; color: var(--kobalt); margin-top: .2rem; } @media (min-width: 48rem) { .paare > div { grid-template-columns: 1fr 1fr; } }
-.seitenkopf.mit-bild .w { display: grid; gap: 2.5rem; } @media (min-width: 62rem) { .seitenkopf.mit-bild .w { grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; } } .seitenkopf.mit-bild::after { display: none !important; } .seitenkopf .preis span { color: var(--d-text-2); }
+.seitenkopf.mit-bild .w { display: grid; gap: 2.5rem; } @media (min-width: 62rem) { .seitenkopf.mit-bild .w { grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; } } .seitenkopf.mit-bild::after { display: none !important; } .dunkel .preis span { color: var(--d-text-2); } .dunkel .rechner .preis span, .dunkel .paket .preis span { color: var(--text-2); } .seo-angebot .akzent { color: var(--limette); }
 .seiten-links { list-style: none; display: grid; gap: .8rem; } .seiten-links a { display: grid; gap: .2rem; padding: 1.1rem 1.3rem; background: var(--papier); border: 1px solid var(--linie); border-radius: 12px; text-decoration: none; height: 100%; } .seiten-links a:hover { border-color: var(--kobalt); } .seiten-links strong { font: 600 1.12rem/1.3 var(--display); } .seiten-links span { color: var(--text-2); font-size: .9375rem; } @media (min-width: 48rem) { .seiten-links { grid-template-columns: 1fr 1fr; } } @media (min-width: 75rem) { .seiten-links.vier { grid-template-columns: repeat(4, 1fr); } }
 .branchen-gruppe + .branchen-gruppe { margin-top: 3.5rem; } .branchen-gruppe h2 { font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); margin-bottom: 1.2rem; } .bk { display: grid; gap: 1.2rem; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); } .bk a { display: grid; gap: .7rem; text-decoration: none; height: 100%; align-content: start; } .bk img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 10px; box-shadow: 0 0 0 1px var(--linie), var(--schatten); } .bk a:hover strong { text-decoration: underline; } .bk strong { font: 600 1.15rem/1.3 var(--display); } .bk .ohne { aspect-ratio: 16 / 10; border-radius: 10px; background: var(--tinte); color: var(--limette); display: grid; place-items: center; font: 600 1.3rem/1.2 var(--display); padding: 1rem; text-align: center; }
 
@@ -102,3 +103,28 @@
 .stufen { list-style: none; display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); } .stufen li { border-top: 4px solid var(--linie); padding-top: .5rem; font-size: .9375rem; color: var(--text-2); } .stufen li.fertig { border-color: var(--kobalt); color: var(--text); } .stufen li[aria-current=step] { border-color: var(--limette); box-shadow: inset 0 1px 0 var(--tinte); font-weight: 700; color: var(--text); }
 .kacheln.karten > * { background: var(--papier); border: 1px solid var(--linie); border-radius: 12px; padding: 1.2rem; } .paar { display: grid; gap: 1rem; } @media (min-width: 40rem) { .paar { grid-template-columns: 1fr 1fr; } }
 .vorgang { padding-block: 1rem; border-top: 1px solid var(--linie); display: grid; gap: .5rem; } .nachrichten { list-style: none; display: grid; gap: .8rem; } .nachrichten > li { background: #eef1ff; border-radius: 12px; padding: 1rem 1.2rem; max-width: 40rem; } .nachrichten > li.kunde { background: #edefe8; } .mail-ansicht { width: 100%; min-height: 34rem; border: 1px solid var(--linie); border-radius: 8px; background: #fff; } .chips a { border: 1.5px solid #8b93a1; border-radius: var(--r); min-height: 2.75rem; padding: .55rem 1rem; font: 500 1rem/1.4 var(--display); text-decoration: none; } .chips a[aria-current] { background: var(--tinte); color: #fff; border-color: var(--tinte); }
+
+@media (max-width: 40rem) { h1, h2, h3 { overflow-wrap: break-word; hyphens: manual; } .seitenkopf h1 { hyphens: auto; } .tab.eng th, .tab.eng td { padding-inline: .3rem; } .tab.eng .weg-mobil { display: none; } }
+.seitenkopf .w > div, .zweiteilig > *, .check-band > * { min-width: 0; } .gk .knopf { justify-self: start; }
+/* Diagramm der Fallstudie */
+.entwicklung { display: grid; gap: 1.5rem; margin-inline: 0; margin-bottom: 0; }
+.entwicklung .umschalter { flex-wrap: wrap; }
+.saeulen { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 6vw, 4rem); height: 22rem; padding-inline: 3.5rem 1rem; }
+.saeulen .linien { position: absolute; inset: 1.5rem 0 2.5rem; }
+.saeulen .linien span { position: absolute; left: 0; right: 0; border-bottom: 1px solid rgb(255 255 255 / .1); font-size: .75rem; color: var(--d-text-2); font-variant-numeric: tabular-nums; transform: translateY(1px); }
+.saeule { position: relative; display: grid; grid-template-rows: 1fr 2.5rem; padding: 1.5rem 0 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.saeule .turm { display: flex; align-items: flex-end; min-height: 0; }
+.saeule .voll { position: relative; display: block; width: 100%; background: #8d8177; border-radius: 6px 6px 0 0; transition: height .45s cubic-bezier(.2, .7, .2, 1), opacity .2s; }
+.saeule .voll.neu { background: linear-gradient(#efb58a, #c8693a); }
+.saeule .voll.matt { background: #4a423c; }
+.saeule .voll > b { position: absolute; bottom: 100%; left: 0; right: 0; font-family: var(--schrift-titel, inherit); font-size: 1.4rem; line-height: 1.3; }
+.saeule .teil { position: absolute; inset: auto 0 0; display: block; background: linear-gradient(#efb58a, #c8693a); transition: height .45s; }
+.saeule .teil b { position: absolute; inset: .3rem 0 auto; color: #1a120c; }
+.saeule .zeit { align-self: center; font-size: .9rem; }
+.saeule[aria-pressed="false"] .voll { opacity: .72; } .saeule:hover .voll { opacity: 1; }
+.entwicklung .detail { font-size: 1.05rem; }
+@media (max-width: 40rem) { .saeulen { height: 18rem; padding-inline: 2.6rem 0; } }
+@media (prefers-reduced-motion: reduce) { .saeule .voll, .saeule .teil { transition: none; } }
+.entwicklung .umschalter button[aria-pressed="true"] { background: #efb58a; color: #1a120c; }
+.seitenkopf.mit-bild h1 { font-size: clamp(2.1rem, 3.5vw, 3.3rem); }
+@media (max-width: 40rem) { .fall .tab th, .fall .tab td { padding-inline: .3rem; font-size: .85rem; } .fall .tab th:first-child, .fall .tab td:first-child { padding-left: 0; } .fall .tab tr > :last-child { padding-right: 0; } }
