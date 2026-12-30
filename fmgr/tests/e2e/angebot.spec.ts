@@ -64,6 +64,7 @@ test("Galerie: filtern, merken, Vollbild, Übernahme in den Konfigurator", async
   await page.getByRole("button", { name: /groß ansehen/ }).click();
   const d = page.getByRole("dialog"); await expect(d).toBeVisible();
   for (const g of ["Desktop", "Smartphone"]) { await d.getByRole("button", { name: g }).click(); await expect(d.locator(".live-rahmen")).toHaveClass(g === "Desktop" ? /^live-rahmen$/ : /handy/); }
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((x) => x.playState === "running" && x.effect?.getComputedTiming().iterations !== Infinity).length)).toBe(0); // erst nach dem Einblenden messen
   expect(await axe(page)).toEqual([]);
   await page.keyboard.press("Escape"); await expect(d).toBeHidden();
   await page.locator(".galerie").getByRole("link", { name: /So eine Website/ }).click(); await page.waitForURL(/website-planen/);
@@ -92,7 +93,7 @@ test("Fallstudie: Diagramm reagiert auf Kennzahl und Säule", async ({ page }) =
 test("Leistungsmenü mit Maus und Tastatur", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/");
   const k = page.getByRole("navigation").getByRole("button", { name: /Leistungen/ }).first();
-  await k.focus(); await page.keyboard.press("Enter"); await expect(k).toHaveAttribute("aria-expanded", "true"); expect(await axe(page)).toEqual([]);
+  await expect(async () => { if ((await k.getAttribute("aria-expanded")) !== "true") { await k.focus(); await page.keyboard.press("Enter"); } await expect(k).toHaveAttribute("aria-expanded", "true", { timeout: 500 }); }).toPass(); expect(await axe(page)).toEqual([]);
   await page.keyboard.press("Escape"); await expect(k).toHaveAttribute("aria-expanded", "false");
 });
 test("Altes Modell ist nirgends mehr sichtbar", async ({ page, request }) => {

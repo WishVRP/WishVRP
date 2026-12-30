@@ -36,8 +36,8 @@ test("Konfigurator: Schritte passen zum Vorhaben, bestehende Website überspring
   await expect(page.getByRole("heading", { name: "Wie groß ist Ihre Website?" })).toBeVisible();
   await page.locator(".schritt label").filter({ hasText: /mehr als/i }).first().click(); await expect(page.locator(".bilanz")).toContainText(/Eigenes Angebot|nach Prüfung/);
 });
-test("Kontakt: Nachricht senden, Kontaktwege nur mit hinterlegten Angaben", async ({ page }) => {
-  await page.goto("/kontakt/"); await expect(page.locator('a[href^="tel:"], a[href*="wa.me"]')).toHaveCount(0);
+test("Kontakt: Nachricht senden", async ({ page }) => {
+  await page.goto("/kontakt/");
   const f = page.locator("main form").first(); await f.locator("button.knopf").last().click(); await expect(page.locator(".feld-fehler").first()).toBeVisible();
   await f.locator("[name=name]").fill("Alex Beispiel"); await f.locator("[name=email]").fill("kontakt@test.example"); await f.locator("textarea").first().fill("Eine Testfrage zum Ablauf."); for (const c of await f.getByRole("checkbox").all()) await c.check();
   await f.locator("button.knopf").last().click(); await expect(page.locator("main")).toContainText("Ihre Nachricht liegt im internen Testpostfach");

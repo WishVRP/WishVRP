@@ -65,7 +65,7 @@ export function Schau() {
           <Image src={desk} alt="" priority sizes="(min-width: 62rem) 52vw, 94vw" draggable={false} />
           <div className="schau-linse"><div className="schau-lesart"><Image src={lesart} alt="" loading="eager" fetchPriority="low" sizes="(min-width: 62rem) 78vw, 190vw" draggable={false} /></div></div>
           {/* Vorgerendertes Standbild der 3D-Lupe, Form wie im FMGR-Logo */}
-          <picture className="schau-lupe"><source type="image/avif" srcSet="/lupe/lupe-480.avif 480w, /lupe/lupe-960.avif 960w" sizes="50vw" />{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/lupe/lupe-960.webp" width={960} height={960} alt="" draggable={false} /></picture>
+          <picture className="schau-lupe"><source type="image/avif" srcSet="/lupe/lupe-480.avif 480w, /lupe/lupe-960.avif 960w" sizes="50vw" /><img src="/lupe/lupe-960.webp" width={960} height={960} alt="" draggable={false} /></picture>
         </div>
         <div className="schau-mob"><Image src={mob} alt="" sizes="(min-width: 62rem) 12vw, 24vw" /></div>
       </div>

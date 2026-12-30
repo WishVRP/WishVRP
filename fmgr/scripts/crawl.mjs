@@ -31,6 +31,8 @@ while (queue.length) {
     const sicht = [title, m("description"), text(DomUtils.getElementsByTagName("body", d, true)[0]).replace(/\s+/g, " ")];
     const roh = DomUtils.findAll((e) => ["script", "style"].includes(e.name), d.children); roh.forEach((e) => DomUtils.removeElement(e)); sicht[2] = DomUtils.textContent(all(d, "body")[0] ?? d).replace(/\s+/g, " ");
     for (const s of sicht) for (const v of VERBOTEN) { const x = v.exec(s); if (x && !/niemand|nicht|misstrauisch|kann mir|Wir wollen auf/i.test(s.slice(Math.max(0, x.index - 90), x.index + 90))) err.push(`${p}: prüfen: „${s.slice(Math.max(0, x.index - 40), x.index + 60)}“`); }
+    // Der Kostenvergleich rechnet mit Beispielwerten, die Besucher ändern. Er wird in tests/unit geprüft.
+    const kv = DomUtils.findOne((e) => e.attribs?.id === "kostenvergleich", d.children); if (kv) { DomUtils.removeElement(kv); sicht[2] = DomUtils.textContent(all(d, "body")[0] ?? d).replace(/\s+/g, " "); }
     if (/^\/(preise|leistungen|seo-geo-optimierung|webdesign|support|projektanfrage)?\/?$/.test(p)) for (const x of sicht[2].matchAll(/(\d[\d.,]*)[ \u00a0]?€/g)) if (!PREISE.has(x[1])) err.push(`${p}: unbekannter Preis ${x[0]}`);
     if (/@(?!context|type|id)[a-z0-9-]+\.(de|com)\b/i.test(sicht[2]) && !/hallo@|example/.test(sicht[2])) err.push(`${p}: E-Mail-Adresse im Text, bitte prüfen`);
   }));

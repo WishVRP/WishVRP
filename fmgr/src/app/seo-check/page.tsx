@@ -33,7 +33,7 @@ export default async function Page() {
       <section className="sek hell" aria-labelledby="fragen"><div className="w zweiteilig">
         <h2 id="fragen">Fragen zum Check</h2>
         <Faq items={[
-          { q: "Muss ich meine E-Mail-Adresse angeben?", a: <p>Nein. Sie sehen das ganze Ergebnis sofort. Wenn Sie möchten, schicken wir Ihnen eine Kurzfassung per E-Mail.</p> },
+          { q: "Muss ich meine E-Mail-Adresse angeben?", a: <p>Nein. Sie sehen das ganze Ergebnis sofort. Wenn Sie möchten, laden Sie den Bericht als PDF herunter oder lassen ihn sich per E-Mail schicken.</p> },
           { q: "Wird meine Adresse gespeichert?", a: <p>Nein. Der Bericht erscheint nur in Ihrem Browser und verschwindet, wenn Sie die Seite schließen. Mehr dazu unter <Link href="/datenschutz/">Datenschutz</Link>.</p> },
           { q: "Was bedeutet die Zahl von 0 bis 100?", a: <p>Sie ist der gewichtete Anteil der erfüllten Kriterien. Was wir nicht prüfen konnten, zählt nicht mit und steht als „nicht geprüft“ im Bericht. Die Zahl sagt nichts über Ihre Position bei Google aus.</p> },
           { q: "Meine Seite wird nicht geprüft. Woran liegt das?", a: <p>Häufig schließt die robots.txt automatische Abrufe aus. Das respektieren wir. Sie können die Seite im Browser speichern und als HTML-Datei prüfen. Weitere Fälle erklären die <Link href="/faq/#check">häufigen Fragen</Link>.</p> },

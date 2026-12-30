@@ -5,11 +5,11 @@ Geprüft wurde der gebaute Stand in einem Linux-Container. Es gab keine Tests an
 ## Ergebnisse
 | Prüfung | Ergebnis |
 |---|---|
-| Typecheck, Lint, Build | ohne Fehler. Sechs Lint-Warnungen |
-| Unit-Tests | 131 von 131 bestanden |
-| Browsertests (Chromium) | 46 von 46 bestanden |
+| Typecheck, Lint, Build | ohne Fehler. Vier Lint-Warnungen |
+| Unit-Tests | 145 von 145 bestanden |
+| Browsertests (Chromium) | 57 verschiedene, alle bestanden. Ein Test nach dem letzten Gesamtlauf korrigiert und mit seiner Datei wiederholt (12 von 12) |
 | Einrichtung aus frischem Klon | `npm ci`, Tabellen, Testdaten und Typecheck erfolgreich |
-| Crawl | 113 Seiten, 106 in vier Sitemaps, 158 Bilder, 390 Sprungmarken, keine Fehler |
+| Crawl | 115 Seiten, 106 in vier Sitemaps, 159 Bilder, 395 Sprungmarken, keine Fehler |
 | WCAG-Prüfung mit axe 4.14 | alle öffentlichen Seiten und alle internen Bereiche ohne Befund. Automatik findet nur einen Teil der Hürden |
 | `npm audit`, Laufzeitpakete | 0 bekannte Schwachstellen |
 | Sicherung und Wiederherstellung | alle Tabellen stimmen überein |
@@ -18,6 +18,9 @@ Geprüft wurde der gebaute Stand in einem Linux-Container. Es gab keine Tests an
 - Kernseiten bei 320, 375, 390, 430, 768, 1024, 1440, 1920 und 2560 Pixeln ohne seitliches Verschieben
 - Altes Modell (Betreuung, Einführungspreise, Pflicht-Abo) kommt auf keiner Seite vor
 - Konfigurator auf Desktop und 375 Pixeln, manipulierter Preis wird vom Server neu berechnet
+- Acht Kundenwege von der Startseite bis zur Anfrage, vom Check bis zum PDF, vom Login bis zum Projekt
+- Passwort zurücksetzen, Zugang selbst einrichten, Kontaktwege nur mit hinterlegter Nummer
+- Galerie: zwei Konzepte gegenüberstellen
 - Supportrechner für 1 bis 12 Monate, Galerie mit Filter und Vollbild, Diagramm der Fallstudie
 - Projekt: Datei hochladen, Freigabe, Übergabe, Supportbuchung, Bestätigung, Mangel und Aufgabe, Minutenkonto
 - Support lässt sich keinem fremden Kundenprojekt zuordnen
@@ -39,12 +42,12 @@ Regelberechnung und unbekannte Werte, Ausschluss interner Adressen, erneute Prü
 
 | Seite | LCP mobil | CLS mobil | Reaktion mobil | LCP Desktop | CLS Desktop |
 |---|---|---|---|---|---|
-| Startseite | 1,00 s | 0,004 | 72 ms | 0,31 s | 0,013 |
-| Website-Check | 1,18 s | 0,000 | 56 ms | 0,28 s | 0,000 |
-| Preise | 1,00 s | 0,000 | 48 ms | 0,26 s | 0,000 |
-| Konfigurator | 0,92 s | 0,000 | 32 ms | 0,31 s | 0,000 |
-| Designbeispiele | 1,00 s | 0,000 | 56 ms | 0,27 s | 0,000 |
-| Support | 0,99 s | 0,000 | 40 ms | 0,26 s | 0,000 |
+| Startseite | 1,28 s | 0,000 | 80 ms | 0,31 s | 0,000 |
+| Website-Check | 1,10 s | 0,000 | 48 ms | 0,29 s | 0,000 |
+| Preise | 1,23 s | 0,000 | 96 ms | 0,29 s | 0,000 |
+| Konfigurator | 1,04 s | 0,000 | 48 ms | 0,30 s | 0,000 |
+| Designbeispiele | 1,16 s | 0,000 | 80 ms | 0,29 s | 0,000 |
+| Support | 1,08 s | 0,000 | 64 ms | 0,28 s | 0,000 |
 
 „Reaktion“ ist die langsamste von wenigen künstlichen Bedienungen, kein INP aus echter Nutzung. Felddaten gibt es noch nicht. Ein echter Server fügt Antwortzeit hinzu.
 

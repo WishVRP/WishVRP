@@ -22,7 +22,7 @@ test("Neuprojekt ohne Domain, fehlende Einwilligung, doppelter Klick", async ({ 
   await page.getByRole("checkbox").check();
   await absenden(page).dblclick();
   await page.waitForURL(/danke\/\?nr=/);
-  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator("h1")).toBeVisible(); await expect(page).toHaveTitle(/FMGR/);
   expect(await axe(page)).toEqual([]);
 });
 test("Pflichtfelder: bestehende Website braucht eine Adresse", async ({ page }) => {
@@ -45,7 +45,8 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
   let admin: Page, a: Page, b: Page;
   const neu = async (br: Browser, ip: string) => (await br.newContext({ baseURL: "http://localhost:3100", locale: "de-DE", extraHTTPHeaders: { "x-forwarded-for": ip } })).newPage();
   const konto = async (p: Page, link: string, name: string) => { await p.goto(link); await p.getByLabel("Ihr Name").fill(name); await p.getByLabel("Neues Passwort").fill("Nur-fuer-Tests-2026"); await p.getByRole("button", { name: "Zugang einrichten" }).click(); };
-  const post = async (betreff: RegExp, mail: string) => { await admin.goto("/intern/postfach/"); const t = await admin.locator("details, tr, li, article").filter({ hasText: mail }).filter({ hasText: betreff }).first().textContent(); return t!.match(/http:\/\/localhost:3100\/\S+?\/(?=\s|$|[A-ZBb]itte)/)![0]; };
+  // Nachrichten entstehen teils erst nach der Antwort, deshalb mit Wiederholung
+  const post = async (betreff: RegExp, mail: string) => { let l = ""; await expect(async () => { await admin.goto("/intern/postfach/"); for (const t of await admin.locator("details, tr, li, article").filter({ hasText: mail }).filter({ hasText: betreff }).allTextContents()) { l = t.match(/http:\/\/localhost:3100\/(?:einladung|passwort)\/\S+?\/(?=\s|$|[A-ZBb]itte)/)?.[0] ?? ""; if (l) break; } expect(l).not.toBe(""); }).toPass({ timeout: 10_000 }); return l; };
   let geheim = "", projektA = "";
   const kunde = async (p: Page, firma: string, mail: string, selbst = false) => {
     await anfrage(p, { angebot: "SEO & GEO Komplettoptimierung", firma, mail, domain: "test.example" });
@@ -181,6 +182,15 @@ test.describe.serial("Vom Angebot bis zum Kundenbereich", () => {
     await n.locator("[name=frage]").fill("Ist das eine Testfrage?"); await n.locator("[name=antwort]").fill("Ja. Die Optimierung kostet {seo}."); await n.getByRole("button", { name: "Speichern" }).click();
     await expect(admin.locator(".meldung").first()).toBeVisible();
     await page.goto("/faq/"); await page.getByText("Ist das eine Testfrage?").click(); await expect(page.getByText("Die Optimierung kostet 249")).toBeVisible();
+  });
+  test("Kontaktwege erscheinen erst mit hinterlegten Angaben", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 }); const direkt = page.locator('a[href^="tel:"], a[href*="wa.me"]'); await page.goto("/kontakt/"); await expect(direkt).toHaveCount(0);
+    const setze = async (phone: string, whatsapp: string) => { await admin.goto("/intern/inhalte/?b=firma"); const f = admin.locator("form", { has: admin.locator("[name=whatsapp]") }); await f.locator("[name=phone]").fill(phone); await f.locator("[name=whatsapp]").fill(whatsapp); await f.getByRole("button", { name: "Speichern" }).click(); await expect(admin.locator(".meldung").first()).toBeVisible(); };
+    await setze("+49 30 23125 000", "030 23125000"); await expect(admin.locator(".meldung").first()).toContainText("Ländervorwahl");
+    await setze("+49 30 23125 000", "+49 30 23125 000"); await expect(admin.locator(".meldung").first()).toContainText("gespeichert");
+    await page.goto("/kontakt/"); await expect(page.locator('main a[href="tel:+493023125000"]').first()).toBeVisible(); await expect(page.locator('main a[href^="https://wa.me/493023125000"]').first()).toBeVisible(); expect(await axe(page)).toEqual([]);
+    await page.goto("/preise/"); await page.mouse.wheel(0, 1600); await expect(page.locator(".leiste").getByRole("link", { name: "Anrufen" })).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); await page.screenshot({ path: "test-results/leiste.png" });
+    await setze("", ""); await page.goto("/kontakt/"); await expect(direkt).toHaveCount(0);
   });
   test("Passwort vergessen: neutrale Antwort, einmaliger Link, altes Passwort gilt nicht mehr", async ({ browser }) => {
     const p = await neu(browser, "203.0.113.4"), fordere = async (mail: string) => { await p.goto("/passwort/"); await p.getByLabel("E-Mail-Adresse").fill(mail); await p.locator("main form button").last().click(); await expect(p.getByRole("status").first()).toBeVisible(); return (await p.locator("main").innerText()).replace(mail, ""); };

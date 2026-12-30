@@ -1,73 +1,64 @@
 # FMGR: Arbeitsstand
 
-Stand: 30.12.2026. Mit dieser Datei lässt sich die Arbeit nach einer Unterbrechung fortsetzen. Nichts ist veröffentlicht, keine Nachricht wurde an echte Empfänger gesendet.
+Stand: 30.12.2026. Mit dieser Datei lässt sich die Arbeit nach einer Unterbrechung fortsetzen. Kein Livesystem wurde verändert, keine Nachricht ging an echte Empfänger.
+
+Aktueller Auftrag: **Finaler Design-, Conversion- und Funktionsfeinschliff** (22 Abschnitte). Der frühere Auftrag „Finale Website-Entwicklung“ ist abgeschlossen und steckt in diesem Stand.
 
 ## Aufgaben nach Auftrag
-
 | Nr. | Bereich | Stand | Wo im Projekt |
 |---|---|---|---|
-| 1 | Bestand geprüft, Marke erhalten, Duplikate entfernt | erledigt | `docs/MARKE.md`, `src/components/` |
-| 2 | Positionierung, Sie-Ansprache | erledigt | alle öffentlichen Seiten |
-| 3 | Altes Modell entfernt | erledigt | Test „Altes Modell ist nirgends mehr sichtbar“. Alte Angebots- und Rechnungsfelder bleiben für historische Daten lesbar |
-| 4 | Zentrale Preise, Prüfung auf dem Server | erledigt | `src/config/katalog.ts`, Tabelle `inhalte`, `src/lib/planung.ts` |
-| 5 | SEO & GEO Komplettoptimierung, 249 € | erledigt | `/seo-geo-optimierung/` |
-| 6 | Onepager, Business, Premium, Individuell | erledigt | `/webdesign/`, `/preise/` |
-| 7 | Optionaler Support mit Rechner | erledigt | `/support/`, `src/lib/support.ts` |
-| 8 | Startseite | erledigt | `src/app/page.tsx` |
-| 9 | Verkaufspsychologie ohne Tricks | erledigt | Handlungsaufforderungen, Paketvergleich, Empfehlung im Konfigurator |
-| 10 | Konfigurator | erledigt | `/website-planen/` |
-| 11 | Designgalerie, 20 Branchen | erledigt | `/webdesign/beispiele/` |
-| 12 | Website-Check | erledigt | `/seo-check/`, `src/lib/check/`, `services/checker/` |
-| 13 | Fallstudie und Referenzsystem | erledigt | `/ergebnisse/`, `src/config/referenzen.ts` |
-| 14 | Navigation, Seitenliste, Weiterleitungen | erledigt | `src/config/nav.ts`, `docs/WEITERLEITUNGEN.md` |
-| 15 | Branchenseiten | erledigt | `src/config/branchen-seiten.ts`, `content/branchen/` |
-| 16 | Technische SEO- und GEO-Grundlagen | erledigt | `src/lib/seo.tsx`, Sitemaps, robots.txt |
-| 17 | Wissensbereich, 20 Themen | erledigt, Abnahme durch einen Menschen offen | `content/wissen/`. Sechs weitere Themen als Entwurf |
-| 18 | Design, mobile Leiste, Barrierefreiheit | erledigt | `src/styles/` |
-| 19 | Adminbereich | erledigt | `/intern/` |
-| 20 | Kundenbereich | erledigt | `/portal/` |
-| 21 | Automatisierungen, Nachrichten | erledigt, SMTP offen | `src/lib/business.ts`, `src/lib/vorlagen.ts`, `scripts/aufraeumen.ts` |
-| 22 | Wirtschaftlichkeit, intern | erledigt | Projektseite, `/intern/auswertung/` |
-| 23 | Anonyme Zählung, zehn Ereignisse | erledigt, ab Werk aus | `MEASURE_FUNNEL` |
-| 24 | Technik und Sicherheit | erledigt | siehe Tests |
-| 25 | Qualitätskontrolle | erledigt, Ausnahmen unten | `docs/ABNAHME.md` |
-| 26 | Bericht | erledigt | Abschlussbericht im Chat, diese Datei |
+| 1 | Bestand geprüft, Marke erhalten | erledigt | `docs/MARKE.md` |
+| 2 | Startbereich mit austauschbarer Überschrift | erledigt | `src/components/start/hero.tsx`, `src/config/hero.ts` |
+| 3 | Lupe als bedienbare Vorführung | erledigt | `src/components/start/schau.tsx` |
+| 4 | Gründer und persönliche Betreuung | erledigt, Porträtfoto fehlt | `/ueber-uns/`, Startseite |
+| 5 | Preisbegründung | erledigt | `src/components/preisgrund.tsx` |
+| 6 | Preise, § 19 UStG, eine Quelle | erledigt, Bestätigung offen | `src/config/katalog.ts`, `TAX_MODE` |
+| 7 | Kostenvergleich | erledigt | `src/components/kostenvergleich.tsx` |
+| 8 | Website-Check | erledigt | `/seo-check/`, `src/lib/check/`, `services/checker/` |
+| 9 | Persönliches Angebot nach dem Check | erledigt | `src/components/check/report-view.tsx` |
+| 10 | PDF-Bericht | erledigt | `src/lib/pdf-bericht.ts` |
+| 11 | Galerie mit 20 eigenen Aufbauten, Vergleich, Live-Ansicht | erledigt | `src/components/galerie.tsx`, `src/components/entwurf/` |
+| 12 | Konfigurator verkürzt | erledigt | `src/components/planer.tsx`, `src/lib/planung.ts` |
+| 13 | Fallstudie Ulbrich | erledigt | `/ergebnisse/messermanufaktur-ulbrich/` |
+| 14 | Kontaktwege, passende Handlung je Seite | erledigt, Nummern fehlen | `src/config/kontakt.ts` |
+| 15 | FAQ | erledigt | `src/config/faq.ts` |
+| 16 | Rechtliches | vorbereitet, Fachprüfung offen | Impressum, Datenschutz, AGB, `src/config/rechtliches.ts` |
+| 17 | Funktionsprüfung | erledigt | [FMGR-FUNCTION-STATUS.md](FMGR-FUNCTION-STATUS.md) |
+| 18 | SEO-Vorbereitung | erledigt | [FMGR-SEO-PREPARATION.md](FMGR-SEO-PREPARATION.md), `/intern/seiten/` |
+| 19 | Feinschliff auf zehn Breiten | erledigt | 16 Seiten × 10 Breiten ohne Überlauf |
+| 20 | Betrieb | vorbereitet, Docker ungetestet | [FMGR-DEPLOYMENT.md](FMGR-DEPLOYMENT.md), [FMGR-LAUNCH-CHECKLIST.md](FMGR-LAUNCH-CHECKLIST.md) |
+| 21 | Qualitätssicherung | erledigt | unten und [docs/ABNAHME.md](docs/ABNAHME.md) |
+| 22 | Abschluss | erledigt | Bericht im Chat |
 
 **In Arbeit:** nichts.
 
-## Offen vor der Veröffentlichung
-`npm run golive` listet die Punkte jederzeit aktuell auf.
+## Offen
+Alles in [FMGR-LAUNCH-CHECKLIST.md](FMGR-LAUNCH-CHECKLIST.md). `npm run golive` nennt die Punkte jederzeit aktuell.
 
-| Was fehlt | Wer | Wo eintragen |
-|---|---|---|
-| Domain | Betreiber | `SITE_URL` |
-| Name, Rechtsform, Anschrift, E-Mail, Telefon | Betreiber | interner Bereich, Inhalte, Unternehmen, oder `OPERATOR_*` |
-| Steuerregel | Betreiber mit Steuerberatung | `TAX_MODE` |
-| Freigabe der Preise | Betreiber | `APPROVED_PRICES` |
-| Impressum, Datenschutz, AGB | Fachprüfung | `APPROVED_IMPRINT`, `APPROVED_PRIVACY`, `APPROVED_TERMS` |
-| Mailzugang | Betreiber | `SMTP_*`, `MAIL_FROM`, `MAIL_TO` |
-| Gegenlesen der Beiträge | Betreiber | `npm run redaktion -- freigeben …` |
-| Namen der Fotografen, Lizenz je Bild | Betreiber | `assets/entwurfsbilder.json` |
-| Aussagen über FMGR bestätigen (persönliche Ansprechperson, Umgang mit KI, Arbeitsweise) | Betreiber | `/ueber-uns/`, `/arbeitsweise/` |
-| Hosting, Staging, Sicherungsziel | Betreiber | `docs/BETRIEB.md` |
-
-## Technische Abhängigkeiten
-- Node 22, PostgreSQL 16. Lokal: Datenbanken `fmgr` und `fmgr_test`.
-- Zwei Prozesse: Website und Abrufdienst für den Check. Beide startet `npm run dev` oder `npm start`.
-- Täglich per Cron: `scripts/aufraeumen.ts`. Ohne diesen Lauf endet Support zwar rechnerisch, aber Status und Erinnerung fehlen.
-- Optional: Google PageSpeed (`PAGESPEED_API_KEY`). Ohne Schlüssel bleibt die Kategorie Performance auf das beschränkt, was der Abruf selbst zeigt.
-- Zahlungsanbieter: bewusst keiner. Zahlungseingänge werden nach Kontoauszug von Hand erfasst.
+## Zuletzt geändert
+- Passwort zurücksetzen und Zugang selbst einrichten, mit neutraler Antwort und begrenzter Zahl an Nachrichten
+- Check zur Anfrage: Leistung und Adresse werden nicht noch einmal gefragt
+- Interne Seitenübersicht, rechtliche Checkliste, Steuernummer auf Rechnungen
+- `.env.example` vollständig
+- Kontrast des Preiszusatzes „einmalig“ auf dunklem Grund, Lupe auf Tablets, Kopfzeile bei 320 Pixeln
 
 ## Testergebnisse
-Letzter vollständiger Lauf am 30.12.2026, Einzelheiten in der [Abnahme](docs/ABNAHME.md):
-- Unit-Tests 131 von 131, Browsertests (Chromium) 46 von 46
-- Typecheck und Build ohne Fehler, Lint ohne Fehler mit sechs Warnungen
-- Crawl über 113 Seiten ohne Fehler, `npm audit` ohne bekannte Schwachstellen
-- Nicht prüfbar in dieser Umgebung: Firefox, Safari, Docker, echter Mailversand, echte Geräte
-- Die Browsertests nicht neben Build, Lint oder Export laufen lassen. Unter Last überschreiten die Check-Tests ihr Zeitlimit.
+- Unit-Tests 145 von 145, Browsertests (Chromium) 57 verschiedene, alle bestanden. Im letzten Gesamtlauf scheiterte ein Test, weil er nicht auf eine Nachricht wartete. Test korrigiert, die Datei danach mit 12 von 12 bestanden
+- Typecheck und Build ohne Fehler, Lint ohne Fehler mit vier Warnungen
+- Crawl über 115 Seiten ohne Fehler, `npm audit` ohne bekannte Schwachstellen
+- Ladezeit im Labor: LCP mobil 1,0 bis 1,3 s, keine Layoutsprünge
+- Nicht prüfbar in dieser Umgebung: Firefox, Safari, Docker, echter Mailversand, echte Geräte, Website-Check gegen fremde Websites
+
+## Technische Abhängigkeiten
+- Node 22, PostgreSQL 16. Lokal: Datenbanken `fmgr` und `fmgr_test`
+- Zwei Prozesse: Website und Abrufdienst. Beide startet `npm run dev` oder `npm start`
+- Täglich per Cron: `scripts/aufraeumen.ts`
+- Optional: `PAGESPEED_API_KEY`
+- Kein Zahlungsanbieter: Zahlungseingänge werden von Hand erfasst
 
 ## Weiterarbeiten
 1. `npm ci && npm run setup && npm run dev`, Zugänge stehen in `.lokal-zugang.txt`.
 2. Vor jeder Übergabe: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`, danach `npm run crawl` bei laufendem Server.
-3. Nach Änderungen an Designkonzepten: `node scripts/entwuerfe.mjs`.
-4. Neue Themen: `docs/seo/themenideen.txt`, danach `npm run recherche`.
+3. Browsertests nicht neben Build, Lint oder Export laufen lassen.
+4. Nach Änderungen an Designkonzepten: `node scripts/entwuerfe.mjs`. Nach neuen Seiten: `npm run seitenliste`.
+5. Klickbare Vorschau ohne Server: `node scripts/vorschau.mjs <leerer Ordner>` bei laufendem gebauten Stand.

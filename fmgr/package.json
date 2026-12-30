@@ -22,6 +22,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "crawl": "node scripts/crawl.mjs",
+    "seitenliste": "node --env-file=.env.local --conditions=react-server --import tsx scripts/seitenliste.ts",
     "lupe": "node scripts/render-lupe.mjs",
     "icons": "node scripts/icons.mjs"
   },

@@ -28,7 +28,7 @@ async function bild(roh) {
 const klient = `(${function (liste, klein) {
   const datei = (p, q) => { const n = p === "/" ? "start" : p.replace(/^\/|\/$/g, "").replaceAll("/", "--"); const k = q && liste.includes(n + "--" + q) ? n + "--" + q : n; return liste.includes(k) ? k + ".html" : null; };
   const hinweis = (t) => { document.querySelector(".vorschau-hinweis")?.remove(); const d = document.createElement("div"); d.className = "vorschau-hinweis"; d.setAttribute("role", "status"); d.textContent = t; d.style.cssText = "position:fixed;z-index:99;left:1rem;right:1rem;bottom:1rem;margin:auto;max-width:32rem;padding:1rem 1.2rem;border-radius:.4rem;background:#d6ff4b;color:#0a0e18;font-weight:600;box-shadow:0 .5rem 2rem #0006"; document.body.append(d); setTimeout(() => d.remove(), 6000); };
-  const geh = (href) => { const u = new URL(href, "http://x"); const f = datei(u.pathname, u.searchParams.get("leistung")); if (f) location.href = f + (/^website-planen/.test(f) ? u.search : "") + u.hash; else hinweis("Diese Seite ist in der Vorschau nicht enthalten."); };
+  const geh = (href) => { const u = new URL(href, "http://x"); const f = datei(u.pathname, u.searchParams.get("leistung") ?? u.searchParams.get("art")); if (f) location.href = f + (/^website-planen/.test(f) ? u.search : "") + u.hash; else hinweis("Diese Seite ist in der Vorschau nicht enthalten."); };
   addEventListener("click", (e) => {
     const a = e.target.closest?.("a[href]"); if (!a) return;
     const h = a.getAttribute("href");
@@ -38,7 +38,7 @@ const klient = `(${function (liste, klein) {
   addEventListener("submit", (e) => {
     const f = e.target;
     if (f.matches(".mini-check")) { e.preventDefault(); e.stopImmediatePropagation(); const v = f.elements.u.value.trim(); geh("/seo-check/" + (v ? "#pruefen=" + encodeURIComponent(v) : "")); }
-    else if (/\/(projektanfrage|website-planen|support|start|kontakt|anmelden)[^/]*\.html$/.test(location.pathname)) { e.preventDefault(); e.stopImmediatePropagation(); hinweis("Vorschau: Hier wird nichts gesendet oder gespeichert."); }
+    else if (/\/(projektanfrage|website-planen|support|start|kontakt|anmelden|zugang|passwort)[^/]*\.html$/.test(location.pathname)) { e.preventDefault(); e.stopImmediatePropagation(); hinweis("Vorschau: Hier wird nichts gesendet oder gespeichert."); }
   }, true);
   const echt = window.fetch.bind(window);
   window.fetch = (i, o) => {
@@ -54,7 +54,7 @@ const klient = `(${function (liste, klein) {
 }})`;
 
 while (offen.length) await Promise.all(offen.splice(0, 8).map(async (ref) => {
-  const u = new URL(ref, base), n = datei(u.pathname, u.searchParams.get("leistung"));
+  const u = new URL(ref, base), n = datei(u.pathname, u.searchParams.get("leistung") ?? u.searchParams.get("art"));
   if (seiten.has(n)) return;
   seiten.set(n, "");
   const r = await fetch(u);
@@ -75,13 +75,14 @@ const liste = JSON.stringify([...seiten.keys()].map((n) => n.slice(0, -5)));
 await Promise.all([...seiten].map(([n, h]) => writeFile(path.join(ziel, n), h.replace(/<head[^>]*>/, (m) => `${m}<script>${klient}(${liste},${klein})</script>`))));
 await cp(".next/static", path.join(ziel, "next/static"), { recursive: true });
 await cp("public/marke", path.join(ziel, "marke"), { recursive: true, filter: (f) => !/icon-|logo-/.test(f) });
+await cp("public/entwuerfe/bild", path.join(ziel, "entwuerfe/bild"), { recursive: true, filter: (f) => !f.endsWith("-700.webp") }); // eine Größe genügt
 await cp("public/lupe", path.join(ziel, "lupe"), { recursive: true, filter: (f) => !f.endsWith(".avif") });
 for (const f of await readdir(path.join(ziel, "next/static"), { recursive: true })) {
   const p = path.join(ziel, "next/static", f);
   if (/\.map$/.test(f)) await rm(p);
   else if (/\.(js|css)$/.test(f)) {
     const t = await readFile(p, "utf8");
-    await writeFile(p, f.endsWith(".css") ? t.replaceAll("url(/marke/", "url(../../../marke/") : t.replaceAll('"/_next/', '"./next/').replace(/(["'` ])\/(lupe|marke|entwuerfe)\//g, "$1$2/").replace(/lupe-(\d+)\.avif/g, "lupe-$1.webp").replaceAll("image/avif", "image/webp"));
+    await writeFile(p, f.endsWith(".css") ? t.replaceAll("url(/marke/", "url(../../../marke/") : t.replaceAll("1500:700", "1500:1500").replaceAll('"/_next/', '"./next/').replace(/(["'` ])\/(lupe|marke|entwuerfe)\//g, "$1$2/").replace(/lupe-(\d+)\.avif/g, "lupe-$1.webp").replaceAll("image/avif", "image/webp"));
   }
 }
 // Nur behalten, was die öffentlichen Seiten wirklich laden (nicht den internen Bereich).

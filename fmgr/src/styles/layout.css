@@ -13,7 +13,7 @@
   .kopfzeile, .kopfzeile .w { height: 4rem; } .kopfzeile { margin-bottom: -4rem; } .kopfzeile .logo svg { height: 1.75rem; }
   .kopfzeile .nur-desktop { display: none; }
   .nur-mobil { display: flex; align-items: center; gap: .4rem; }
-  .kurzlink { font: 600 1rem/1 var(--display); color: var(--limette); padding: .95rem .7rem; text-decoration: none; }
+  .kurzlink { font: 600 1rem/1 var(--display); color: var(--limette); padding: .95rem .7rem; text-decoration: none; white-space: nowrap; }
   .menue-knopf { background: none; border: 0; width: 2.9rem; height: 2.9rem; display: grid; place-items: center; margin-right: -.6rem; }
 }
 .menue { border: 0; padding: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; background: var(--tinte); color: var(--d-text); }
