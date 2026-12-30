@@ -9,7 +9,7 @@ const HELD = "ziegelrot"; // Motiv der Startseite: zusätzlich als „Lesart der
 const b = await chromium.launch(), rest = slugs.flatMap((s) => [[s, false], [s, true], ...(s === HELD ? [[s, false, true]] : [])]);
 await Promise.all(Array.from({ length: 4 }, async () => {
   for (let x; (x = rest.shift());) {
-    const [s, m, x2] = x, p = await b.newPage({ viewport: m ? { width: 390, height: 800 } : { width: 1280, height: 960 }, deviceScaleFactor: m ? 1.6 : 1 });
+    const [s, m, x2] = x, p = await b.newPage({ viewport: m ? { width: 390, height: 800 } : { width: 1280, height: 960 }, deviceScaleFactor: m ? 1.6 : x2 ? 2 : 1 });
     await p.goto(`${base}/entwurf-ansicht/${s}/${m ? "?m=1" : x2 ? "?x=1" : ""}`, { waitUntil: "networkidle" });
     await p.evaluate(() => document.fonts.ready);
     const shot = await p.screenshot({ clip: m ? { x: 0, y: 0, width: 390, height: 780 } : { x: 0, y: 0, width: 1280, height: 960 } });

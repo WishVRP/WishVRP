@@ -10,7 +10,7 @@ async function main() {
   const pw = () => randomBytes(12).toString("base64url"), out: string[] = [];
   const account = async (email: string, name: string, role: "admin" | "kunde", project?: string) => { const { link } = await invite(email, role, project), p = pw(); await redeem(link.split("/einladung/")[1].replace("/", ""), { name, password: p }); out.push(`${role}: ${email}  ${p}`); };
   await account("admin@fmgr.example", "Testadmin", "admin");
-  const base = { privacy: "ja" as const, phone: undefined, findings: undefined, languages: "Deutsch", locations: "1", system: "WordPress", goal: undefined };
+  const base = { privacy: "ja" as const, phone: undefined, findings: undefined, analyseId: undefined, analyseZeit: undefined, direkt: undefined, languages: "Deutsch", locations: "1", system: "WordPress", goal: undefined };
   const make = async (v: { offer: "seo" | "onepager" | "business" | "premium" | "individuell"; domain?: string; service: string; company: string; name: string; email: string; pages?: string }) => {
     const { ref } = await b.createInquiry({ ...base, key: randomUUID(), pages: undefined, domain: undefined, ...v });
     return (await one<{ id: string }>("select id from inquiries where ref=$1", [ref]))!.id;

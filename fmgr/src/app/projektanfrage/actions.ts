@@ -14,7 +14,7 @@ export async function submitInquiry(_: FormState, f: FormData): Promise<FormStat
   if (values.website_bestaetigen) return { errors: {}, values, general: "Die Anfrage konnte nicht angenommen werden. Bitte laden Sie die Seite neu." };
   let plan: unknown;
   if (values.plan) { try { plan = JSON.parse(values.plan.slice(0, 6000)); } catch { return { errors: {}, values, general: "Ihre Auswahl ließ sich nicht lesen. Bitte laden Sie die Seite neu, Ihre Angaben bleiben gespeichert." }; } }
-  const p = inquirySchema.safeParse({ ...values, plan, offer: plan ? "unsicher" : values.offer, key: values.key || randomUUID(), domain: values.domain ?? "" });
+  const p = inquirySchema.safeParse({ ...values, plan, offer: plan || values.direkt ? values.offer || "unsicher" : values.offer, company: values.direkt ? values.company || values.name : values.company, key: values.key || randomUUID(), domain: values.domain ?? "" });
   if (!p.success) {
     const errors: Record<string, string> = {};
     for (const i of p.error.issues) errors[String(i.path[0])] ??= i.message;

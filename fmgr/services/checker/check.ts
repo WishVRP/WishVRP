@@ -108,14 +108,17 @@ export async function runCheck(input: string, emit: (e: CheckEvent) => void): Pr
       if (Number(one(res.headers["content-length"])) > LIMITS.bytes * 5) { res.body.destroy(); throw new CheckError("groesse"); }
       const { buf, truncated } = await readBody(res, LIMITS.bytes);
       const html = decode(buf, type);
-      emit({ type: "schritt", step: "website" });
-      const website = await pruefeWebsite(u, html, robots, holer(cache)).catch(() => undefined);
-      emit({ type: "schritt", step: "auswertung" });
       const path = u.pathname + u.search;
       const meta: FetchMeta = {
         mode: "url", shownUrl: safeUrl(u.href), status: 200, https: u.protocol === "https:" && !testTarget(u.hostname), redirects, xRobots: one(res.headers["x-robots-tag"]).slice(0, 300), bytes: buf.length, truncated, antwortMs,
         robots: { found: robots !== "", googlebot: allowed(robots, "Googlebot", path), oaiSearch: allowed(robots, "OAI-SearchBot", path), perplexity: allowed(robots, "PerplexityBot", path) },
       };
+      // Jeder gemeldete Schritt läuft wirklich. Die Zusatzangaben sind Messwerte dieser Prüfung.
+      emit({ type: "schritt", step: "inhalt", info: `${Math.max(1, Math.round(buf.length / 1024))} KB, erste Antwort nach ${(antwortMs / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })} s` });
+      const vorab = evaluate(html, meta);
+      emit({ type: "schritt", step: "website", info: `${vorab.checkable} Kriterien ausgewertet` });
+      const website = await pruefeWebsite(u, html, robots, holer(cache)).catch(() => undefined);
+      emit({ type: "schritt", step: "auswertung", info: website ? `${website.seiten.length} ${website.seiten.length === 1 ? "Seite" : "Seiten"}, ${website.links.geprueft} Links` : undefined });
       emit({ type: "ergebnis", report: evaluate(html, meta, new Date(), website) });
       return;
     }

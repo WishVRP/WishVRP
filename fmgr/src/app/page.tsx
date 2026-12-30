@@ -2,14 +2,18 @@ import Link from "next/link";
 import { Pakete, SeoAngebot, Fremdkosten } from "@/components/angebot";
 import { MiniCheck } from "@/components/check/mini-check";
 import { Mockup } from "@/components/mockup";
+import { Gruender } from "@/components/gruender";
+import { Kostenvergleich } from "@/components/kostenvergleich";
+import { Preisgrund } from "@/components/preisgrund";
 import { CaseTeaser, Faq } from "@/components/sections";
 import { DesignSchau } from "@/components/start/design-schau";
-import { Schau } from "@/components/start/schau";
+import { Hero } from "@/components/start/hero";
 import { SupportRechner } from "@/components/support-rechner";
 import { Icon2 } from "@/components/ui/icons2";
 import { branchen } from "@/config/branchen";
 import { designs, stilNamen } from "@/config/designs";
-import { abPreis, euro } from "@/config/katalog";
+import { euro } from "@/config/katalog";
+import { heroKey } from "@/config/hero";
 import { abs, site } from "@/config/site";
 import { fragen } from "@/lib/faq";
 import { getBetreiber, getKatalog } from "@/lib/inhalte";
@@ -19,26 +23,14 @@ export const generateMetadata = () => coreMeta("/");
 const auswahl = ["ziegelrot", "abendkarte", "schnittkante", "spannung", "gartenweg", "klartext"];
 
 export default async function Home() {
-  const k = await getKatalog(), mail = (await getBetreiber()).email, ab = euro(abPreis(k)), faq = await fragen("start");
+  const k = await getKatalog(), mail = (await getBetreiber()).email, faq = await fragen("start");
   return (
     <>
       <JsonLd data={{ "@graph": [
         { "@type": "Organization", "@id": abs("/#organisation"), name: site.name, url: abs("/"), logo: abs("/marke/icon-512.png"), description: "Websites, Webdesign, SEO und GEO zum Festpreis", ...(mail && { email: mail }) },
         { "@type": "WebSite", "@id": abs("/#website"), name: site.name, url: abs("/"), inLanguage: "de-DE", publisher: { "@id": abs("/#organisation") } },
       ] }} />
-      <section className="start dunkel hero"><div className="w start-gitter">
-        <div className="start-text">
-          <h1><span>Professionelle Websites.</span> <span>Bessere Sichtbarkeit.</span> <span className="akzent">Faire Festpreise.</span></h1>
-          <p className="vor">Wir erstellen Ihre neue Website oder optimieren Ihren bestehenden Internetauftritt für Google und KI-Suchmaschinen. Bereits ab {ab}.</p>
-          <p className="reihe"><Link className="knopf" href="/website-planen/">Neue Website erstellen lassen</Link><Link className="knopf zweit" href="/seo-check/">Website kostenlos prüfen</Link></p>
-          <ul className="vorteile">{["Einmalige Festpreise", "Keine verpflichtende monatliche Betreuung", "Persönlicher Ansprechpartner", "Optionaler Support"].map((x) => <li key={x}><Icon2 name="haken" />{x}</li>)}</ul>
-        </div>
-        <Schau />
-      </div></section>
-
-      <section className="belege" aria-label="Darauf können Sie sich verlassen"><div className="w"><ul>
-        {([["preis", "Preis steht vorher fest", "Mehraufwand nur nach Ihrem Ja"], ["vertrag", "Kein Pflicht-Abo", "Nichts verlängert sich von selbst"], ["person", "Eine feste Ansprechperson", "Von der Anfrage bis zur Übergabe"], ["haken", "Alles gehört Ihnen", "Domain, Inhalte und Zugänge"]] as const).map(([i, a, b]) => <li key={a}><Icon2 name={i} /><span><strong>{a}</strong><span>{b}</span></span></li>)}
-      </ul></div></section>
+      <Hero k={k} variante={heroKey} />
 
       <section className="sek hell" aria-labelledby="bedarf"><div className="w">
         <div className="kopf"><h2 id="bedarf">Wobei können wir Ihnen helfen?</h2></div>
@@ -58,24 +50,21 @@ export default async function Home() {
         <DesignSchau items={auswahl.map((s) => { const d = designs.find((x) => x.slug === s)!; return { slug: d.slug, name: d.name, idee: d.idee, stil: stilNamen[d.stil], branche: branchen.find((b) => b.slug === d.branche)!.name, bild: <Mockup d={d} gross /> }; })} />
       </div></section>
 
-      <section className="sek hell" aria-labelledby="leistungen"><div className="w zweiteilig">
-        <div className="stapel haft"><h2 id="leistungen">Drei Leistungen, klar abgegrenzt</h2><p className="vor leise">Sie buchen, was Sie brauchen. Mehr verkaufen wir Ihnen nicht.</p><p><Link className="pfeil-link" href="/leistungen/">Alle Leistungen ansehen <span aria-hidden="true">→</span></Link></p></div>
-        <div className="paare">
-          <div><h3><Link href="/webdesign/">Neue Website</Link></h3><p>Design, Umsetzung für alle Geräte, SEO-Grundlagen und Übergabe. Ab {euro(k.leistungen.onepager.cents)}.</p></div>
-          <div><h3><Link href="/website-relaunch/">Relaunch</Link></h3><p>Ihre alte Website wird neu gebaut. Gute Inhalte und alte Adressen nehmen wir mit.</p></div>
-          <div><h3><Link href="/seo-geo-optimierung/">SEO &amp; GEO</Link></h3><p>Bis zu {k.leistungen.seo.seiten} bestehende Seiten, damit Google und KI-Suchen sie besser finden und verstehen. {euro(k.leistungen.seo.cents)}.</p></div>
-        </div>
-      </div></section>
-
-      <section className="sek papier" aria-labelledby="preise"><div className="w">
+      <section className="sek hell" aria-labelledby="preise"><div className="w">
         <div className="kopf"><h2 id="preise">Ein Preis. Einmal bezahlen.</h2><p className="vor leise">Neue Website oder Relaunch: Wählen Sie nach Umfang.</p></div>
         <Pakete k={k} />
         <div style={{ marginTop: "2.5rem" }}><SeoAngebot k={k} ebene="h3" /></div>
         <div className="fremd"><Fremdkosten /></div>
-        <p className="reihe" style={{ marginTop: "1.5rem" }}><Link className="knopf" href="/website-planen/">Jetzt meinen Preis berechnen</Link><Link className="pfeil-link" href="/preise/">Pakete im Vergleich <span aria-hidden="true">→</span></Link></p>
+        <p className="reihe" style={{ marginTop: "1.5rem" }}><Link className="knopf" href="/website-planen/">Passendes Paket finden</Link><Link className="pfeil-link" href="/preise/">Pakete im Vergleich <span aria-hidden="true">→</span></Link></p>
       </div></section>
 
+      <Preisgrund flaeche="papier" />
+
+      <Kostenvergleich k={{ leistungen: k.leistungen, support: k.support }} />
+
       <CaseTeaser />
+
+      <Gruender />
 
       <section className="sek dunkel" aria-labelledby="ablauf"><div className="w zweiteilig">
         <div className="stapel haft"><h2 id="ablauf">So läuft es ab</h2><p className="vor leise">Sie kennen den Preis vor dem Start und sehen die Website, bevor sie online geht.</p><p><Link className="pfeil-link" href="/arbeitsweise/">Ablauf im Detail <span aria-hidden="true">→</span></Link></p></div>
@@ -99,7 +88,7 @@ export default async function Home() {
         <Faq items={faq} />
       </div></section>
 
-      <section className="sek lime abschluss"><div className="w stapel"><h2>Was soll Ihre Website für Sie tun?</h2><p className="vor">Stellen Sie Ihr Projekt zusammen und sehen Sie sofort den Preis. Oder prüfen Sie zuerst, was Sie schon haben.</p><p className="reihe"><Link className="knopf" href="/website-planen/">Jetzt meinen Preis berechnen</Link><Link className="knopf zweit" href="/seo-check/">Meine Website kostenlos analysieren</Link></p></div></section>
+      <section className="sek lime abschluss"><div className="w stapel"><h2>Was soll Ihre Website für Sie tun?</h2><p className="vor">Stellen Sie Ihr Projekt zusammen und sehen Sie sofort den Preis. Oder prüfen Sie zuerst, was Sie schon haben.</p><p className="reihe"><Link className="knopf" href="/website-planen/">Meine Website planen</Link><Link className="knopf zweit" href="/seo-check/">Website kostenlos prüfen</Link></p></div></section>
     </>
   );
 }

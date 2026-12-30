@@ -7,7 +7,7 @@ export async function tooMany(bucket: string, max: number, minutes: number): Pro
   return (r?.hits ?? 0) > max;
 }
 /** Ereignisse der anonymen Auswertung. Nie mit Inhalten, Adressen oder Kennungen ergänzen. */
-export const schritte = { check_start: "Website-Check gestartet", check_fertig: "Website-Check abgeschlossen", design_offen: "Designbeispiel geöffnet", planer_start: "Konfigurator gestartet", preis: "Preis berechnet", planer_fertig: "Konfigurator abgeschlossen", anfrage: "Angebot angefordert", kontakt: "Kontaktformular abgesendet", support_anfrage: "Support angefragt", angebot_angenommen: "Auftrag bestätigt" } as const;
+export const schritte = { check_start: "Website-Check gestartet", check_fertig: "Website-Check abgeschlossen", bericht_pdf: "PDF-Bericht heruntergeladen", design_offen: "Designbeispiel geöffnet", planer_start: "Konfigurator gestartet", preis: "Preis berechnet", planer_fertig: "Konfigurator abgeschlossen", anfrage: "Angebot angefordert", kontakt: "Kontaktformular abgesendet", support_anfrage: "Support angefragt", angebot_angenommen: "Auftrag bestätigt" } as const;
 export type Step = keyof typeof schritte;
 /** Diese Schritte darf der Browser melden. Alle anderen zählt der Server beim echten Vorgang. */
 export const browserSchritte: Step[] = ["design_offen", "planer_start", "preis", "planer_fertig"];

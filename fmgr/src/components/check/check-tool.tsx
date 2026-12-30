@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { LensStage } from "@/components/lens/stage";
 import { errorText, stepText } from "@/lib/check/messages";
 import type { CheckErrorCode, CheckEvent, Report } from "@/lib/check/types";
+import { PdfKnopf } from "./report-actions";
 import { type CheckPreise, ReportDetails, ReportSummary } from "./report-view";
 
 type State =
-  | { s: "bereit" } | { s: "laeuft"; steps: (keyof typeof stepText)[]; slow: boolean } | { s: "fehler"; code: CheckErrorCode; http?: number } | { s: "fertig"; report: Report };
+  | { s: "bereit" } | { s: "laeuft"; steps: (keyof typeof stepText)[]; infos: Record<string, string>; slow: boolean } | { s: "fehler"; code: CheckErrorCode; http?: number } | { s: "fertig"; report: Report };
 const ALL = Object.keys(stepText) as (keyof typeof stepText)[];
 
 export function CheckTool({ intro, urlCheck, pageSpeed, preise, children }: { preise: CheckPreise; intro: ReactNode; urlCheck: boolean; pageSpeed: boolean; children?: ReactNode }) {
@@ -41,7 +42,7 @@ export function CheckTool({ intro, urlCheck, pageSpeed, preise, children }: { pr
     setInvalid("");
     if (!urlCheck) return finish({ type: "fehler", code: "aus" });
     const ac = (abort.current = new AbortController());
-    setState({ s: "laeuft", steps: [], slow: false });
+    setState({ s: "laeuft", steps: [], infos: {}, slow: false });
     const slow = window.setTimeout(() => setState((c) => (c.s === "laeuft" ? { ...c, slow: true } : c)), 5000);
     try {
       const res = await fetch("/api/check/", { method: "POST", signal: ac.signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ url, speed: f.get("speed") === "on" }) });
@@ -54,7 +55,7 @@ export function CheckTool({ intro, urlCheck, pageSpeed, preise, children }: { pr
         const lines = buf.split("\n"); buf = lines.pop() ?? "";
         for (const l of lines) if (l) {
           const e = JSON.parse(l) as CheckEvent;
-          if (e.type === "schritt") setState((c) => (c.s === "laeuft" ? { ...c, steps: [...c.steps, e.step] } : c)); else { done = true; finish(e); }
+          if (e.type === "schritt") setState((c) => (c.s === "laeuft" ? { ...c, steps: [...c.steps, e.step], infos: e.info && c.steps.length ? { ...c.infos, [c.steps.at(-1)!]: e.info } : c.infos } : c)); else { done = true; finish(e); }
         }
         if (r.done) break;
       }
@@ -82,7 +83,7 @@ export function CheckTool({ intro, urlCheck, pageSpeed, preise, children }: { pr
               <>
                 <p className="nurdruck">FMGR, kostenloser Website-Check</p>
                 <ReportSummary report={report} headingId="ergebnis-titel" />
-                <p className="reihe keindruck"><a className="knopf" href="#aufgaben-titel">{report.tasks.length ? "Wichtigste Punkte ansehen" : "Einzelheiten ansehen"}</a><button type="button" className="knopf zweit" onClick={() => { setState({ s: "bereit" }); requestAnimationFrame(() => input.current?.focus()); }}>Andere Website prüfen</button></p>
+                <p className="reihe keindruck"><PdfKnopf report={report} /><button type="button" className="knopf zweit" onClick={() => { setState({ s: "bereit" }); requestAnimationFrame(() => input.current?.focus()); }}>Andere Website prüfen</button></p>
               </>
             ) : (
               <>
@@ -95,7 +96,8 @@ export function CheckTool({ intro, urlCheck, pageSpeed, preise, children }: { pr
                 )}
                 {state.s === "laeuft" ? (
                   <div role="status" aria-live="polite" className="stapel">
-                    <ol className="schritte">{ALL.map((k, i) => <li key={k} data-s={state.steps.includes(ALL[i + 1]) || (k === "adresse" && state.steps.includes(k)) ? "fertig" : i === state.steps.length - 1 || (i === 0 && !state.steps.length) ? "laeuft" : "offen"}>{stepText[k]}</li>)}</ol>
+                    <p className="fort-text"><strong>Schritt {Math.max(1, state.steps.length)} von {ALL.length}</strong> <span className="leise">Sie sehen, was gerade wirklich passiert.</span></p><progress className="fort-balken" max={ALL.length} value={Math.max(0, state.steps.length - 1)} aria-label="Fortschritt der Prüfung" />
+                    <ol className="schritte">{ALL.map((k, i) => { const n = Math.max(1, state.steps.length), s = i < n - 1 ? "fertig" : i === n - 1 ? "laeuft" : "offen"; return <li key={k} data-s={s}><span>{stepText[k]}</span>{state.infos[k] && <span className="info">{state.infos[k]}</span>}<span className="vh">{s === "fertig" ? ", erledigt" : s === "laeuft" ? ", läuft gerade" : ""}</span></li>; })}</ol>
                     {state.slow && <p className="leise">Wir lesen gerade weitere Seiten und prüfen Links. Das dauert höchstens 20 Sekunden.</p>}
                     <button type="button" className="knopf zweit" onClick={() => { abort.current?.abort(); setState({ s: "bereit" }); }}>Abbrechen</button>
                   </div>

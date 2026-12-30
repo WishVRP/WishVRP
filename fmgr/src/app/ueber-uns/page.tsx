@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Missing } from "@/components/missing";
 import { ClosingCheck, PageHead } from "@/components/sections";
+import { Gruender } from "@/components/gruender";
 import { Icon } from "@/components/ui/icons";
 import { ulbrich } from "@/config/case-ulbrich";
 import { site } from "@/config/site";
@@ -11,10 +11,11 @@ export default async function Page() {
   const o = await getBetreiber();
   return (
     <>
-      <PageHead crumbs={[{ name: "Über FMGR", path: "/ueber-uns/" }]} title="Gute Websites, die sich kleine Betriebe leisten können" intro="FMGR baut und verbessert Websites zum Festpreis. Mit einer Ansprechperson und ohne Pflichtvertrag danach."><p className="reihe"><Link className="knopf" href="/kontakt/">Kontakt aufnehmen</Link></p></PageHead>
+      <PageHead crumbs={[{ name: "Über FMGR", path: "/ueber-uns/" }]} title="Gute Websites, die sich kleine Betriebe leisten können" intro="FMGR baut und verbessert Websites zum Festpreis. Mit einem festen Ansprechpartner und ohne Pflichtvertrag danach."><p className="reihe"><Link className="knopf" href="/kontakt/">Kontakt aufnehmen</Link></p></PageHead>
+      <Gruender lang />
       <section className="sek hell" aria-labelledby="wofuer"><div className="w zweiteilig">
         <h2 id="wofuer">Wofür FMGR da ist</h2>
-        <div className="stapel"><p className="vor">FMGR arbeitet für Unternehmen mit konkreten Leistungen: Handwerk, Gastronomie, Studios, Dienstleister, Manufakturen.</p><p>Viele kleine Betriebe zahlen monatlich für eine Website, ohne zu wissen, wofür. Bei uns zahlen Sie einmal, bekommen alle Zugänge und entscheiden selbst, ob Sie später Hilfe möchten.</p><p>Und viele Betriebe sind gut in dem, was sie tun. Ihre Website erzählt es nur nicht so, dass jemand Fremdes es findet und versteht. Daran arbeiten wir.</p><p>Wer verantwortlich ist: {o.represented || o.legalName || <Missing what="Name der verantwortlichen Person" />}{o.city ? `, ${o.city}` : ""}. Alle Angaben stehen im <Link href="/impressum/">Impressum</Link>.</p></div>
+        <div className="stapel"><p className="vor">FMGR arbeitet für Unternehmen mit konkreten Leistungen: Handwerk, Gastronomie, Studios, Dienstleister, Manufakturen.</p><p>Viele kleine Betriebe zahlen monatlich für eine Website, ohne zu wissen, wofür. Bei uns zahlen Sie einmal, bekommen alle Zugänge und entscheiden selbst, ob Sie später Hilfe möchten.</p><p>Und viele Betriebe sind gut in dem, was sie tun. Ihre Website erzählt es nur nicht so, dass jemand Fremdes es findet und versteht. Daran arbeiten wir.</p><p>FMGR ist die Marke von {o.legalName}, {o.legalForm}. Inhaber: {o.represented}{o.city ? `, ${o.city}` : ""}. Alle Angaben stehen im <Link href="/impressum/">Impressum</Link>.</p></div>
       </div></section>
       <section className="sek papier" aria-labelledby="haltung"><div className="w">
         <div className="kopf"><h2 id="haltung">Was wir zusagen und was nicht</h2></div>

@@ -2,86 +2,109 @@ import Link from "next/link";
 import { StatusIcon } from "@/components/ui/icons";
 import { statusText } from "@/lib/check/messages";
 import type { Finding, Report, Status } from "@/lib/check/types";
-import { ReportActions } from "./report-actions";
+import { nachPrio, prioritaet, prioText, problem, stufe, stufeText, uebernahme, urteil, verbesserungen, weg } from "@/lib/check/massnahmen";
+import { BerichtMail, PdfKnopf, UebernahmeKnopf } from "./report-actions";
 
 const datum = (iso: string) => new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Berlin" }).format(new Date(iso));
 export const StatusBadge = ({ s }: { s: Status }) => <span className="status" data-s={s}><StatusIcon s={s} />{statusText[s]}</span>;
 
-const urteil = (r: Report) => { const n = r.findings.filter((f) => f.status === "offen").length, w = r.gesamt ?? 0; return n === 0 ? "Bei den prüfbaren Kriterien haben wir nichts Offenes gefunden." : w >= 85 ? "Gute Grundlage. Wenige Punkte sind noch offen." : w >= 60 ? "Die Grundlage steht. Einige Punkte kosten Sie vermutlich Sichtbarkeit." : "Hier gibt es an mehreren Stellen deutlich zu tun."; };
+const nurOffen = (r: Report) => r.findings.filter((f) => f.status === "offen");
+const Ring = ({ w, gross }: { w: number | null; gross?: boolean }) => (
+  <svg viewBox="0 0 100 100" className={`wert-ring${gross ? " gross-ring" : ""}`} data-st={stufe(w)} aria-hidden="true">
+    <circle cx="50" cy="50" r="43" pathLength={100} />{w !== null && <circle className="b" cx="50" cy="50" r="43" pathLength={100} strokeDasharray={`${w} 100`} />}
+    <text x="50" y="51" textAnchor="middle" dominantBaseline="central">{w ?? "–"}</text>
+  </svg>
+);
 
-export function ReportSummary({ report, headingId, as: H = "h2" }: { report: Report; headingId?: string; as?: "h1" | "h2" }) {
-  const none = report.checkable === 0;
+export function ReportSummary({ report: r, headingId, as: H = "h2" }: { report: Report; headingId?: string; as?: "h1" | "h2" }) {
+  const none = r.checkable === 0, o = nurOffen(r), krit = o.filter((f) => prioritaet(f) === "hoch").length;
   return (
     <div className="ergebnis-kopf stapel">
-      <H id={headingId} tabIndex={-1}>{none ? "Diese Seite ließ sich nicht bewerten" : report.gesamt === null ? `${report.fulfilled} von ${report.checkable} prüfbaren Kriterien erfüllt` : <>{report.gesamt} <span className="von">von 100</span></>}</H>
-      {!none && <p className="vor">{urteil(report)}</p>}
-      {!none && <ul className="teilwerte">{report.teilwerte.map((t) => <li key={t.key}><span>{t.name}{t.key === "ki" && <span className="leise klein"> (eigener FMGR-Prüfwert)</span>}</span>{t.wert === null ? <span className="leise">nicht geprüft</span> : <><b>{t.wert}</b><meter min={0} max={100} low={50} high={80} optimum={100} value={t.wert} aria-label={`${t.name}: ${t.wert} von 100`} /></>}</li>)}</ul>}
-      {!none && <p className="kennzahl"><span><b>{report.fulfilled} von {report.checkable}</b> prüfbaren Kriterien erfüllt</span>{report.website && <span><b>{report.website.seiten.length}</b> {report.website.seiten.length === 1 ? "Seite" : "Seiten"} und <b>{report.website.links.geprueft}</b> interne Links geprüft</span>}</p>}
-      <p className="kennzahl klein"><span>Geprüft: <b>{report.meta.mode === "datei" ? "Ihre HTML-Datei" : report.meta.shownUrl}</b></span><span>{datum(report.checkedAt)}</span></p>
-      {report.meta.truncated && <p className="hinweis klein">Die Seite ist sehr umfangreich. Wir haben nur den Anfang ausgewertet, das Ergebnis ist daher unvollständig.</p>}
+      <H id={headingId} tabIndex={-1}>{none ? "Diese Seite ließ sich nicht bewerten" : r.gesamt === null ? `${r.fulfilled} von ${r.checkable} prüfbaren Kriterien erfüllt` : <>{r.gesamt} <span className="von">von 100</span></>}</H>
+      {!none && <p className="vor">{urteil(r)}</p>}
+      {!none && <dl className="zahlen-reihe"><div><dt>erfolgreiche Prüfungen</dt><dd>{r.fulfilled}</dd></div><div data-p={krit ? "hoch" : undefined}><dt>{krit === 1 ? "kritisches Problem" : "kritische Probleme"}</dt><dd>{krit}</dd></div><div><dt>{o.length - krit === 1 ? "weitere Verbesserung" : "weitere Verbesserungen"}</dt><dd>{o.length - krit}</dd></div></dl>}
+      <p className="kennzahl klein"><span>Geprüft: <b>{r.meta.mode === "datei" ? "Ihre HTML-Datei" : r.meta.shownUrl}</b></span><span>{datum(r.checkedAt)}</span>{r.id && <span>Analyse-ID: <b>{r.id}</b></span>}{r.website && <span><b>{r.website.seiten.length}</b> {r.website.seiten.length === 1 ? "Seite" : "Seiten"} und <b>{r.website.links.geprueft}</b> interne Links abgerufen</span>}</p>
+      {r.meta.truncated && <p className="hinweis klein">Die Seite ist sehr umfangreich. Wir haben nur den Anfang ausgewertet, das Ergebnis ist daher unvollständig.</p>}
     </div>
   );
 }
 
 export type CheckPreise = { seo: string; seoSeiten: number; ab: string };
 /** Nur bei erkennbarem Bedarf. Ist wenig offen, sagen wir das. */
-function Empfehlung({ r, p }: { r: Report; p: CheckPreise }) {
+function Angebot({ r, p }: { r: Report; p: CheckPreise }) {
   if (r.gesamt === null || r.meta.mode === "demo") return null;
-  const offen = r.findings.filter((f) => f.status === "offen"), g = r.website?.groesse, gross = g && g.basis === "sitemap" && g.zahl > p.seoSeiten, mobil = offen.some((f) => f.id === "viewport");
-  const last = offen.reduce((a, f) => a + f.gewicht, 0);
+  const n = nurOffen(r).length, g = r.website?.groesse, w = weg(r, p.seoSeiten);
   return (
-    <section className="sek hell" aria-labelledby="empf"><div className="w zweiteilig">
+    <section className="sek dunkel" aria-labelledby="empf"><div className="w seo-nach">
       <div className="stapel">
-        <h2 id="empf">{last < 12 ? "Eine Optimierung brauchen Sie wahrscheinlich nicht" : mobil ? "Eine neue Website könnte sinnvoller sein" : "Das können wir für Sie übernehmen"}</h2>
-        {g && <p>{g.basis === "sitemap" ? `Ihre Sitemap nennt ${g.sicher ? "" : "mindestens "}${g.zahl} ${g.zahl === 1 ? "Inhaltsseite" : "Inhaltsseiten"}.` : `Wir haben mindestens ${g.zahl} ${g.zahl === 1 ? "Inhaltsseite" : "Inhaltsseiten"} gefunden. Ohne auswertbare Sitemap ist das nur eine Untergrenze.`} <span className="leise">Dateien, Suchergebnisse, Archive, Adressen mit Parametern und Rechtstexte zählen wir nicht mit. Die endgültige Zahl prüfen wir vor dem Angebot.</span></p>}
+        <h2 id="empf">{n ? `Wir haben ${verbesserungen(n)} gefunden.` : "Wir haben nichts Offenes gefunden."}</h2>
+        {w === "keiner" ? <p className="vor">Eine Optimierung brauchen Sie wahrscheinlich nicht. {n > 0 && "Es sind nur kleinere Punkte offen. Die Hinweise oben können Sie meist selbst umsetzen."}</p>
+          : <p className="vor">Sie möchten sich nicht selbst um die technische Umsetzung kümmern? Wir übernehmen das für Sie.</p>}
+        {g && <p className="leise klein">{g.basis === "sitemap" ? `Ihre Sitemap nennt ${g.sicher ? "" : "mindestens "}${g.zahl} ${g.zahl === 1 ? "Inhaltsseite" : "Inhaltsseiten"}.` : `Wir haben mindestens ${g.zahl} ${g.zahl === 1 ? "Inhaltsseite" : "Inhaltsseiten"} gefunden. Ohne auswertbare Sitemap ist das nur eine Untergrenze.`} Archive, Dateien, Adressen mit Parametern und Rechtstexte zählen nicht mit. Die endgültige Zahl prüfen wir vor dem Angebot.</p>}
       </div>
-      <div className="stapel karte-angebot">
-        {last < 12 ? <><p>Es sind nur kleinere Punkte offen. Die Maßnahmen oben können Sie meist selbst umsetzen. Möchten Sie trotzdem mehr Sichtbarkeit, sind eher neue Inhalte gefragt als Technik.</p><p><Link className="pfeil-link" href="/wissen/">Anleitungen ansehen <span aria-hidden="true">→</span></Link></p></>
-          : gross ? <><p>Mit mehr als {p.seoSeiten} Inhaltsseiten passt Ihre Website nicht in den Festpreis. Wir rechnen den Umfang aus und nennen Ihnen vorab einen festen Betrag.</p><p><Link className="knopf" href="/website-planen/?hilfe=seo&umfang=mehr">Individuelles Angebot erhalten</Link></p></>
-          : mobil ? <><p>Die Seite ist nicht für Smartphones vorbereitet. Das lässt sich in alten Systemen oft nur schwer nachrüsten. Eine neue Website gibt es ab {p.ab} einmalig.</p><p className="reihe"><Link className="knopf" href="/website-planen/">Jetzt meinen Preis berechnen</Link><Link className="pfeil-link" href="/website-relaunch/">Wann lohnt ein Relaunch?</Link></p></>
-          : <><h3>SEO &amp; GEO Komplettoptimierung</h3><p className="betrag-z">{p.seo} <span className="klein">einmalig, bis zu {p.seoSeiten} bestehende Seiten, ohne Folgekosten durch uns</span></p><p>Wir gehen die offenen Punkte auf allen geeigneten Seiten durch und dokumentieren jede Änderung.</p><p className="reihe"><Link className="knopf" href="/website-planen/?hilfe=seo">Website für {p.seo} optimieren lassen</Link><Link className="pfeil-link" href="/seo-geo-optimierung/">Umfang ansehen</Link></p></>}
+      <div className="karte-angebot stapel">
+        {w === "keiner" ? <><h3>Mehr Sichtbarkeit gewünscht?</h3><p>Dann helfen eher neue Inhalte als Technik. Wie das geht, erklären unsere Beiträge.</p><p className="reihe"><Link className="knopf" href="/wissen/">Anleitungen ansehen</Link><PdfKnopf report={r} zweit /></p></>
+          : w === "gross" ? <><h3>Individuelles Angebot</h3><p>Mit mehr als {p.seoSeiten} Inhaltsseiten passt Ihre Website nicht in den Festpreis. Wir rechnen den Umfang aus und nennen Ihnen vorab einen festen Betrag.</p><p className="reihe"><UebernahmeKnopf report={r} leistung="individuell">Individuelles Angebot erhalten</UebernahmeKnopf><PdfKnopf report={r} zweit /></p></>
+          : <><h3>SEO &amp; GEO Komplettoptimierung</h3><p className="preis"><strong>{p.seo}</strong> <span className="einmalig">einmalig</span></p>
+            <ul className="haken"><li>Optimierung der vereinbarten Website, bis zu {p.seoSeiten} bestehende Seiten</li><li>Keine verpflichtende monatliche Betreuung</li><li>Persönlicher Ansprechpartner</li><li>Abschlussdokumentation</li></ul>
+            {w === "neu" && <p className="hinweis klein">Ihrer Seite fehlt die Grundlage für Smartphones. In alten Systemen lässt sie sich oft nur schwer nachrüsten. Dann ist eine <Link href="/website-relaunch/">neue Website ab {p.ab}</Link> die bessere Lösung. Wir sagen Ihnen das vor dem Auftrag.</p>}
+            <p className="reihe"><UebernahmeKnopf report={r} leistung="seo">Meine Website optimieren lassen</UebernahmeKnopf><PdfKnopf report={r} zweit /></p>
+            <p className="klein leise">Adresse, Analyse-ID und die gefundenen Punkte stehen dann schon im Formular. Sie sehen alles vor dem Absenden.</p></>}
       </div>
     </div></section>
   );
 }
 
-export function ReportDetails({ report, preise }: { report: Report; preise: CheckPreise }) {
-  const erfolge = report.findings.filter((f) => f.status === "erfuellt").sort((a, b) => b.gewicht - a.gewicht).slice(0, 6);
-  const groups = [...new Set(report.findings.map((f) => f.group))];
-  const n = report.tasks.length;
+export function ReportDetails({ report: r, preise }: { report: Report; preise: CheckPreise }) {
+  const erfolge = r.findings.filter((f) => f.status === "erfuellt").sort((a, b) => b.gewicht - a.gewicht);
+  const groups = [...new Set(r.findings.map((f) => f.group))], prio = nachPrio(r), demo = r.meta.mode === "demo";
+  let nr = 0;
   return (
     <>
+      {r.checkable > 0 && <section className="pruefbericht sek papier bereich-sek" aria-labelledby="bereiche"><div className="w">
+        <h2 id="bereiche" className="vh">Die fünf Bereiche</h2>
+        <ul className="wert-karten">{r.teilwerte.map((t) => <li key={t.key} data-st={stufe(t.wert)}><Ring w={t.wert} /><div><h3>{t.name}</h3><p>{t.wert === null ? "nicht geprüft" : <><b>{stufeText[stufe(t.wert)]}</b>, {t.erfuellt} von {t.pruefbar} erfüllt</>}</p>{t.key === "ki" && <p className="klein leise">Eigener FMGR-Prüfwert</p>}</div></li>)}</ul>
+      </div></section>}
       <section className="pruefbericht sek hell" aria-labelledby="aufgaben-titel">
         <div className="w">
           <div className="kopf">
-            <h2 id="aufgaben-titel">{n ? (n === 1 ? "Das würden wir zuerst angehen" : `Diese ${n === 3 ? "drei" : "zwei"} Punkte würden wir zuerst angehen`) : "Keine offenen Punkte bei den prüfbaren Kriterien"}</h2>
-            <p className="leise">{n ? "Sortiert nach möglicher Auswirkung. Der Aufwand ist eine Schätzung für eine einzelne Seite." : "Bei den automatisch prüfbaren Kriterien haben wir nichts gefunden. Ob Inhalt und Angebot überzeugen, zeigt erst eine Prüfung durch einen Menschen."}</p>
+            <h2 id="aufgaben-titel">{prio.length ? "Das sollten Sie angehen" : "Keine offenen Punkte bei den prüfbaren Kriterien"}</h2>
+            <p className="leise">{prio.length ? "Oben steht, was vermutlich am meisten bewirkt. Der Aufwand ist eine Schätzung für eine einzelne Seite." : "Bei den automatisch prüfbaren Kriterien haben wir nichts gefunden. Ob Inhalt und Angebot überzeugen, zeigt erst eine Prüfung durch einen Menschen."}</p>
           </div>
-          {n > 0 && <ol className="aufgaben">{report.tasks.map((t) => <Task key={t.id} t={t} />)}</ol>}
-          {erfolge.length > 0 && <div className="erfolge"><h3>Das läuft schon gut</h3><ul className="liste">{erfolge.map((f) => <li key={f.id}>{f.title}</li>)}</ul></div>}
-          <ReportActions report={report} />
+          {prio.map(({ p, liste }) => (
+            <div key={p} className="prio" data-p={p}>
+              <h3><span className="prio-marke">{prioText[p]}</span> {liste.length === 1 ? "1 Punkt" : `${liste.length} Punkte`}</h3>
+              <div className="befunde">{liste.map((f) => { nr++; return <Befund key={f.id} f={f} auf={nr <= 2} />; })}</div>
+            </div>
+          ))}
+          {erfolge.length > 0 && <div className="erfolge"><h3>Das läuft schon gut</h3><ul className="liste">{erfolge.slice(0, 8).map((f) => <li key={f.id}>{f.title}</li>)}</ul></div>}
+          <div className="stapel keindruck" style={{ marginTop: "2.5rem" }}>
+            {demo ? <p className="reihe"><Link className="knopf" href="/seo-check/">Eigene Seite prüfen</Link><PdfKnopf report={r} zweit /></p> : r.gesamt === null ? <p className="reihe"><UebernahmeKnopf report={r} leistung="unsicher">Persönlich prüfen lassen</UebernahmeKnopf><PdfKnopf report={r} zweit /></p> : null}
+            <BerichtMail report={r} />
+            {!demo && <p className="leise klein">Wir speichern den Bericht nicht. Er verschwindet, sobald Sie diese Seite schließen.</p>}
+          </div>
         </div>
       </section>
-      <Empfehlung r={report} p={preise} />
+      <Angebot r={r} p={preise} />
       <section className="pruefbericht sek papier" aria-labelledby="alle-titel">
         <div className="w">
-          <div className="kopf"><h2 id="alle-titel">Alle Kriterien im Einzelnen</h2><p className="leise">„Nicht anwendbar“ und „Nicht erkennbar“ zählen nicht in das Ergebnis. Regelstand {report.version}. <Link href="/seo-check/methodik/">So prüfen wir</Link></p></div>
-          <div className="stapel">
-            {groups.map((g) => (
-              <div key={g}>
-                <h3 style={{ marginBlock: "2rem .8rem" }}>{g}</h3>
+          <div className="kopf"><h2 id="alle-titel">Alle Kriterien im Einzelnen</h2><p className="leise">„Nicht anwendbar“ und „Nicht erkennbar“ zählen nicht in das Ergebnis. Regelstand {r.version}. <Link href="/seo-check/methodik/">So prüfen wir</Link></p></div>
+          <div className="alle-kriterien">
+            {groups.map((g) => { const l = r.findings.filter((f) => f.group === g), z = l.filter((f) => f.status === "offen").length; return (
+              <details key={g}>
+                <summary><span>{g}</span><span className="leise klein">{l.filter((f) => f.status === "erfuellt").length} erfüllt{z > 0 && `, ${z} offen`}</span></summary>
                 <ul className="regeln">
-                  {report.findings.filter((f) => f.group === g).map((f) => (
-                    <li key={f.id}><StatusBadge s={f.status} /><div><strong>{f.title}</strong><p className="leise">{f.befund} {f.beleg && <span className="beleg">{f.beleg}</span>}</p>{f.status === "offen" && f.massnahme && <p className="klein">Vorschlag: {f.massnahme}</p>}</div></li>
+                  {l.map((f) => (
+                    <li key={f.id}><StatusBadge s={f.status} /><div><strong>{f.title}</strong><p className="leise">{f.befund} {f.beleg && <span className="beleg">{f.beleg}</span>}</p></div></li>
                   ))}
                 </ul>
-              </div>
-            ))}
+              </details>
+            ); })}
           </div>
-          {report.speed && <Speed s={report.speed} />}
+          {r.speed && <Speed s={r.speed} />}
           <div style={{ marginTop: "3.5rem" }} className="stapel">
             <h3>Diese Fragen kann keine Kurzprüfung beantworten</h3>
-            <ul className="regeln">{report.manual.map((m) => <li key={m.frage}><StatusBadge s="manuell" /><div><strong>{m.frage}</strong><p className="leise">{m.weg}</p></div></li>)}</ul>
+            <ul className="regeln">{r.manual.map((m) => <li key={m.frage}><StatusBadge s="manuell" /><div><strong>{m.frage}</strong><p className="leise">{m.weg}</p></div></li>)}</ul>
           </div>
         </div>
       </section>
@@ -89,19 +112,17 @@ export function ReportDetails({ report, preise }: { report: Report; preise: Chec
   );
 }
 
-function Task({ t }: { t: Finding }) {
+function Befund({ f, auf }: { f: Finding; auf: boolean }) {
   return (
-    <li>
-      <div>
-        <h3>{t.title}</h3>
-        <p>{t.befund} {t.beleg && <span className="beleg">{t.beleg}</span>}</p>
-        <dl>
-          <div><dt>Mögliche Auswirkung</dt><dd>{t.auswirkung}</dd></div>
-          <div><dt>Konkrete Maßnahme</dt><dd>{t.massnahme}</dd></div>
-          <div><dt>Geschätzter Aufwand</dt><dd>{t.aufwand}</dd></div>
-        </dl>
-      </div>
-    </li>
+    <details open={auf} className="befund">
+      <summary><strong>{problem(f)}</strong><span className="leise">{f.befund}</span></summary>
+      <dl>
+        <div><dt>Was wurde festgestellt?</dt><dd>{f.befund} {f.beleg && <span className="beleg">{f.beleg}</span>}</dd></div>
+        <div><dt>Warum ist das wichtig?</dt><dd>{f.auswirkung}</dd></div>
+        <div><dt>Was sollte sich ändern?</dt><dd>{f.massnahme} {f.aufwand && <span className="leise">Aufwand: {f.aufwand}</span>}</dd></div>
+        <div><dt>Übernimmt FMGR das?</dt><dd>{uebernahme(f.id)}</dd></div>
+      </dl>
+    </details>
   );
 }
 

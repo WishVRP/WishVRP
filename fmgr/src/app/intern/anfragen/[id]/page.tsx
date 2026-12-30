@@ -25,7 +25,7 @@ export default async function Page({ params, searchParams }: PageProps<"/intern/
   ]);
   const zusatz = (await inhalt<Zusatz[]>("zusatz")) ?? [];
   const def = k.leistungen[i.offer_key as LeistungKey] as (typeof k.leistungen)[LeistungKey] | undefined, plan = i.plan ? planSchema.safeParse(i.plan) : null, r = i.plan?.rechnung;
-  const names: Record<string, string> = { domain: "Website", system: "System", pages: "Seiten", languages: "Sprachen", locations: "Standorte", service: "Hauptleistung", goal: "Ziel" };
+  const names: Record<string, string> = { domain: "Website", system: "System", pages: "Seiten", languages: "Sprachen", locations: "Standorte", service: "Hauptleistung", goal: "Ziel", preis: "Preis laut Katalog", analyse: "Analyse-ID", analysiert: "Website geprüft am", art: "Art der Anfrage" };
   return (
     <>
       <p><Link href="/intern/anfragen/">Alle Anfragen</Link></p>
@@ -34,7 +34,7 @@ export default async function Page({ params, searchParams }: PageProps<"/intern/
       <Notice sp={await searchParams} />
       <div className="gitter">
         <div>
-          <Block t="Angaben"><table className="tab"><tbody><tr><th scope="row">Kontakt</th><td>{i.contact_name}<br /><a href={`mailto:${i.email}`}>{i.email}</a>{i.phone && <><br />{i.phone}</>}</td></tr>{Object.entries(names).filter(([x]) => i.data[x]).map(([x, l]) => <tr key={x}><th scope="row">{l}</th><td>{i.data[x]}</td></tr>)}{plan?.success && beschreibe(plan.data).map(([a, b]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td></tr>)}{r && <tr><th scope="row">Berechnet beim Absenden</th><td>{r.name}: {r.einmalCents === null ? "individuell" : euro(r.einmalCents)}{r.support && <><br />Support {r.support.monate} × {euro(r.support.monatCents, true)} = {euro(r.support.gesamtCents, true)}</>}{r.individuell.length > 0 && <><br />Einzeln zu kalkulieren: {r.individuell.join(", ")}</>}</td></tr>}{i.findings && <tr><th scope="row">Aus dem Website-Check</th><td>{i.findings.map((x) => <div key={x}>{x}</div>)}</td></tr>}</tbody></table></Block>
+          <Block t="Angaben"><table className="tab"><tbody><tr><th scope="row">Kontakt</th><td>{i.contact_name}<br /><a href={`mailto:${i.email}`}>{i.email}</a>{i.phone && <><br />{i.phone}</>}</td></tr>{Object.entries(names).filter(([x]) => i.data[x]).map(([x, l]) => <tr key={x}><th scope="row">{l}</th><td>{x === "analysiert" ? new Date(i.data[x]!).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin" }) : i.data[x]}</td></tr>)}{plan?.success && beschreibe(plan.data).map(([a, b]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td></tr>)}{r && <tr><th scope="row">Berechnet beim Absenden</th><td>{r.name}: {r.einmalCents === null ? "individuell" : euro(r.einmalCents)}{r.support && <><br />Support {r.support.monate} × {euro(r.support.monatCents, true)} = {euro(r.support.gesamtCents, true)}</>}{r.individuell.length > 0 && <><br />Einzeln zu kalkulieren: {r.individuell.join(", ")}</>}</td></tr>}{i.findings && <tr><th scope="row">Aus dem Website-Check</th><td>{i.findings.map((x) => <div key={x}>{x}</div>)}</td></tr>}</tbody></table></Block>
           <Block t="Angebote">
             {of.map((o) => <div key={o.id} style={{ padding: "1rem 0", borderBottom: "1px solid var(--linie)" }}>
               <p><strong>{o.number}</strong> <span className={`marke-s${o.status === "angenommen" ? " gut" : ""}`}>{label(o.status)}</span> {offerPriceText(o)} <span className="leise">({label(o.price_kind)}, gültig bis {day(o.valid_until)})</span></p>

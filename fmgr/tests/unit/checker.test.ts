@@ -73,7 +73,8 @@ describe("Ausgeschlossene Ziele", () => {
 describe("Abruf am lokalen Testserver", () => {
   it("liefert echte Schritte und ein Ergebnis", async () => {
     const e = await run("http://gut.fmgr/?token=geheim");
-    expect(e.map((x) => (x.type === "schritt" ? x.step : x.type))).toEqual(["adresse", "robots", "abruf", "website", "auswertung", "ergebnis"]);
+    expect(e.map((x) => (x.type === "schritt" ? x.step : x.type))).toEqual(["adresse", "robots", "abruf", "inhalt", "website", "auswertung", "ergebnis"]);
+    expect(e.filter((x) => x.type === "schritt" && x.info).length).toBeGreaterThanOrEqual(3);
     expect(JSON.stringify(e)).not.toContain("geheim");
   });
   it("sendet keine Cookies, keinen Referer und keine Nutzerdaten", () => {

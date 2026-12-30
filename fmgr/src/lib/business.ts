@@ -31,10 +31,12 @@ export const inquirySchema = z.object({
   domain: opt(253), system: opt(60), pages: opt(40), languages: opt(60), locations: opt(40),
   service: opt(200), goal: opt(2000),
   ...kontaktFelder,
-  findings: opt(4000),
+  findings: opt(12000), analyseId: opt(20).refine((v) => !v || /^CH-[A-Z2-9]{8}$/.test(v), { error: "Die Analyse-ID ist ungültig." }), analyseZeit: opt(40).refine((v) => !v || !Number.isNaN(Date.parse(v)), { error: "Der Zeitpunkt der Analyse ist ungültig." }),
+  direkt: opt(4),
   plan: planSchema.optional(),
 }).superRefine((v, c) => {
-  if (!v.plan && (v.service ?? "").length < 2) c.addIssue({ code: "custom", path: ["service"], message: "Bitte nennen Sie Ihre wichtigste Leistung." });
+  if (v.direkt && (v.goal ?? "").length < 5) c.addIssue({ code: "custom", path: ["goal"], message: "Bitte schreiben Sie kurz, was Sie vorhaben." });
+  if (!v.plan && !v.direkt && (v.service ?? "").length < 2) c.addIssue({ code: "custom", path: ["service"], message: "Bitte nennen Sie Ihre wichtigste Leistung." });
   if (v.offer === "seo" && !v.domain) c.addIssue({ code: "custom", path: ["domain"], message: "Bitte geben Sie die Adresse Ihrer Website an." });
   if (v.domain && !/^(https?:\/\/)?[a-z0-9äöüß-]+(\.[a-z0-9äöüß-]+)+(\/\S*)?$/i.test(v.domain)) c.addIssue({ code: "custom", path: ["domain"], message: "Das sieht nicht wie eine Webadresse aus. Beispiel: ihre-firma.de" });
 });
@@ -57,11 +59,11 @@ export async function createInquiry(v: InquiryInput): Promise<{ ref: string; fre
   const k = await katalogFrisch();
   const r = v.plan ? berechne(k, v.plan) : null, key: AnfrageKey = r ? r.empfehlung : v.offer;
   let findings: string[] | null = null;
-  try { const p = JSON.parse(v.findings ?? "null") as unknown; if (Array.isArray(p)) findings = p.filter((x): x is string => typeof x === "string").slice(0, 5).map((x) => x.slice(0, 200)); } catch { /* ohne Befunde */ }
-  const data = { domain: v.domain?.split(/[?#]/)[0], system: v.system, pages: v.pages, languages: v.languages, locations: v.locations, service: v.service, goal: v.goal };
+  try { const p = JSON.parse(v.findings ?? "null") as unknown; if (Array.isArray(p)) findings = p.filter((x): x is string => typeof x === "string").slice(0, 40).map((x) => x.slice(0, 200)); } catch { /* ohne Befunde */ }
+  const data = { domain: v.domain?.split(/[?#]/)[0], system: v.system, pages: v.pages, languages: v.languages, locations: v.locations, service: v.service, goal: v.goal, analyse: v.analyseId, analysiert: v.analyseZeit ? new Date(v.analyseZeit).toISOString() : undefined, preis: !r && key in k.leistungen ? euro(k.leistungen[key as LeistungKey].cents) : undefined, art: v.direkt ? "Kurzanfrage, Auswahl kann unvollständig sein" : undefined };
   const name = key === "unsicher" ? "Beratung gewünscht" : angebotName(k, key);
-  const fakten: [string, string][] = ([["Leistung", name], ...(r ? [["Einmaliger Preis", r.einmalCents === null ? "nach Prüfung" : euro(r.einmalCents)] as [string, string]] : []), ...(r?.support ? [["Optionaler Support", `${r.support.monate} ${r.support.monate === 1 ? "Monat" : "Monate"}, ${euro(r.support.monatCents, true)} monatlich, zusammen ${euro(r.support.gesamtCents, true)}`] as [string, string]] : []),
-    ["Website", data.domain], ["System", v.system], ["Seiten", v.pages], ["Sprachen", v.languages], ["Standorte", v.locations], ["Hauptleistung", v.service], ["Ziel", v.goal], ...(v.plan ? beschreibe(v.plan).slice(1).filter(([x]) => x !== "Support") : []), ...(r?.individuell.length ? [["Einzeln zu kalkulieren", r.individuell.join(", ")] as [string, string]] : [])] as [string, string | undefined][]).filter((x): x is [string, string] => !!x[1]);
+  const fakten: [string, string][] = ([["Leistung", name], ...(r ? [["Einmaliger Preis", r.einmalCents === null ? "nach Prüfung" : euro(r.einmalCents)] as [string, string]] : data.preis ? [["Einmaliger Preis", data.preis] as [string, string]] : []), ...(r?.support ? [["Optionaler Support", `${r.support.monate} ${r.support.monate === 1 ? "Monat" : "Monate"}, ${euro(r.support.monatCents, true)} monatlich, zusammen ${euro(r.support.gesamtCents, true)}`] as [string, string]] : []),
+    ["Website", data.domain], ["System", v.system], ["Seiten", v.pages], ["Sprachen", v.languages], ["Standorte", v.locations], ["Hauptleistung", v.service], ["Ziel", v.goal], ["Analyse-ID", data.analyse], ["Website geprüft am", data.analysiert && new Date(data.analysiert).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Berlin" })], ["Gefundene Punkte", findings?.length ? String(findings.length) : undefined], ...(v.plan ? beschreibe(v.plan).slice(1).filter(([x]) => x !== "Support") : []), ...(r?.individuell.length ? [["Einzeln zu kalkulieren", r.individuell.join(", ")] as [string, string]] : [])] as [string, string | undefined][]).filter((x): x is [string, string] => !!x[1]);
 
   const neu = await tx(async (c) => {
     const row = await one<{ id: string; ref: string }>(
@@ -243,8 +245,7 @@ export async function kundenaufgabeErledigt(projectId: string, taskId: string, c
 export async function invoiceGaps(): Promise<string[]> {
   const o = await getBetreiber(), g: string[] = [];
   if (!o.legalName || !o.street || !o.city) g.push("Name und Anschrift des Betreibers");
-  if (!site.taxMode) g.push("Steuerstatus");
-  if (!o.vatId) g.push("Steuernummer oder USt-IdNr.");
+  if (!o.vatId && !o.taxNumber) g.push("Steuernummer oder USt-IdNr.");
   if (site.taxMode === "netto" || site.taxMode === "brutto") g.push("Ausweis von Steuersatz und Steuerbetrag (vor Nutzung mit Steuerberatung festlegen)");
   return g;
 }

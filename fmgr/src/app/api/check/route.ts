@@ -3,7 +3,7 @@ import { clientKey, sameOrigin } from "@/lib/client-key";
 import { count } from "@/lib/limits";
 import { mitLadezeit } from "@/lib/check/engine";
 import { pageSpeed } from "@/lib/pagespeed";
-import { siegeln } from "@/lib/siegel";
+import { unterschreiben } from "@/lib/siegel";
 import type { CheckEvent } from "@/lib/check/types";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
           if (e.type === "ergebnis") {
             await count("check_fertig");
             if (speed && site.features.pageSpeed) e.report = mitLadezeit({ ...e.report, speed: await pageSpeed(e.report.meta.shownUrl) });
-            e.report.siegel = siegeln(e.report);
+            e.report = unterschreiben(e.report);
           }
           c.enqueue(enc.encode(line(e)));
         }

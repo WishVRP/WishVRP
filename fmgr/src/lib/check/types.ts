@@ -62,7 +62,9 @@ export type Report = {
   gesamt: number | null;
   teilwerte: Teilwert[];
   website?: SiteFacts;
-  /** Signierte Kurzfassung für den Versand per E-Mail */
+  /** Kennung dieser Prüfung, z. B. CH-7K3MPQ2A */
+  id?: string;
+  /** Unterschrift des Servers für PDF und E-Mail */
   siegel?: string;
 };
 
@@ -70,6 +72,6 @@ export type CheckErrorCode =
   | "eingabe" | "ziel" | "dns" | "robots" | "zeit" | "groesse" | "typ" | "status" | "netz" | "limit" | "weiterleitung" | "aus" | "intern";
 
 export type CheckEvent =
-  | { type: "schritt"; step: "adresse" | "robots" | "abruf" | "website" | "auswertung" }
+  | { type: "schritt"; step: "adresse" | "robots" | "abruf" | "inhalt" | "website" | "auswertung"; /** Tatsächliches Ergebnis des vorigen Schritts */ info?: string }
   | { type: "ergebnis"; report: Report }
   | { type: "fehler"; code: CheckErrorCode; httpStatus?: number };

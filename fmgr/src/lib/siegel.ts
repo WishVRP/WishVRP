@@ -1,19 +1,22 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import type { Report } from "./check/types";
-/** Kurzfassung eines Berichts, vom Server signiert. So verschickt das Mailformular nur echte Ergebnisse und keine fremden Texte. */
-export type Kurzbericht = { host: string; gesamt: number | null; teil: [string, number | null][]; punkte: string[]; zeit: number };
+/** Der Server unterschreibt jeden Bericht. PDF und E-Mail entstehen nur aus Berichten mit gültiger Unterschrift, nie aus fremden Texten. Gespeichert wird nichts. */
 const sign = (s: string) => createHmac("sha256", process.env.AUTH_SECRET || "nur-lokal").update(`bericht:${s}`).digest("base64url");
-export function siegeln(r: Report): string {
-  const k: Kurzbericht = { host: new URL(r.meta.shownUrl).host, gesamt: r.gesamt, teil: r.teilwerte.map((t) => [t.name, t.wert]), punkte: r.findings.filter((f) => f.status === "offen").sort((a, b) => b.gewicht - a.gewicht).slice(0, 6).map((f) => `${f.title}: ${f.massnahme ?? ""}`), zeit: Date.now() };
-  const b = Buffer.from(JSON.stringify(k)).toString("base64url");
-  return `${b}.${sign(b)}`;
+const Z = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const analyseId = () => `CH-${Array.from({ length: 8 }, () => Z[randomInt(Z.length)]).join("")}`;
+export function unterschreiben(r: Report): Report {
+  const b = { ...r, id: r.id ?? analyseId(), siegel: undefined };
+  return { ...b, siegel: sign(JSON.stringify(b)) };
 }
-export function entsiegeln(s: string, maxMs = 2 * 3600_000): Kurzbericht | null {
-  const [b, m] = s.split(".");
-  if (!b || !m || s.length > 8000) return null;
-  const x = Buffer.from(sign(b)), y = Buffer.from(m);
-  if (x.length !== y.length || !timingSafeEqual(x, y)) return null;
-  const k = JSON.parse(Buffer.from(b, "base64url").toString()) as Kurzbericht;
-  return Date.now() - k.zeit > maxMs ? null : k;
+/** Prüft Unterschrift und Alter. null: verändert, zu alt oder nicht lesbar. */
+export function pruefeSiegel(json: string, maxMs = 2 * 3600_000): Report | null {
+  if (json.length > 200_000) return null;
+  try {
+    const { siegel, ...b } = JSON.parse(json) as Report;
+    if (typeof siegel !== "string") return null;
+    const x = Buffer.from(sign(JSON.stringify(b))), y = Buffer.from(siegel);
+    if (x.length !== y.length || !timingSafeEqual(x, y)) return null;
+    return Date.now() - Date.parse(b.checkedAt) > maxMs ? null : (b as Report);
+  } catch { return null; }
 }

@@ -12,7 +12,7 @@ export const inhalte = cache(async (): Promise<Record<string, unknown>> => { try
 export const inhalt = async <T,>(key: string) => (await inhalte())[key] as T | undefined;
 export const getKatalog = async (): Promise<Katalog> => mitPflege(await inhalt<Pflege>("katalog"));
 export type Betreiber = { [K in keyof typeof site.operator]: string };
-export const betreiberFelder: Record<keyof Betreiber, string> = { legalName: "Name des Betreibers", street: "Straße und Hausnummer", city: "PLZ und Ort", represented: "Vertreten durch", email: "E-Mail-Adresse", phone: "Telefon", vatId: "Umsatzsteuer-ID" };
+export const betreiberFelder: Record<keyof Betreiber, string> = { legalName: "Geschäftsbezeichnung", represented: "Inhaber", legalForm: "Rechtsform", street: "Straße und Hausnummer", city: "PLZ und Ort", email: "E-Mail-Adresse", phone: "Telefon", whatsapp: "WhatsApp Business (Nummer mit Ländervorwahl)", taxNumber: "Steuernummer (nur für Rechnungen)", vatId: "Umsatzsteuer-ID, falls vorhanden", hosting: "Hosting-Anbieter mit Anschrift", logDays: "Aufbewahrung der Serverprotokolle in Tagen" };
 /** Unternehmensangaben: gepflegte Werte vor Umgebungsvariablen. Leeres bleibt leer. */
 export const getBetreiber = async (): Promise<Betreiber> => { const p = (await inhalt<Partial<Betreiber>>("betreiber")) ?? {}; return Object.fromEntries((Object.keys(betreiberFelder) as (keyof Betreiber)[]).map((k) => [k, p[k] || site.operator[k]])) as Betreiber; };
 export type Zusatz = { titel: string; cents: number };

@@ -9,6 +9,8 @@ import "@/styles/layout.css";
 import "@/styles/hero.css";
 import "@/styles/abschnitte.css";
 import "@/styles/angebot.css";
+import "@/styles/vertrauen.css";
+import "@/styles/check.css";
 import "@/styles/intern.css";
 
 const display = localFont({ src: "../fonts/space-grotesk-latin-wght-normal.woff2", weight: "300 700", variable: "--font-display", display: "swap" });

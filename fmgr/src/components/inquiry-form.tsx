@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitInquiry, type FormState } from "@/app/projektanfrage/actions";
-import { HANDOVER } from "@/components/check/report-actions";
+import { HANDOVER, type Uebergabe } from "@/components/check/report-actions";
 
 type OfferOpt = { key: string; label: string; price: string; limits: string };
 const steps = ["Leistung", "Website", "Umfang", "Kontakt", "Zusammenfassung"];
@@ -15,7 +15,7 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
   const [v, setV] = useState<Record<string, string>>({ offer: preset ?? "", languages: "Deutsch", locations: "1" });
   const [local, setLocal] = useState<Record<string, string>>({});
   const [key, setKey] = useState("");
-  const [points, setPoints] = useState<string[]>([]);
+  const [points, setPoints] = useState<string[]>([]), [analyse, setAnalyse] = useState<Uebergabe | null>(null);
   const head = useRef<HTMLHeadingElement>(null), first = useRef(true);
   const errors = { ...state.errors, ...local };
 
@@ -23,9 +23,10 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
   useEffect(() => {
     setJs(true); setKey(crypto.randomUUID());
     try {
-      const h = JSON.parse(sessionStorage.getItem(HANDOVER) ?? "null") as { url?: string; punkte?: string[]; seiten?: number | null } | null;
-      if (h) { sessionStorage.removeItem(HANDOVER); setPoints(h.punkte ?? []); setV((c) => ({ ...c, domain: h.url ?? "", offer: c.offer || "seo", ...(h.seiten ? { pages: h.seiten > 50 ? "mehr als 50" : h.seiten > 15 ? "16 bis 50" : h.seiten > 7 ? "8 bis 15" : h.seiten > 1 ? "2 bis 7" : "1" } : {}) })); }
+      const h = JSON.parse(sessionStorage.getItem(HANDOVER) ?? "null") as Uebergabe | null;
+      if (h) { sessionStorage.removeItem(HANDOVER); setPoints(h.punkte ?? []); setAnalyse(h); setV((c) => ({ ...c, domain: h.url ?? "", offer: options.some((o) => o.key === h.leistung) ? h.leistung : "seo", goal: c.goal || "Die gefundenen Punkte beheben lassen", ...(h.seiten ? { pages: h.seiten > 50 ? "mehr als 50" : h.seiten > 15 ? "16 bis 50" : h.seiten > 7 ? "8 bis 15" : h.seiten > 1 ? "2 bis 7" : "1" } : {}) })); }
     } catch { /* nichts zu übernehmen */ }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- nur einmal nach dem ersten Aufbau
   }, []);
   useEffect(() => { const k = Object.keys(state.errors); if (k.length) setStep(Math.min(...k.map((x) => stepOf[x] ?? 4))); }, [state]);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -63,10 +64,12 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
   return (
     <form action={action} noValidate className="stapel" style={{ maxWidth: "44rem" }}
       onKeyDown={(e) => { if (js && e.key === "Enter" && step < 4 && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); if (check(step)) setStep(step + 1); } }}>
+      {analyse && points.length > 0 && <div className="hinweis befund-kopf"><p><strong>Aus Ihrem Website-Check übernommen</strong></p><dl className="klein"><div><dt>Website</dt><dd>{analyse.url || "HTML-Datei"}</dd></div>{analyse.id && <div><dt>Analyse-ID</dt><dd>{analyse.id}</dd></div>}<div><dt>Geprüft</dt><dd>{new Date(analyse.zeit).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })}</dd></div>{chosen && <div><dt>Leistung</dt><dd>{chosen.label}, {chosen.price}</dd></div>}</dl><details><summary>{points.length === 1 ? "1 gefundener Punkt" : `${points.length} gefundene Punkte`}</summary><ul>{points.map((p) => <li key={p}>{p}</li>)}</ul></details><button type="button" className="link-knopf klein" onClick={() => { setPoints([]); setAnalyse(null); }}>Analyse nicht mitsenden</button></div>}
       {js && <p className="marke-zeile leise" aria-live="polite">Schritt {step + 1} von 5: {steps[step]}</p>}
       {state.general && <div className="hinweis warnung" role="alert"><p><strong>{state.general}</strong></p></div>}
       <input type="hidden" name="key" value={key} />
       <input type="hidden" name="findings" value={points.length ? JSON.stringify(points) : ""} />
+      {analyse && points.length > 0 && <><input type="hidden" name="analyseId" value={analyse.id ?? ""} /><input type="hidden" name="analyseZeit" value={analyse.zeit} /></>}
       <div className="vh" aria-hidden="true"><label>Bitte leer lassen<input name="website_bestaetigen" tabIndex={-1} autoComplete="off" /></label></div>
 
       <div hidden={hide(0)} className="stapel">
@@ -83,7 +86,6 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
         {title(1, neu ? "Gibt es schon eine Website?" : "Um welche Website geht es?")}
         {field("domain", neu ? "Bisherige Adresse" : "Adresse der Website", { optional: neu, ph: "ihre-firma.de", auto: "url", help: neu ? "Lassen Sie das Feld leer, wenn Sie neu starten." : undefined })}
         {field("system", "Womit ist sie gebaut?", { optional: true, list: ["WordPress", "Wix", "Jimdo", "Squarespace", "Shopify", "Webflow", "Individuell programmiert", "Etwas anderes", "Weiß ich nicht"] })}
-        {points.length > 0 && <div className="hinweis"><p><strong>Aus Ihrem Website-Check übernommen</strong></p><ul>{points.map((p) => <li key={p}>{p}</li>)}</ul><button type="button" className="knopf zweit klein-k" style={{ marginTop: ".7rem" }} onClick={() => setPoints([])}>Punkte entfernen</button></div>}
       </div>
 
       <div hidden={hide(2)} className="stapel">
@@ -106,7 +108,7 @@ export function InquiryForm({ options, preset }: { options: OfferOpt[]; preset?:
       <div hidden={hide(4)} className="stapel">
         {title(4, "Stimmt alles?")}
         {js && <div className="tab-rahmen" tabIndex={0} role="region" aria-label="Tabelle"><table className="tab"><tbody>
-          {([["Leistung", chosen?.label, 0], ["Website", v.domain || (neu ? "noch keine" : ""), 1], ["System", v.system, 1], ["Hauptleistung", v.service, 2], ["Umfang", [v.pages && `${v.pages} Seiten`, v.languages, v.locations && `${v.locations} Standort(e)`].filter(Boolean).join(", "), 2], ["Ziel", v.goal, 2], ["Kontakt", [v.company, v.name, v.email, v.phone].filter(Boolean).join(", "), 3]] as [string, string | undefined, number][]).filter(([, x]) => x).map(([k, x, i]) => (
+          {([["Leistung", chosen && `${chosen.label}, ${chosen.price}`, 0], ["Website", v.domain || (neu ? "noch keine" : ""), 1], ["System", v.system, 1], ["Hauptleistung", v.service, 2], ["Umfang", [v.pages && `${v.pages} Seiten`, v.languages, v.locations && `${v.locations} Standort(e)`].filter(Boolean).join(", "), 2], ["Ziel", v.goal, 2], ["Kontakt", [v.company, v.name, v.email, v.phone].filter(Boolean).join(", "), 3]] as [string, string | undefined, number][]).filter(([, x]) => x).map(([k, x, i]) => (
             <tr key={k}><th scope="row">{k}</th><td>{x}</td><td className="z"><button type="button" onClick={() => setStep(i)} style={{ background: "none", border: 0, textDecoration: "underline", padding: ".3rem" }}>Ändern<span className="vh"> – {k}</span></button></td></tr>
           ))}
         </tbody></table></div>}
