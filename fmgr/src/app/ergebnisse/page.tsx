@@ -14,7 +14,7 @@ export default async function Page() {
   const weitere = await referenzen();
   return (
     <>
-      <PageHead crumbs={[{ name: "Ergebnisse", path: "/ergebnisse/" }]} title="Zahlen mit Zusammenhang" intro="Mehr Klicks klingen gut. Entscheidend ist, was verglichen wurde und was sonst noch passiert ist."><p className="reihe"><Link className="knopf" href="#methode">Messmethode ansehen</Link></p></PageHead>
+      <PageHead crumbs={[{ name: "Ergebnisse", path: "/ergebnisse/" }]} title="Zahlen mit Zusammenhang" intro="Mehr Klicks klingen gut. Entscheidend ist, was verglichen wurde und was sonst noch passiert ist."><p className="reihe"><Link className="knopf" href="/projektanfrage/?art=direkt">Ähnliches Projekt anfragen</Link><Link className="knopf zweit" href="#methode">Messmethode ansehen</Link></p></PageHead>
       <CaseTeaser />
       {weitere.length > 0 && <section className="sek papier" aria-labelledby="w"><div className="w"><div className="kopf"><h2 id="w">Weitere Projekte</h2></div><ul className="karten">{weitere.map((r) => <li key={r.slug} className="karte"><h3>{r.name}</h3><p>{r.titel}</p><p><Link className="pfeil-link" href={`/ergebnisse/${r.slug}/`}>Projekt ansehen <span aria-hidden="true">→</span></Link></p></li>)}</ul></div></section>}
       <section className="sek hell" id="methode" aria-labelledby="m"><div className="w zweiteilig">

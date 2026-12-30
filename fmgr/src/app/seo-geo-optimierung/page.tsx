@@ -13,7 +13,7 @@ export default async function Page() {
       <LeistungLd l={l} />
       <PageHead crumbs={[{ name: "Leistungen", path: "/leistungen/" }, { name: "SEO & GEO", path: l.path }]} title={`Ihre komplette Website optimiert. Einmalig ${euro(l.cents)}.`} intro={l.nutzen}>
         <Preis l={l} /><ul className="vorteile" style={{ marginTop: "1.2rem" }}><li>SEO und GEO inklusive</li><li>Bis zu {l.seiten} bestehende Seiten</li><li>Keine verpflichtende Folgebetreuung</li><li>Verständliche Abschlussdokumentation</li></ul>
-        <p className="reihe"><Link className="knopf" href={anfragePfad("seo")}>{l.aktion}</Link><Link className="knopf zweit" href="/seo-check/">Meine Website kostenlos analysieren</Link></p></PageHead>
+        <p className="reihe"><Link className="knopf" href={anfragePfad("seo")}>{l.aktion}</Link><Link className="knopf zweit" href="/seo-check/">Website kostenlos prüfen</Link></p></PageHead>
       <section className="sek hell" aria-labelledby="probe"><div className="w zweiteilig">
         <div className="stapel"><h2 id="probe">So sieht das Ergebnis aus</h2><p className="vor">Sie erhalten eine Dokumentation mit altem und neuem Stand. Jede Änderung steht dort mit Ort und Grund.</p><p>Das Beispiel zeigt einen erfundenen Betrieb. Bei Ihnen stehen dort Ihre Seiten.</p></div>
         <ChangeLog />

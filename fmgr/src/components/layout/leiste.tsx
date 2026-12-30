@@ -2,18 +2,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-const NICHT = /^\/(website-planen|projektanfrage|kontakt|seo-check|support\/|intern|portal|anmelden|sicherheit|einladung|angebot|einwilligung|datenschutz|impressum|agb|tools|entwurf-ansicht)/;
-/** Schmale Leiste auf Smartphones. Erscheint nach dem Einstieg und verschwindet vor Abschluss und Fuß. */
-export function Leiste() {
+import { Icon2 } from "@/components/ui/icons2";
+import { ctaFuer, wege, zweiteCta, type Kontaktdaten } from "@/config/kontakt";
+const NICHT = /^\/(website-planen|projektanfrage|kontakt|seo-check|support\/.|intern|portal|anmelden|zugang|passwort|sicherheit|einladung|angebot|einwilligung|datenschutz|impressum|agb|tools\/.|entwurf-ansicht|vergleich)/;
+/** Schmale Leiste auf Smartphones. Erscheint nach dem Einstieg und verschwindet vor Abschluss und Fuß, damit sie nichts verdeckt. */
+export function Leiste({ k }: { k: Kontaktdaten }) {
   const path = usePathname(), [an, setAn] = useState(false);
   useEffect(() => {
     let ende = false;
-    const f = () => setAn(window.scrollY > 700 && !ende);
+    const f = () => setAn(window.scrollY > 700 && !ende && !document.activeElement?.matches("input, textarea, select"));
     const io = new IntersectionObserver((l) => { for (const e of l) (e.target as HTMLElement).dataset.da = String(e.isIntersecting); ende = !!document.querySelector("[data-da=true]"); f(); });
     document.querySelectorAll(".fuss, .abschluss, .hero").forEach((x) => io.observe(x));
-    window.addEventListener("scroll", f, { passive: true });
-    return () => { io.disconnect(); window.removeEventListener("scroll", f); };
+    window.addEventListener("scroll", f, { passive: true }); document.addEventListener("focusin", f); document.addEventListener("focusout", f);
+    return () => { io.disconnect(); window.removeEventListener("scroll", f); document.removeEventListener("focusin", f); document.removeEventListener("focusout", f); };
   }, [path]);
   if (NICHT.test(path)) return null;
-  return <div className={`leiste keindruck${an ? " an" : ""}`} inert={!an}><Link className="knopf" href="/website-planen/">Preis berechnen</Link><Link href="/seo-check/">Website prüfen</Link></div>;
+  const c = ctaFuer(path), z = zweiteCta(c), direkt = wege(k).filter((w) => w[0] !== "mail");
+  return <div className={`leiste keindruck${an ? " an" : ""}`} inert={!an}><Link className="knopf" href={c.href}>{c.kurz}</Link>{direkt.length ? direkt.map(([ic, name, , href]) => <a key={name} className="rund" href={href} aria-label={name === "Telefon" ? "Anrufen" : `${name} öffnen`}><Icon2 name={ic} /></a>) : <Link href={z.href}>{z.kurz}</Link>}</div>;
 }

@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { Leiste } from "@/components/layout/leiste";
 import { site } from "@/config/site";
+import { getBetreiber } from "@/lib/inhalte";
 import "@/styles/base.css";
 import "@/styles/layout.css";
 import "@/styles/hero.css";
@@ -21,7 +22,8 @@ export const metadata: Metadata = { metadataBase: new URL(site.url), application
 export const revalidate = 300;
 export const viewport: Viewport = { themeColor: "#090E18", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const o = await getBetreiber();
   return (
     <html lang="de" className={`${display.variable} ${lese.variable}`}>
       <body>
@@ -29,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="inhalt" tabIndex={-1}>{children}</main>
         <Footer />
-        <Leiste />
+        <Leiste k={{ email: o.email, phone: o.phone, whatsapp: o.whatsapp }} />
       </body>
     </html>
   );

@@ -61,7 +61,7 @@ export function Header() {
               ? <details><summary>{n.label}</summary><ul><li><Link href={n.href} onClick={zu}>Alle {n.label}</Link></li>{n.menue.flatMap((s) => s.links).map(([h, l]) => <li key={h}><Link href={h} aria-current={path === h ? "page" : undefined} onClick={zu}>{l}</Link></li>)}</ul></details>
               : <Link href={n.href} aria-current={cur(n.href)} onClick={zu}>{n.label}</Link>}</li>)}<li><Link href="/kontakt/" aria-current={cur("/kontakt/")} onClick={zu}>Kontakt</Link></li></ul>
           </nav>
-          <div className="menue-fuss"><Link href="/website-planen/" className="knopf" onClick={zu}>Jetzt meinen Preis berechnen</Link><Link href="/anmelden/" onClick={zu}>Kundenbereich</Link></div>
+          <div className="menue-fuss"><Link href="/website-planen/" className="knopf" onClick={zu}>Meine Website planen</Link><Link href="/anmelden/" onClick={zu}>Kundenbereich</Link></div>
         </div>
       </dialog>
     </header>

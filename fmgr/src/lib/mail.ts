@@ -13,7 +13,7 @@ export async function sendMail(m: { to: string; subject: string; text: string; h
     } catch (e) { status = "fehler"; error = ((e as { code?: string }).code ?? "Versandfehler").slice(0, 200); }
   }
   // Zugestellte Einladungslinks nicht im Klartext aufbewahren: Wer die Datenbank liest, soll damit kein Konto anlegen können.
-  const ohneLinks = (t: string) => (status === "gesendet" ? t.replace(/\/(einladung|einwilligung)\/[\w-]+/g, "/$1/[entfernt]").replace(/\/angebot\/([\w-]+)\/[\w-]+/g, "/angebot/$1/[entfernt]") : t);
+  const ohneLinks = (t: string) => (status === "gesendet" ? t.replace(/\/(einladung|einwilligung|passwort)\/[\w-]+/g, "/$1/[entfernt]").replace(/\/angebot\/([\w-]+)\/[\w-]+/g, "/angebot/$1/[entfernt]") : t);
   // Zugestellte Check-Berichte bewahren wir nicht auf: Die geprüfte Website soll nicht im Postausgang nachlesbar sein.
   const bericht = status === "gesendet" && m.template === "check-bericht";
   if (bericht) { m = { ...m, subject: "Website-Check", text: "[Bericht zugestellt, Inhalt nicht gespeichert]", html: undefined }; }

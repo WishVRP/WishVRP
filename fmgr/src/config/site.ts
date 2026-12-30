@@ -36,6 +36,8 @@ export const site = {
   features: {
     urlCheck: env("CHECKER_ENABLED") === "true",
     pageSpeed: env("PAGESPEED_API_KEY") !== "",
+    /** Rückruf erst anbieten, wenn jemand ihn auch übernimmt */
+    callback: env("CONTACT_CALLBACK") === "true",
     funnel: env("MEASURE_FUNNEL") === "true",
   },
 } as const;
