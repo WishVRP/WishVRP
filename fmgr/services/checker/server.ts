@@ -5,11 +5,11 @@ import { runCheck } from "./check";
 import type { CheckEvent } from "../../src/lib/check/types";
 
 const TOKEN = process.env.CHECKER_TOKEN ?? "";
-const PORT = Number(process.env.CHECKER_PORT ?? 4100);
-const HOST = process.env.CHECKER_HOST ?? "127.0.0.1";
+const PORT = Number(process.env.CHECKER_PORT || 4100);
+const HOST = process.env.CHECKER_HOST || "127.0.0.1";
 if (TOKEN.length < 24) { console.error("CHECKER_TOKEN fehlt oder ist kürzer als 24 Zeichen."); process.exit(1); }
 
-const WINDOW = 10 * 60_000, PER_CLIENT = Number(process.env.CHECKER_PER_CLIENT ?? 10), PARALLEL = 4;
+const WINDOW = 10 * 60_000, PER_CLIENT = Number(process.env.CHECKER_PER_CLIENT || 10), PARALLEL = 4;
 const seen = new Map<string, number[]>();
 let running = 0;
 function limited(key: string): boolean {

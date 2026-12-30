@@ -1,4 +1,5 @@
 "use server";
+import { waLink } from "@/config/kontakt";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { designs } from "@/config/designs";
@@ -104,6 +105,8 @@ export const firmaSpeichern = async (f: FormData) => mache("firma", "Unternehmen
   const b = Object.fromEntries((Object.keys(betreiberFelder) as (keyof Betreiber)[]).map((k) => [k, t(f, k, 160).replace(/\s+/g, " ")]).filter(([, v]) => v));
   if (b.email && !z.email().safeParse(b.email).success) throw new Eingabe("Bitte die E-Mail-Adresse prüfen.");
   if (b.phone && !/^[+\d][\d\s/()-]{5,}$/.test(b.phone)) throw new Eingabe("Bitte die Telefonnummer prüfen.");
+  if (b.whatsapp && !waLink(b.whatsapp)) throw new Eingabe("Bitte die WhatsApp-Nummer mit Ländervorwahl angeben, zum Beispiel +49 …");
+  if (b.logDays && !/^\d{1,4}$/.test(b.logDays)) throw new Eingabe("Bitte die Tage als Zahl angeben.");
   await speichereInhalt("betreiber", Object.keys(b).length ? b : null, von);
 });
 export const seoSpeichern = async (f: FormData) => {

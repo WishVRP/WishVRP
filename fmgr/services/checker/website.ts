@@ -2,7 +2,7 @@ import { readPage } from "../../src/lib/check/engine";
 import type { SiteFacts } from "../../src/lib/check/types";
 
 /** Grenzen der Stichprobe: höchstens 8 Seiten, 20 Links, 12 Sitemap-Dateien und ein eigenes Zeitbudget. */
-export const WEBSITE = { seiten: 8, links: 20, sitemaps: 12, adressen: 20_000, parallel: 3, ms: Number(process.env.CHECKER_SITE_MS ?? 9000) };
+export const WEBSITE = { seiten: 8, links: 20, sitemaps: 12, adressen: 20_000, parallel: 3, ms: Number(process.env.CHECKER_SITE_MS || 9000) };
 export type Abruf = { status: number; type: string; text: string; url: URL };
 /** Ruft eine Adresse mit allen Schutzregeln ab. „kopf“ liest den Inhalt nicht. null: nicht erlaubt oder nicht erreichbar. */
 export type Holen = (u: URL, art: "html" | "xml" | "kopf", signal: AbortSignal) => Promise<Abruf | null>;

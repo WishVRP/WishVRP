@@ -5,7 +5,7 @@ import type { CheckEvent, FetchMeta } from "../../src/lib/check/types";
 import { pruefeWebsite, type Holen } from "./website";
 import { CheckError, parseTarget, pinnedLookup, resolvePublic, testTarget } from "./guard";
 
-const LIMITS = { totalMs: Number(process.env.CHECKER_TIMEOUT_MS ?? 12_000), bytes: 2_000_000, robotsBytes: 500_000, redirects: 3 };
+const LIMITS = { totalMs: Number(process.env.CHECKER_TIMEOUT_MS || 12_000), bytes: 2_000_000, robotsBytes: 500_000, redirects: 3 };
 export const AGENT = "FMGR-Kurzpruefung";
 const UA = `${AGENT}/1.0 (einmaliger Abruf auf Wunsch eines Nutzers)`;
 

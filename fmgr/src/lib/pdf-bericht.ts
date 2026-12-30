@@ -1,7 +1,7 @@
 import "server-only";
 import path from "node:path";
 import PDFDocument from "pdfkit";
-import qr from "qrcode-generator";
+import { encode } from "uqr";
 import { MARK, WORD } from "@/components/ui/logo-paths";
 import { euro, NACHTRAG } from "@/config/katalog";
 import { abs, site, taxNote } from "@/config/site";
@@ -93,8 +93,8 @@ export async function berichtPdf(r: Report): Promise<Buffer> {
   d.font("h").fontSize(16).fillColor("#ffffff").text(titel, X + 22, ya + 22, { width: B - 180 }); d.font("n").fontSize(9.8).fillColor("#c4cad3").text(absatz, X + 22, d.y + 5, { width: B - 180, lineGap: 1.5 });
   if (preis) d.font("h").fontSize(19).fillColor(A).text(preis, X + 22, d.y + 8, { width: B - 180 });
   d.font("n").fontSize(9.5); for (const p of punkte) { const y = d.y + 3; d.moveTo(X + 23, y + 6).lineTo(X + 26, y + 9).lineTo(X + 32, y + 2).lineWidth(1.5).strokeColor(A).stroke(); d.fillColor("#ffffff").text(p, X + 39, y, { width: B - 200 }); }
-  const q = qr(0, "M"); q.addData(link); q.make(); const n = q.getModuleCount(), qs = 104, m = qs / (n + 4), qx = X + B - qs - 20, qy = ya + 24;
-  d.rect(qx, qy, qs, qs).fill("#ffffff"); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d.rect(qx + (x + 2) * m, qy + (y + 2) * m, m + 0.15, m + 0.15).fill(T);
+  const q = encode(link, { ecc: "M", border: 0 }), n = q.size, qs = 104, m = qs / (n + 4), qx = X + B - qs - 20, qy = ya + 24;
+  d.rect(qx, qy, qs, qs).fill("#ffffff"); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.data[y][x]) d.rect(qx + (x + 2) * m, qy + (y + 2) * m, m + 0.15, m + 0.15).fill(T);
   d.font("n").fontSize(8.4).fillColor("#c4cad3").text("Code scannen und online weiterlesen", qx - 8, qy + qs + 8, { width: qs + 16, align: "center" }); d.link(qx, qy, qs, qs, link);
   d.y = ya + ha + 12; d.x = X;
   if (preis) text(`Endpreis für den beschriebenen Umfang. ${taxNote} ${NACHTRAG} zahlen Sie separat beim jeweiligen Anbieter. Die Seitenzahl prüfen wir vor dem Angebot.`, { s: 8.8, c: G, nach: 10 });
